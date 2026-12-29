@@ -513,9 +513,13 @@ export function addFrameworkSymbols(archive) {
         return true;
       // Copy first, because the archive can be on another disk; then the rename
       // is all or nothing, so an interrupted run never leaves half a dSYM.
-      const staged = `${framework.target}.partial`;
-      cpSync(path.join(work, dsym), staged, { recursive: true });
-      renameSync(staged, framework.target);
+      const staged = mkdtempSync(`${framework.target}.partial-`);
+      try {
+        cpSync(path.join(work, dsym), staged, { recursive: true });
+        renameSync(staged, framework.target);
+      } finally {
+        rmSync(staged, { recursive: true, force: true });
+      }
       return false;
     });
     return failed.map(({ name }) => name);

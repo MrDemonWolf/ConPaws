@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -455,6 +456,9 @@ describe("addFrameworkSymbols", () => {
         existsSync(path.join(archive, `dSYMs/${name}.framework.dSYM`));
       mkdirSync(path.join(archive, "dSYMs"), { recursive: true });
 
+      // Half a copy left by another run never gets into this one's symbols.
+      const stale = "React.framework.dSYM.partial-old";
+      put(`app.xcarchive/dSYMs/${stale}/c-stale`, "stale");
       framework("React", "AAA");
       download("React", "ios-arm64", "AAA");
       framework("ReactNativeDependencies", "BBB");
@@ -467,7 +471,13 @@ describe("addFrameworkSymbols", () => {
         "ReactNativeDependencies",
         "hermesvm",
       ]);
-      expect(added("React")).toBe(true);
+      expect(readdirSync(path.join(archive, "dSYMs")).sort()).toEqual([
+        "React.framework.dSYM",
+        stale,
+      ]);
+      expect(
+        readdirSync(path.join(archive, "dSYMs/React.framework.dSYM")).sort(),
+      ).toEqual(["a-id", "b-symbols"]);
       expect(added("ReactNativeDependencies")).toBe(false);
       expect(added("hermesvm")).toBe(false);
 
