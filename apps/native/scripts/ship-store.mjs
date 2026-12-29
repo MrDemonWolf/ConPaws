@@ -39,6 +39,7 @@
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -506,18 +507,34 @@ export function addFrameworkSymbols(archive) {
       if (
         !extracted.ok ||
         !framework.uuid ||
-        uuid(path.join(work, dsym)) !== framework.uuid
+        uuid(path.join(work, dsym)) !== framework.uuid ||
+        existsSync(framework.target)
       )
         return true;
-      // A rename is all or nothing, so the archive never holds half a dSYM.
-      rmSync(framework.target, { recursive: true, force: true });
-      renameSync(path.join(work, dsym), framework.target);
+      // Copy first, because the archive can be on another disk; then the rename
+      // is all or nothing, so an interrupted run never leaves half a dSYM.
+      const staged = `${framework.target}.partial`;
+      cpSync(path.join(work, dsym), staged, { recursive: true });
+      renameSync(staged, framework.target);
       return false;
     });
     return failed.map(({ name }) => name);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
+}
+
+/** Runs the step above and says how it went. It never throws: a release goes on without symbols. */
+export function frameworkSymbolsNote(archive) {
+  let missing;
+  try {
+    missing = addFrameworkSymbols(archive);
+  } catch (error) {
+    missing = [`React Native's frameworks (${error.message})`];
+  }
+  return missing.length
+    ? `! No matching symbols for ${missing.join(", ")}. The build is fine, but Apple will warn "Upload Symbols Failed" and crash reports inside them stay unreadable.`
+    : "✓ Symbols for React Native's prebuilt frameworks are in the archive.";
 }
 
 function buildEnv(variant) {
@@ -777,19 +794,7 @@ async function shipIos(options) {
   console.log(
     `✓ Archive checked: ConPaws ${version} (${build}), ${track.variant}, 4 targets.`,
   );
-  if (!options.distributeOnly) {
-    let missing;
-    try {
-      missing = addFrameworkSymbols(archive);
-    } catch (error) {
-      missing = [`React Native's frameworks (${error.message})`];
-    }
-    console.log(
-      missing.length
-        ? `! No matching symbols for ${missing.join(", ")}. The build is fine, but Apple will warn "Upload Symbols Failed" and crash reports inside them stay unreadable.`
-        : "✓ Symbols for React Native's prebuilt frameworks are in the archive.",
-    );
-  }
+  if (!options.distributeOnly) console.log(frameworkSymbolsNote(archive));
 
   const audiences = options.beta
     ? [

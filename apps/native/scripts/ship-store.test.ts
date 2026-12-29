@@ -17,6 +17,7 @@ import {
   buildExportOptions,
   bundleProblems,
   frameworkSymbols,
+  frameworkSymbolsNote,
   guardProblems,
   localDay,
   meaningfulChanges,
@@ -476,11 +477,24 @@ describe("addFrameworkSymbols", () => {
       download("ReactNativeDependencies", "ios-arm64", "BBB");
       expect(addFrameworkSymbols(archive)).toEqual(["hermesvm"]);
       expect(added("ReactNativeDependencies")).toBe(true);
+      framework("hermesvm", "CCC");
+      download("hermesvm", "iphoneos", "CCC");
+      const old = "app.xcarchive/dSYMs/hermesvm.framework.dSYM/a-id";
+      put(old, "old");
+      expect(addFrameworkSymbols(archive)).toEqual(["hermesvm"]);
+      expect(readFileSync(path.join(dir, old), "utf8")).toBe("old");
+
+      // An error, here dSYMs being a file, warns instead of stopping a release.
+      rmSync(path.join(archive, "dSYMs"), { recursive: true });
+      put("app.xcarchive/dSYMs", "");
+      expect(() => addFrameworkSymbols(archive)).toThrow();
+      expect(frameworkSymbolsNote(archive)).toContain("The build is fine");
     } finally {
       vi.unstubAllEnvs();
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+    // It starts dozens of small programs, which is slow on a busy Mac.
+  }, 30_000);
 });
 
 describe("bundleProblems", () => {
