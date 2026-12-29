@@ -1,8 +1,9 @@
 "use client";
 
+import { cn } from "@conpaws/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
-import { useHeaderPanel } from "./use-header-panel";
+import { headerPanelClassName, useHeaderPanel } from "./use-header-panel";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -53,7 +54,7 @@ export function PwaRuntime() {
       data-offline-status
       role="status"
       aria-live="polite"
-      className="sticky top-[var(--admin-header-height)] z-10 border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-normal text-amber-950 sm:px-6"
+      className="sticky top-(--admin-header-height) z-10 border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-normal text-amber-950 short:static sm:px-6"
     >
       <strong className="font-bold">You’re offline.</strong> Reconnect before
       saving or publishing. Private schedules aren’t cached for offline use.
@@ -141,7 +142,10 @@ export function InstallAppButton() {
           id="pwa-install-help"
           role="status"
           aria-live="polite"
-          className="admin-header-panel right-4 top-full w-76 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-normal text-slate-700 shadow-xl sm:right-0"
+          className={cn(
+            headerPanelClassName,
+            "right-4 top-full w-76 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-normal text-slate-700 shadow-xl sm:right-0",
+          )}
         >
           <div className="flex items-start justify-between gap-3">
             <p className="font-semibold text-foreground">

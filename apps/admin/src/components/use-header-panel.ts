@@ -3,6 +3,15 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useRef } from "react";
 
+/**
+ * The box a header control opens. It scrolls inside the space between the two
+ * bars. On short screens the page scrolls it with the header instead: at large
+ * font sizes, reserving both bars can leave no room for a single control.
+ * scripts/worker-journey.ts finds panels by the unstyled admin-header-panel.
+ */
+export const headerPanelClassName =
+  "admin-header-panel absolute z-30 mt-2 max-h-[calc(100dvh-var(--admin-header-height)-var(--admin-nav-space)-8px)] max-w-[calc(100vw-32px-env(safe-area-inset-left)-env(safe-area-inset-right))] overflow-y-auto overscroll-contain short:max-h-none short:overflow-visible";
+
 /** Close on navigation or leaving the panel. Only Escape takes focus back. */
 export function useHeaderPanel<T extends HTMLElement>(
   close: (panel: T, restoreFocus: boolean) => void,

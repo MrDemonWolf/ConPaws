@@ -1,14 +1,15 @@
 @import "@conpaws/ui/globals.css";
 
 @theme inline {
-  --font-display: var(--font-montserrat);
-  --font-sans: var(--font-roboto);
+  --font-display: var(--font-montserrat), Arial, sans-serif;
+  --font-sans: var(--font-roboto), Arial, sans-serif;
   --font-mono: var(--font-roboto-mono);
 }
 
 :root {
   color-scheme: light;
   --admin-header-height: calc(65px + env(safe-area-inset-top));
+  /* Room for two rows of the bottom navigation at 200% text. */
   --admin-nav-space: calc(144px + env(safe-area-inset-bottom));
   --background: #f5f7fb;
   --foreground: #091533;
@@ -25,150 +26,59 @@
   --border: #dce3ec;
   --input: #7d8ba0; /* form-control borders need 3:1 (WCAG 1.4.11) on white and on --background */
   --radius: 0.75rem;
-}
 
-html {
-  scroll-padding-top: calc(var(--admin-header-height) + 1rem);
-  scroll-padding-bottom: var(--admin-nav-space);
-}
-
-body {
-  overflow-wrap: anywhere;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--font-roboto), Arial, sans-serif;
-  font-feature-settings: "tnum" 1;
-}
-
-/* Scale the labels, but keep 44px targets, icons and gaps at their usual
-   size. The reserved bottom space fits two rows at 200% text. */
-.admin-header,
-.admin-main,
-.admin-mobile-nav {
-  --spacing: 4px;
-}
-
-.admin-header {
-  padding-top: env(safe-area-inset-top);
-}
-
-.admin-header,
-.admin-mobile-nav {
-  background: var(--card);
-}
-
-/* Keep a solid fallback wherever blur or transparency is unavailable. */
-@supports (backdrop-filter: blur(1px)) {
-  .admin-header,
-  .admin-mobile-nav {
-    background: color-mix(in srgb, var(--card) 88%, transparent);
-    backdrop-filter: blur(18px) saturate(135%);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more),
-  (forced-colors: active) {
-  .admin-header,
-  .admin-mobile-nav {
-    background: var(--card);
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-}
-
-@media (prefers-contrast: more), (forced-colors: active) {
-  .admin-shell :is([aria-current="page"], [aria-pressed="true"]) {
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-  }
-}
-
-.convention-card:focus-visible {
-  outline-offset: -4px;
-}
-
-.admin-header-panel {
-  position: absolute;
-  z-index: 30;
-  margin-top: 8px;
-  max-width: calc(
-    100vw -
-    32px -
-    env(safe-area-inset-left) -
-    env(safe-area-inset-right)
-  );
-  max-height: calc(
-    100dvh -
-    var(--admin-header-height) -
-    var(--admin-nav-space) -
-    8px
-  );
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.admin-main {
-  padding-bottom: var(--admin-nav-space);
-}
-
-.admin-mobile-nav {
-  padding-left: max(8px, env(safe-area-inset-left));
-  padding-right: max(8px, env(safe-area-inset-right));
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
-}
-
-@media (width < 64rem) {
-  .admin-shell {
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-  }
-}
-
-@media (width >= 64rem) {
-  :root {
+  /* The bottom navigation is gone at this width. */
+  @variant lg {
     --admin-nav-space: 1rem;
   }
+}
 
-  .admin-main {
-    padding-bottom: 2.5rem;
+/* An extra mark on the current item for stronger contrast. */
+@custom-variant strong-contrast {
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @slot;
   }
 }
 
-@media (height < 32rem) {
+/* Phones on their side, and pages zoomed until little height is left. */
+@custom-variant short {
+  @media (height < 32rem) {
+    @slot;
+  }
+}
+
+@layer base {
   html {
-    scroll-padding-top: 1rem;
+    scroll-padding-top: calc(var(--admin-header-height) + 1rem);
+    scroll-padding-bottom: var(--admin-nav-space);
+
+    @variant short {
+      scroll-padding-top: 1rem;
+    }
   }
 
-  .admin-header {
-    position: relative;
+  body {
+    overflow-wrap: anywhere;
+    font-feature-settings: "tnum" 1;
   }
 
-  /* Let the page scroll the panels with the header. At large font sizes,
-     reserving both bars here can leave no room for a single control. */
-  .admin-header-panel {
-    max-height: none;
-    overflow: visible;
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
   }
 
-  [data-offline-status] {
-    position: static;
+  ::selection {
+    color: #091533;
+    background: #9be7fa;
   }
 }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-montserrat), Arial, sans-serif;
-}
-
+/* Unlayered on purpose: it must beat the controls' own text-base, or phones
+   zoom in on a field when the browser's font size is set below 16px. */
 input,
 select,
 textarea {
   font-size: max(16px, 1rem);
-}
-
-::selection {
-  color: #091533;
-  background: #9be7fa;
 }

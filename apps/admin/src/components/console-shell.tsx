@@ -1,6 +1,7 @@
 "use client";
 
 import { CompassPaw } from "@conpaws/ui/components/compass-paw";
+import { cn } from "@conpaws/ui/lib/utils";
 import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,7 +10,14 @@ import type { AdminSession } from "../lib/auth";
 import type { ConsoleAccount } from "../lib/orgs";
 import { Icon } from "./icons";
 import { InstallAppButton, PwaRuntime } from "./pwa-client";
-import { useHeaderPanel } from "./use-header-panel";
+import { headerPanelClassName, useHeaderPanel } from "./use-header-panel";
+
+/** The header and the mobile navigation: frosted glass over a solid fallback. */
+const barClassName =
+  "z-20 bg-card backdrop-blur-[18px] backdrop-saturate-135 supports-[backdrop-filter:blur(1px)]:bg-card/88 opaque:bg-card opaque:shadow-none opaque:backdrop-filter-none";
+
+/** Labels scale with the text size; targets, icons and gaps keep theirs. */
+const fixedSpacing = "[--spacing:4px]";
 
 interface NavLink {
   href: string;
@@ -64,7 +72,7 @@ function NavItem({ href, label, short, icon, also }: NavLink) {
     <Link
       href={href as Route}
       aria-current={active ? "page" : undefined}
-      className="flex min-h-[58px] min-w-11 flex-auto flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-center text-[0.6875rem] font-semibold leading-tight text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-sky-100 aria-[current=page]:text-ring md:min-h-11 md:flex-row md:gap-2 md:px-3 md:text-xs lg:justify-start lg:text-left lg:text-sm"
+      className="flex min-h-[58px] min-w-11 flex-auto flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-center text-[0.6875rem] font-semibold leading-tight text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-sky-100 aria-[current=page]:text-ring strong-contrast:aria-[current=page]:underline strong-contrast:aria-[current=page]:underline-offset-[0.18em] md:min-h-11 md:flex-row md:gap-2 md:px-3 md:text-xs lg:justify-start lg:text-left lg:text-sm"
     >
       <Icon name={icon} className="size-5 shrink-0 md:size-[17px]" />
       {short ? (
@@ -96,7 +104,7 @@ export function ConsoleShell({
   const accountName = session.displayName ?? "Account";
   const links = consoleNavLinks(account);
   return (
-    <div className="admin-shell min-h-screen bg-background lg:pl-56">
+    <div className="min-h-screen bg-background max-lg:pr-[env(safe-area-inset-right)] max-lg:pl-[env(safe-area-inset-left)] lg:pl-56">
       <a
         href="#admin-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3"
@@ -119,7 +127,13 @@ export function ConsoleShell({
           ))}
         </nav>
       </aside>
-      <header className="admin-header sticky top-0 z-20 border-b">
+      <header
+        className={cn(
+          barClassName,
+          fixedSpacing,
+          "sticky top-0 border-b pt-[env(safe-area-inset-top)] short:relative",
+        )}
+      >
         <div className="mx-auto flex min-h-16 w-full max-w-[1360px] items-center justify-end gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-4 lg:px-10">
           <div className="@container min-w-11 flex-1 text-base lg:hidden">
             <Link
@@ -161,7 +175,12 @@ export function ConsoleShell({
                 {account.badge}
               </span>
             </summary>
-            <div className="admin-header-panel right-0 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+            <div
+              className={cn(
+                headerPanelClassName,
+                "right-0 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg",
+              )}
+            >
               <p className="break-all px-3 pt-2 text-sm font-semibold text-foreground">
                 {accountName}
               </p>
@@ -215,14 +234,21 @@ export function ConsoleShell({
       <main
         id="admin-content"
         tabIndex={-1}
-        className="admin-main @container/page mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10"
+        className={cn(
+          fixedSpacing,
+          "@container/page mx-auto w-full max-w-[1360px] px-4 pt-6 pb-(--admin-nav-space) sm:px-6 sm:pt-8 lg:px-10 lg:pt-10 lg:pb-[2.5rem]",
+        )}
       >
         {children}
       </main>
 
       <nav
         aria-label="Main navigation"
-        className="admin-mobile-nav fixed inset-x-0 bottom-0 z-20 flex flex-wrap gap-1 border-t px-2 pt-2 shadow-[0_-4px_18px_rgba(9,21,51,0.05)] lg:hidden"
+        className={cn(
+          barClassName,
+          fixedSpacing,
+          "fixed inset-x-0 bottom-0 flex flex-wrap gap-1 border-t pt-2 pr-[max(8px,env(safe-area-inset-right))] pb-[max(8px,env(safe-area-inset-bottom))] pl-[max(8px,env(safe-area-inset-left))] shadow-[0_-4px_18px_rgba(9,21,51,0.05)] lg:hidden",
+        )}
       >
         {links.map((item) => (
           <NavItem key={item.href} {...item} />
