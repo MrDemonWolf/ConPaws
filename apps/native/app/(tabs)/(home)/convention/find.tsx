@@ -181,7 +181,8 @@ export default function FindConventionScreen() {
         <SectionList
           className="flex-1"
           contentInsetAdjustmentBehavior="automatic"
-          sections={sections}
+          // Section headers count as rows, so the empty state needs no sections.
+          sections={filtered.length > 0 ? sections : []}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => {
             const summary = catalogEditionSummary(item, now);

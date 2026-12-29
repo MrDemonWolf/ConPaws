@@ -104,4 +104,15 @@ describe("catalog screens", () => {
     expect(screen).toContain("useQuery(catalogListQueryOptions(source))");
     expect(screen).not.toMatch(/queryKey:\s*\["catalog"/);
   });
+
+  // SectionList counts a section's header and footer as rows, so it never
+  // shows ListEmptyComponent while it has sections, even empty ones.
+  it("gives Find no sections when nothing matches, so its message shows", () => {
+    const find = readFileSync(
+      path.resolve(__dirname, "../../../app/(tabs)/(home)/convention/find.tsx"),
+      "utf8",
+    );
+    expect(find).toContain("sections={filtered.length > 0 ? sections : []}");
+    expect(find).toContain("ListEmptyComponent={");
+  });
 });

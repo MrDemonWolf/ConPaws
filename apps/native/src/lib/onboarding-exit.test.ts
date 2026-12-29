@@ -63,4 +63,17 @@ describe("onboarding exits", () => {
     expect(getStartedSource).toContain("onboardingExit(replay, destination)");
     expect(getStartedSource).not.toContain("router.replace(destination)");
   });
+
+  // Without the anchor, a first run opened Find as the only Home screen: no
+  // Back button, and nothing for the Conventions tab to return to.
+  it("puts the Home list under the screen a first run opens", () => {
+    expect(getStartedSource).toContain(
+      "router.replace(exit.href, { withAnchor: true })",
+    );
+    const homeLayout = readFileSync(
+      path.resolve(__dirname, "../../app/(tabs)/(home)/_layout.tsx"),
+      "utf8",
+    );
+    expect(homeLayout).toMatch(/unstable_settings = \{\s*anchor: "index"/);
+  });
 });
