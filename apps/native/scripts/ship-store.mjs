@@ -39,13 +39,13 @@
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
-  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -473,17 +473,17 @@ export function addFrameworkSymbols(archive) {
   })
     .map((framework) => ({
       ...framework,
-      uuid: uuid(
-        path.join(
-          archive,
-          `Products/Applications/ConPaws.app/Frameworks/${framework.name}.framework/${framework.name}`,
-        ),
+      binary: path.join(
+        archive,
+        `Products/Applications/ConPaws.app/Frameworks/${framework.name}.framework/${framework.name}`,
       ),
       target: path.join(archive, `dSYMs/${framework.name}.framework.dSYM`),
     }))
+    .filter(({ binary }) => existsSync(binary))
+    .map((framework) => ({ ...framework, uuid: uuid(framework.binary) }))
     .filter(
       (framework) =>
-        framework.uuid && uuid(framework.target) !== framework.uuid,
+        !framework.uuid || uuid(framework.target) !== framework.uuid,
     );
   if (!missing.length) return [];
 
@@ -497,15 +497,21 @@ export function addFrameworkSymbols(archive) {
     ]);
     const failed = missing.filter((framework) => {
       const dsym = `${framework.slice}/${framework.name}.framework.dSYM`;
-      run("tar", ["-xzf", file(framework), "-C", work, `./${dsym}`], {
-        quiet: true,
-      });
-      // Symbols from any other build are useless, so only an exact match goes in.
-      if (uuid(path.join(work, dsym)) !== framework.uuid) return true;
-      cpSync(path.join(work, dsym), framework.target, {
-        recursive: true,
-        force: true,
-      });
+      // tar fails on a cut-off download, whose symbols can still show the right UUID.
+      const extracted = run(
+        "tar",
+        ["-xzf", file(framework), "-C", work, `./${dsym}`],
+        { quiet: true },
+      );
+      if (
+        !extracted.ok ||
+        !framework.uuid ||
+        uuid(path.join(work, dsym)) !== framework.uuid
+      )
+        return true;
+      // A rename is all or nothing, so the archive never holds half a dSYM.
+      rmSync(framework.target, { recursive: true, force: true });
+      renameSync(path.join(work, dsym), framework.target);
       return false;
     });
     return failed.map(({ name }) => name);
@@ -772,7 +778,12 @@ async function shipIos(options) {
     `✓ Archive checked: ConPaws ${version} (${build}), ${track.variant}, 4 targets.`,
   );
   if (!options.distributeOnly) {
-    const missing = addFrameworkSymbols(archive);
+    let missing;
+    try {
+      missing = addFrameworkSymbols(archive);
+    } catch (error) {
+      missing = [`React Native's frameworks (${error.message})`];
+    }
     console.log(
       missing.length
         ? `! No matching symbols for ${missing.join(", ")}. The build is fine, but Apple will warn "Upload Symbols Failed" and crash reports inside them stay unreadable.`

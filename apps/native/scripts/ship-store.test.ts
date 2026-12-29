@@ -1,5 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import {
+  addFrameworkSymbols,
   archiveProblems,
   buildExportOptions,
   bundleProblems,
@@ -395,6 +408,78 @@ describe("frameworkSymbols", () => {
         url: `${maven}/hermes/hermes-ios/260318099.0.5/hermes-ios-260318099.0.5-hermes-framework-dSYM-release.tar.gz`,
       },
     ]);
+  });
+});
+
+describe("addFrameworkSymbols", () => {
+  it("adds only complete, matching symbols and names the rest", () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "ship-symbols-test-"));
+    const put = (file: string, content: string | Buffer, mode?: number) => {
+      const full = path.join(dir, file);
+      mkdirSync(path.dirname(full), { recursive: true });
+      writeFileSync(full, content, { mode });
+    };
+    const framework = (name: string, id: string) =>
+      put(
+        `app.xcarchive/Products/Applications/ConPaws.app/Frameworks/${name}.framework/${name}`,
+        id,
+      );
+    const download = (name: string, slice: string, id: string) => {
+      const dsym = `${slice}/${name}.framework.dSYM`;
+      put(`made/${dsym}/a-id`, id);
+      put(`made/${dsym}/b-symbols`, randomBytes(200_000));
+      mkdirSync(path.join(dir, "web"), { recursive: true });
+      const tarball = path.join(dir, "web", `${name}.tar.gz`);
+      execFileSync("tar", [
+        ...["-czf", tarball, "-C", path.join(dir, "made")],
+        ...[`./${dsym}/a-id`, `./${dsym}/b-symbols`],
+      ]);
+      return tarball;
+    };
+    // Stand-ins: a "UUID" is the file's text, a download is a copy from web/.
+    put(
+      "bin/dwarfdump",
+      '#!/bin/sh\nf="$2"; [ -d "$f" ] && f="$f/a-id"\n[ -f "$f" ] && echo "UUID: $(cat "$f") (arm64)"\n',
+      0o755,
+    );
+    put(
+      "bin/curl",
+      `#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && cp "${dir}/web/$(basename "$2")" "$2"; shift; done\n`,
+      0o755,
+    );
+    vi.stubEnv("PATH", `${path.join(dir, "bin")}:${process.env.PATH}`);
+    try {
+      const archive = path.join(dir, "app.xcarchive");
+      const added = (name: string) =>
+        existsSync(path.join(archive, `dSYMs/${name}.framework.dSYM`));
+      mkdirSync(path.join(archive, "dSYMs"), { recursive: true });
+
+      framework("React", "AAA");
+      download("React", "ios-arm64", "AAA");
+      framework("ReactNativeDependencies", "BBB");
+      const cut = download("ReactNativeDependencies", "ios-arm64", "BBB");
+      writeFileSync(cut, readFileSync(cut).subarray(0, 100_000));
+      framework("hermesvm", "CCC");
+      download("hermesvm", "iphoneos", "another build");
+
+      expect(addFrameworkSymbols(archive)).toEqual([
+        "ReactNativeDependencies",
+        "hermesvm",
+      ]);
+      expect(added("React")).toBe(true);
+      expect(added("ReactNativeDependencies")).toBe(false);
+      expect(added("hermesvm")).toBe(false);
+
+      // A framework that can't be read is reported, never called fine.
+      framework("hermesvm", "");
+      download("hermesvm", "iphoneos", "");
+      download("ReactNativeDependencies", "ios-arm64", "BBB");
+      expect(addFrameworkSymbols(archive)).toEqual(["hermesvm"]);
+      expect(added("ReactNativeDependencies")).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
