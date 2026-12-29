@@ -8,6 +8,7 @@ import { generateMetadata as generateLocaleMetadata } from "@/app/[locale]/page"
 import { howHubMetadata, howRoleMetadata } from "@/components/how-guide";
 import { ROLE_SLUGS } from "@/content/roles";
 import { getMessages } from "@/i18n";
+import type { Locale } from "@/i18n/config";
 import { localeHref, prefixedLocales } from "@/i18n/routing";
 import { catalogIndexMetadata } from "@/lib/catalog-metadata";
 import {
@@ -18,9 +19,22 @@ import {
   socialImagePath,
 } from "@/lib/root-metadata";
 
-const card = (url: string, alt = "ConPaws") => [
-  { url, width: 1200, height: 630, alt },
-];
+/** The alt text names what the card shows. */
+const ALT: Record<string, string> = {
+  "/og/how.png": "How ConPaws works",
+  "/og/schedules.png": "ConPaws. Published schedules",
+  "/og/company.png":
+    "ConPaws. Support, Privacy Policy, Terms of Service, App updates",
+};
+const card = (
+  url: string,
+  alt: unknown = ALT[url] ?? expect.stringMatching(/^ConPaws\. \S.+/),
+) => [{ url, width: 1200, height: 630, alt }];
+
+const headline = (locale: Locale) => {
+  const { hero } = getMessages(locale);
+  return `ConPaws. ${hero.title} ${hero.titleAccent}`;
+};
 
 describe("home metadata", () => {
   it("uses the existing 1200 × 630 social image", () => {
@@ -28,7 +42,9 @@ describe("home metadata", () => {
     expect(png.readUInt32BE(16)).toBe(1200);
     expect(png.readUInt32BE(20)).toBe(630);
     expect(OG_IMAGE_PATH).toBe("/og.png");
-    expect(rootMetadata.openGraph?.images).toEqual(card("/og.png"));
+    expect(rootMetadata.openGraph?.images).toEqual(
+      card("/og.png", headline("en")),
+    );
     expect(rootMetadata.twitter?.images).toEqual(card("/og.png"));
   });
 
@@ -36,9 +52,9 @@ describe("home metadata", () => {
     const meta = await generateEnglishMetadata({
       searchParams: Promise.resolve({}),
     });
-    const title = "ConPaws | Plan your furry convention";
+    const title = "ConPaws | Offline furry convention schedule app";
     const description =
-      "ConPaws is an offline furry convention schedule app for iOS and Android. Import a schedule, star events, set reminders and join the beta waitlist.";
+      "Plan your furry con on iPhone or Android. Check your next panel on your iPhone Lock Screen or Apple Watch. ConPaws is in development.";
     expect(rootMetadata.title).toEqual({
       default: title,
       template: "%s · ConPaws",
@@ -86,13 +102,13 @@ describe("home metadata", () => {
         description: copy.description,
         url: localeHref(locale),
         locale,
-        images: card("/og/home.png", copy.ogImageAlt),
+        images: card("/og/home.png", headline(locale)),
       });
       expect(meta.twitter).toMatchObject({
         card: "summary_large_image",
         title: copy.title,
         description: copy.descriptionShort,
-        images: card("/og/home.png", copy.ogImageAlt),
+        images: card("/og/home.png", headline(locale)),
       });
     },
   );
@@ -100,10 +116,10 @@ describe("home metadata", () => {
 
 describe("section social cards", () => {
   it("keeps /og.png for pages without their own card", () => {
-    expect(socialImagePath("/design-system")).toBe(OG_IMAGE_PATH);
+    expect(socialImagePath("/brand")).toBe(OG_IMAGE_PATH);
     const metadata = pageMetadata({
-      path: "/design-system",
-      title: "Design system",
+      path: "/brand",
+      title: "Brand kit",
       description: "Colors and type.",
     });
     expect(metadata.openGraph).toMatchObject({ images: card("/og.png") });
@@ -111,7 +127,7 @@ describe("section social cards", () => {
       card: "summary_large_image",
       images: card("/og.png"),
     });
-    expect(metadata.alternates).toEqual({ canonical: "/design-system" });
+    expect(metadata.alternates).toEqual({ canonical: "/brand" });
   });
 
   it("uses the how card for the hub and every role page", () => {
@@ -139,7 +155,7 @@ describe("section social cards", () => {
     });
     expect(role.openGraph).toMatchObject({
       url: "/ja/how/goers",
-      images: card("/og/how.png", getMessages("ja").meta.ogImageAlt),
+      images: card("/og/how.png", getMessages("ja").roles.hubTitle),
     });
   });
 
@@ -249,13 +265,13 @@ describe("convention schedule metadata", () => {
         title: `${title} · ConPaws`,
         description,
         url: "/ja/c/test-con",
-        images: card("/og/schedules.png", getMessages("ja").meta.ogImageAlt),
+        images: card("/og/schedules.png", `ConPaws. ${catalog.indexTitle}`),
       });
       expect(metadata.twitter).toMatchObject({
         title: `${title} · ConPaws`,
         description,
         card: "summary_large_image",
-        images: card("/og/schedules.png", getMessages("ja").meta.ogImageAlt),
+        images: card("/og/schedules.png", `ConPaws. ${catalog.indexTitle}`),
       });
     } finally {
       fetch.mockRestore();

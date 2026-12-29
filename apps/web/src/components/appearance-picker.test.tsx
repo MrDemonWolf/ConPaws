@@ -33,7 +33,7 @@ describe("appearance picker", () => {
     expect(html).toContain('<span class="sr-only">Appearance</span>');
     expect(html).toContain("data-theme-menu");
     expect(html).not.toContain("<select");
-    expect(html).toContain('aria-selected="true"');
+    expect(html).toContain('aria-pressed="true"');
     expect(html).toContain(">System</button>");
     expect(html).toContain(">Light</button>");
     expect(html).toContain(">Dark</button>");

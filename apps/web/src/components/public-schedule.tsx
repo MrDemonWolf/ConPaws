@@ -1,17 +1,21 @@
 import { notFound } from "next/navigation";
-import { PageShell } from "@/components/page-shell";
+import { CARD_GRID, LinkCard } from "@/components/how-guide";
+import {
+  PageLead,
+  PageShell,
+  PageTitle,
+  textLink,
+} from "@/components/page-shell";
 import { getMessages, type Messages } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 import { localeHref } from "@/i18n/routing";
+import { actionButton } from "@/lib/action-button";
 import {
   appFindLink,
   type PublicCatalogConvention,
   readPublishedConvention,
   readPublishedConventions,
 } from "@/lib/public-catalog";
-
-const textLink =
-  "inline-flex min-h-11 min-w-11 items-center font-bold text-foreground underline decoration-2 underline-offset-4";
 
 function place(convention: PublicCatalogConvention): string {
   return [convention.venue, convention.city, convention.region]
@@ -112,14 +116,14 @@ export function ScheduleIndex({
   unavailable?: boolean;
 }) {
   return (
-    <PageShell locale={locale} messages={messages} path="/c" board>
+    <PageShell locale={locale} messages={messages} path="/c">
       <section className="py-12">
-        <h1 className="max-w-[16ch] text-balance font-bold text-[clamp(2.4rem,6vw,4.25rem)] leading-[0.98] tracking-[-0.03em]">
+        <PageTitle className="max-w-[16ch]">
           {messages.catalog.indexTitle}
-        </h1>
-        <p className="mt-5 max-w-[62ch] text-lg text-muted-foreground leading-relaxed">
-          {messages.catalog.indexBody}
-        </p>
+        </PageTitle>
+        {conventions.length > 0 ? (
+          <PageLead>{messages.catalog.indexBody}</PageLead>
+        ) : null}
         {unavailable ? (
           <p className="mt-8 text-lg" role="status">
             {messages.catalog.unavailable}
@@ -127,17 +131,16 @@ export function ScheduleIndex({
         ) : conventions.length === 0 ? (
           <p className="mt-8 text-lg">{messages.catalog.empty}</p>
         ) : (
-          <ul className="role-board">
+          <ul className={CARD_GRID}>
             {conventions.map((convention) => (
-              <li key={convention.slug}>
-                <a href={localeHref(locale, `/c/${convention.slug}`)}>
-                  <h2>{convention.name}</h2>
-                  <p>
-                    {convention.startsOn} – {convention.endsOn}
-                    {place(convention) ? ` · ${place(convention)}` : ""}
-                  </p>
-                </a>
-              </li>
+              <LinkCard
+                key={convention.slug}
+                href={localeHref(locale, `/c/${convention.slug}`)}
+                title={convention.name}
+              >
+                {convention.startsOn} – {convention.endsOn}
+                {place(convention) ? ` · ${place(convention)}` : ""}
+              </LinkCard>
             ))}
           </ul>
         )}
@@ -176,15 +179,12 @@ export function ScheduleDetail({
       locale={locale}
       messages={messages}
       path={`/c/${convention.slug}`}
-      board
     >
       <article className="py-12">
         <a href={localeHref(locale, "/c")} className={textLink}>
           {messages.catalog.back}
         </a>
-        <h1 className="mt-6 max-w-[18ch] text-balance font-bold text-[clamp(2.4rem,6vw,4.25rem)] leading-[0.98] tracking-[-0.03em]">
-          {convention.name}
-        </h1>
+        <PageTitle className="mt-6 max-w-[18ch]">{convention.name}</PageTitle>
         <p className="mt-4 max-w-[65ch] text-lg leading-relaxed">
           {convention.startsOn} – {convention.endsOn}
           {place(convention) ? ` · ${place(convention)}` : ""}
@@ -195,10 +195,7 @@ export function ScheduleDetail({
           {messages.catalog.onThisPage}
         </p>
         {open ? (
-          <a
-            href={open}
-            className="mt-6 inline-flex min-h-12 min-w-11 items-center rounded-xl border-2 border-ring bg-primary px-6 font-bold text-primary-foreground"
-          >
+          <a href={open} className={actionButton({ className: "mt-6" })}>
             {messages.catalog.openApp}
           </a>
         ) : null}
@@ -214,9 +211,7 @@ export function ScheduleDetail({
         ) : (
           [...days.entries()].map(([day, sessions]) => (
             <section key={day} className="mt-10">
-              <h2 className="font-bold text-2xl tracking-tight">
-                {dayLabel(locale, day)}
-              </h2>
+              <h2 className="font-bold text-2xl">{dayLabel(locale, day)}</h2>
               <ul className="mt-4 border-t border-border">
                 {sessions.map((session) => {
                   const details = [
@@ -234,11 +229,9 @@ export function ScheduleDetail({
                         {clock(locale, session.startsAt)}
                       </span>
                       <div className="min-w-0">
-                        <h3 className="font-bold text-xl tracking-tight [overflow-wrap:anywhere]">
-                          {session.title}
-                        </h3>
+                        <h3 className="font-bold text-xl">{session.title}</h3>
                         {details.length > 0 ? (
-                          <p className="mt-1 text-muted-foreground [overflow-wrap:anywhere]">
+                          <p className="mt-1 text-muted-foreground">
                             {details.join(" · ")}
                           </p>
                         ) : null}

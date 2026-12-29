@@ -1,10 +1,9 @@
 {
   "meta": {
-    "title": "ConPaws | Tervezd meg a furry conodat",
+    "title": "ConPaws | Offline app a furry conok programjához",
     "titleTemplate": "%s · ConPaws",
-    "description": "A ConPaws egy offline is használható furry con-programalkalmazás iOS-re és Androidra. Importálj egy programot, csillagozd meg az eseményeket, állíts be emlékeztetőket, és iratkozz fel a béta várólistájára.",
+    "description": "Tervezd meg a furry conodat iPhone-on vagy Androidon. Nézd meg a következő panelt az iPhone Zárolási képernyőjén vagy Apple Watchon. A ConPaws még készül.",
     "descriptionShort": "Tervezd meg a furry conodat offline a ConPawsszal. Iratkozz fel az iOS- és Android-béta várólistájára.",
-    "ogImageAlt": "ConPaws",
     "keywords": [
       "furry con alkalmazás",
       "offline conprogram",
@@ -24,7 +23,6 @@
     "faq": "Gyakori kérdések",
     "joinWaitlist": "Feliratkozás a várólistára",
     "menu": "Menü",
-    "openMenu": "Navigáció megnyitása",
     "closeMenu": "Navigáció bezárása",
     "updates": "Frissítések",
     "how": "Hogyan működik",
@@ -46,13 +44,6 @@
       "iOS",
       "Android"
     ]
-  },
-  "inside": {
-    "title": "Az egész hétvégéd egy helyen",
-    "blurb": "Nézd meg, mi következik, böngészd a mentett programjaidat, és állíts be emlékeztetőket akár wifi nélkül is.",
-    "frameSchedule": "Állítsd össze a hétvégéd",
-    "frameEvent": "Ne maradj le semmiről",
-    "frameOffline": "A Wi-Fi opcionális"
   },
   "mock": {
     "tabs": {
@@ -99,32 +90,27 @@
   },
   "lineup": {
     "title": "Rendezvényekre tervezve",
-    "dayCounter": "1. nap / ∞",
     "tags": {
       "Core": "Alap",
-      "QoL": "Kényelem",
+      "QoL": "Hasznos",
       "Safety": "Biztonság"
     },
     "items": [
       {
         "title": "Program importálása",
-        "body": "Válassz ki egy .ics fájlt, vagy illessz be egy Sched-linket. Később újraimportálhatod anélkül, hogy elveszne, amit kiválasztottál.",
-        "room": "Nagyterem"
+        "body": "Válassz ki egy .ics fájlt, vagy illessz be egy Sched-linket. Később újraimportálhatod anélkül, hogy elveszne, amit kiválasztottál."
       },
       {
         "title": "Okos emlékeztetők",
-        "body": "Válaszd ki, melyik programról és mennyivel a kezdés előtt kérsz emlékeztetőt.",
-        "room": "Panelterem 2"
+        "body": "Válaszd ki, melyik programról és mennyivel a kezdés előtt kérsz emlékeztetőt."
       },
       {
         "title": "Tartalmi jelzések",
-        "body": "A programban szereplő 18+ besorolást és a fényérzékenységre vonatkozó figyelmeztetéseket az alkalmazás automatikusan kiemeli.",
-        "room": "Szervezők"
+        "body": "A ConPaws megjelöl egyes 18+ eseményeket és stroboszkópra vonatkozó figyelmeztetéseket az importált naptárakban."
       },
       {
         "title": "Offline is működik",
-        "body": "A programot a telefonod tárolja. Az időpontot és a helyszínt wifi nélkül is ellenőrizheted.",
-        "room": "Mindenhol"
+        "body": "A programot a telefonod tárolja. Az időpontot és a helyszínt wifi nélkül is ellenőrizheted."
       }
     ]
   },
@@ -138,7 +124,7 @@
     ]
   },
   "steps": {
-    "title": "Három lépés, nulla beállítás",
+    "title": "Így tervezd meg a hétvégédet",
     "items": [
       {
         "title": "Töltsd le",
@@ -185,9 +171,8 @@
     ]
   },
   "cta": {
-    "title": "A kitűződ a recepción vár",
-    "body": "Iratkozz fel a várólistára, majd erősítsd meg az e-mail-címedet. A bétateszt indulásakor egyetlen e-mailben küldjük el a meghívódat.",
-    "button": "Állj be a sorba →"
+    "title": "Vidd magaddal a conos hétvégédet",
+    "body": "Iratkozz fel a várólistára, majd erősítsd meg az e-mail-címedet. A bétateszt indulásakor egyetlen e-mailben küldjük el a meghívódat."
   },
   "footer": {
     "copyright": "© {year} ConPaws —",
@@ -195,14 +180,12 @@
     "support": "Támogatás",
     "privacy": "Adatvédelem",
     "terms": "Feltételek",
-    "designSystem": "Dizájnrendszer",
+    "brandKit": "Arculati csomag",
     "product": "Termék",
     "organization": "Cég"
   },
   "waitlist": {
     "storePreview": "Előnézet",
-    "badgeOpen": "A béta várólistája nyitva",
-    "badgeSoon": "A béta várólistája hamarosan",
     "title": "A hétvégi programod egy helyen.",
     "titleAccent": "programod",
     "body": "Importáld a programot a Schedről vagy egy .ics fájlból, és csillagozd meg a kedvenceidet. A terved és az emlékeztetők offline is működnek.",
@@ -210,7 +193,7 @@
     "emailLabel": "E-mail",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "te@pelda.hu",
-    "submit": "Jelentkezem a bétára →",
+    "submit": "Feliratkozás a várólistára",
     "submitting": "Regisztrálás…",
     "submitClosed": "A jelentkezés hamarosan nyílik",
     "errorGeneric": "Valami hiba történt.",
@@ -223,7 +206,7 @@
     "errorRetry": "Valami hiba történt. Újrapróbálod?",
     "doneTitle": "Nézd meg a postaládád.",
     "doneBody": "Megerősítő link akkor jön, ha ez a cím új a listán. Ha nem jön semmi, lehet, hogy már feliratkozott vagy leiratkozott.",
-    "closedNotice": "Éppen befejezzük a biztonságos regisztrációt és az e-mail-megerősítést. Egyelőre nem fogadunk címeket.",
+    "closedNotice": "A béta várólistája jelenleg zárva van.",
     "privacyLink": "Adatvédelem",
     "consentSummary": "E-mailben értesítünk a ConPaws indulásáról. Bármikor leiratkozhatsz.",
     "badgeHint": "A badge kitöltődik, ahogy gépelsz"
@@ -270,14 +253,34 @@
     ]
   },
   "hero": {
-    "sample": "Programrészlet",
+    "sample": "Mintaprogram",
     "hint": "Koppints egy csillagra",
-    "title": "A rendezvényed programja.",
-    "titleAccent": "Offline is elérhető.",
-    "body": "Csillagozd meg a beszélgetéseket és a fursuitos találkozókat. A következő termet wifi nélkül is megtalálod.",
-    "secondary": "Nézz bele",
+    "title": "A furry conos hétvégéd",
+    "titleAccent": "ott van a zsebedben.",
+    "body": "Csillagozd meg az eseményeket, és állíts be emlékeztetőket. A programod offline is működik, fiók nélkül.",
+    "secondary": "Az app előnézete",
     "platforms": "Fejlesztés alatt · iOS és Android",
     "now": "Most"
+  },
+  "pocket": {
+    "title": "Mobilra tervezve, ahogy kell",
+    "blurb": "Sorban állás közben is megnézheted, mi következik.",
+    "items": [
+      {
+        "title": "A zsebedben",
+        "body": "A Főképernyőre tett widget iPhone-on és Androidon is mutatja a következő eseményedet."
+      },
+      {
+        "title": "A Zárolási képernyőn",
+        "body": "iPhone-on feloldás nélkül is látod, mennyi idő van hátra a következő panelig."
+      },
+      {
+        "title": "Az Apple Watchon",
+        "body": "Nézd meg a csuklódon, mikor és melyik teremben lesz a következő panel."
+      }
+    ],
+    "lockAlt": "Az iPhone Zárolási képernyője egy követett panel visszaszámlálásával",
+    "watchAlt": "Apple Watch a következő panellel, a kezdési idővel és a teremmel"
   },
   "showcase": {
     "label": "Az alkalmazás képernyőinek előnézete",
@@ -290,41 +293,41 @@
     "remindersDescription": "Válassz alapértelmezett emlékeztetőt, vagy állítsd be külön minden programhoz."
   },
   "improving": {
-    "title": "Tovább javul",
-    "body": "A béta még készül. Ami tényleg kint van, az a frissítések oldalán jelenik meg. A várólista levele nyitja meg a tesztet.",
-    "link": "Frissítések"
+    "title": "Még készül",
+    "body": "A bétába a várólistáról lehet bekerülni. Térkép, Dealers Den és ConPaws+ még nincs az appban.",
+    "link": "Olvasd el a frissítéseket"
   },
   "roles": {
-    "title": "Négy munka, egy program",
-    "blurb": "A látogatók a hétvégét a telefonon viszik. A con csapata, aki publikál, és a ConPaws munkatársai döntik el, mit mond a nyilvános másolat.",
+    "title": "Ki mit csinál",
+    "blurb": "A látogatók a telefonjukon tartják a tervüket. Hogy mi szerepel a nyilvános programban, arról a szervezők, a publikálók és a katalógusadminok döntenek.",
     "hubTitle": "Hogyan működik a ConPaws",
-    "hubBody": "Válaszd ki a munkát, ami a tiéd. Az app nem oszt bejelentkezést a katalóguskonzollal, mert a látogatónak nincs szüksége fiókra.",
+    "hubBody": "Válaszd ki a szereped. A telefonos appnak nincs közös bejelentkezése a katalógussal, mert a látogatónak soha nincs szüksége fiókra.",
     "back": "Minden szerep",
-    "related": "A többi munka",
-    "waitlistCta": "Feliratkozás",
+    "related": "A többi szerep",
+    "waitlistCta": "Feliratkozás a várólistára",
     "items": [
       {
         "title": "Látogatók",
-        "summary": "Csillagozd be a hétvégét, és tartsd meg, ha elmegy a wifi.",
-        "lede": "A ConPaws a program a zsebben. Importálj egy cont, vagy nyiss meg egy publikáltat, csillagozd az eseményeket, és állíts emlékeztetőket. Fiók nélkül.",
+        "summary": "Tervezd meg a hétvégét a telefonodon, akár térerő nélkül is.",
+        "lede": "Nem kell fiók. Importálj egy programot, csillagozd meg, ami érdekel, és az emlékeztetők akkor is megmaradnak, ha elmegy a wifi.",
         "steps": [
           {
-            "title": "Belépés a bétába",
-            "body": "Ingyenes iOS-en és Androidon, amikor a teszt megnyílik. Az app még nincs a boltokban. A várólista egy levelet küld, amikor a meghívód kész."
+            "title": "Töltsd be a programot",
+            "body": "Importálj egy Sched-linket vagy .ics fájlt, vagy nyiss meg egy cont a közzétett katalógusból."
           },
           {
-            "title": "Con betöltése",
-            "body": "Importálj egy Sched-linket vagy .ics fájlt, tölts le egy publikált katalóguscont, vagy kezdj saját programot."
+            "title": "Csillagozd meg, ami érdekel",
+            "body": "A csillagok és az emlékeztetők a telefonodon maradnak. Ha később újra importálsz, a csillagok akkor is a helyükön maradnak."
           },
           {
-            "title": "A terv megtartása",
-            "body": "Csillagozd az eseményeket, és válaszd meg, milyen korán jön az emlékeztető. Egy új import nem törli, amit már becsillagoztál. A mentett terv offline működik. Kapcsolat csak a letöltéshez vagy frissítéshez kell."
+            "title": "Egy pillantás, és mehetsz",
+            "body": "A Főképernyő, a Zárolási képernyő és az Apple Watch ugyanazt a mentett programot olvassa."
           }
         ],
-        "limit": "A kezdőképernyő, a zárolt képernyő és az Apple Watch ugyanazt a mentett programot olvassa. Térkép, Dealers Den és ConPaws+ még nincs. A ConPaws nélkül is ott lehetsz. Nem árul jegyeket, és nem helyettesíti a con saját oldalát vagy a conbookot."
+        "limit": "Térkép, Dealers Den és ConPaws+ még nincs. A ConPaws nélkül is ott lehetsz. Nem árul jegyeket, és nem helyettesíti a con saját oldalát vagy a conbookot."
       },
       {
-        "title": "Con-csapatok",
+        "title": "Szervezők",
         "summary": "A csapatotok a saját cont szerkeszti. Nem vagytok ConPaws-munkatársak.",
         "lede": "A ConPaws munkatársai szervezetet hoznak létre, hozzákötik a cont, és meghívják a vezetőt. Ő hívja meg a csapat többi tagját. Csak a saját szervezetüket látják.",
         "steps": [
@@ -345,7 +348,7 @@
       },
       {
         "title": "Publikálás",
-        "summary": "A látogatók az utoljára publikált másolatot látják, nem a képernyőn lévő piszkozatot.",
+        "summary": "A látogatók az utoljára publikált programot látják. A piszkozatok privátak maradnak.",
         "lede": "Az app és ez az oldal csak publikált másolatokat olvas. A piszkozat a konzolon marad, amíg valaki, akinek van hozzáférése ahhoz a conhoz, nem publikálja.",
         "steps": [
           {
@@ -378,7 +381,7 @@
           },
           {
             "title": "Ne csinálj a házigazdákból munkatársat",
-            "body": "Egy külső orga szervezet ownerként vagy editorként lép be, nem platform ownerként vagy editorként."
+            "body": "Egy külső szervező a szervezet ownereként vagy editoraként lép be, nem a platform ownereként vagy editoraként."
           }
         ],
         "limit": "Ez az oldal a munkát magyarázza. Nem bejárat. Meghívók, kódok és a konzol címe itt nem jelenik meg."
@@ -388,7 +391,7 @@
   "catalog": {
     "indexTitle": "Közzétett programok",
     "indexBody": "Ezek a már közzétett conok. A csillagok és az emlékeztetők az appban maradnak.",
-    "empty": "Még nincs közzétéve semmi.",
+    "empty": "Itt még nincsenek programok. Az appban Sched-linket vagy .ics fájlt is importálhatsz majd.",
     "unavailable": "A programot nem sikerült betölteni. Próbáld újra egy perc múlva.",
     "openApp": "Megnyitás az appban",
     "onThisPage": "Ez az oldal a program. Ha az app telepítve van, a gomb ott nyitja meg ugyanazt a cont.",

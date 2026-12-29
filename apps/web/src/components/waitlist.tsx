@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
 import type { Messages } from "@/i18n";
 import en from "@/i18n/messages/en.json";
+import { actionButton } from "@/lib/action-button";
 import { CONSENT_COPY } from "../lib/consent";
 import {
   BADGE_NAME_MAX_LENGTH,
@@ -33,7 +34,7 @@ function campaignValue(value: string | null) {
 }
 
 const INPUT_CLASS =
-  "w-full min-h-12 rounded-xl border border-input bg-card/70 px-4 py-3 text-base transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "w-full min-h-12 rounded-xl border border-input bg-card/70 px-4 py-3 text-base transition placeholder:text-muted-foreground";
 
 export function Waitlist({
   messages,
@@ -144,18 +145,6 @@ export function Waitlist({
     // appears before the decorative badge. Desktop keeps the badge beside it.
     <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(304px,36%)] lg:gap-x-16">
       <div className="relative z-content pt-10 md:col-start-1 md:row-start-1 md:pt-14">
-        <span className="motion-safe:animate-rise inline-flex max-w-full items-center gap-2 whitespace-normal rounded-full border border-border bg-muted px-3 py-2 font-tech text-[11px] text-foreground uppercase tracking-[0.08em] sm:px-4 sm:text-[12px]">
-          <span className="relative flex h-[7px] w-[7px] shrink-0">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-foreground opacity-40" />
-            <span className="relative inline-flex h-[7px] w-[7px] rounded-full bg-foreground" />
-          </span>
-          {launch.mode === "live"
-            ? "iOS · Android"
-            : acceptingSignups
-              ? messages.badgeOpen
-              : messages.badgeSoon}
-        </span>
-
         {/*
           The accent word is highlighted by splitting the headline on it rather
           than by hardcoding line breaks around it, which is what this used to
@@ -165,7 +154,7 @@ export function Waitlist({
           the translator put the word, and falls back to a plain headline if
           they rephrased it away.
         */}
-        <Heading className="motion-safe:animate-rise mt-6 text-balance font-bold text-[clamp(36px,10vw,44px)] leading-[1.08] tracking-[-0.03em] [animation-delay:80ms] sm:text-[clamp(44px,5.5vw,64px)]">
+        <Heading className="text-balance font-bold text-[clamp(26px,16px+3.125vw,56px)] leading-[1.08]">
           {(() => {
             const at = messages.title.indexOf(messages.titleAccent);
             if (at === -1 || !messages.titleAccent) return messages.title;
@@ -179,7 +168,7 @@ export function Waitlist({
           })()}
         </Heading>
 
-        <p className="motion-safe:animate-rise mt-6 max-w-[42ch] text-base text-muted-foreground leading-relaxed sm:text-lg [animation-delay:160ms]">
+        <p className="mt-4 max-w-[42ch] text-base text-muted-foreground leading-relaxed sm:text-lg">
           {messages.body}
         </p>
       </div>
@@ -195,7 +184,10 @@ export function Waitlist({
                 <a
                   key={label}
                   href={href}
-                  className="inline-flex min-h-14 items-center justify-center rounded-xl border-2 border-ring bg-primary px-6 py-4 font-bold text-primary-foreground transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                  className={actionButton({
+                    size: "lg",
+                    className: "py-4 transition",
+                  })}
                 >
                   {label}
                 </a>
@@ -223,7 +215,7 @@ export function Waitlist({
             ref={feedbackRef}
             role="status"
             tabIndex={-1}
-            className="max-w-[440px] rounded-2xl border border-primary/40 bg-primary/10 p-6"
+            className="max-w-[440px] rounded-2xl border border-ring bg-card p-6"
           >
             <p className="font-bold text-xl">{messages.doneTitle}</p>
             <p className="mt-2 text-base text-muted-foreground leading-relaxed">
@@ -234,13 +226,13 @@ export function Waitlist({
           <form
             onSubmit={onSubmit}
             aria-busy={status === "submitting"}
-            className="motion-safe:animate-rise max-w-[440px] [animation-delay:240ms]"
+            className="max-w-[440px]"
           >
             <div className="grid gap-4">
               <div>
                 <label
                   htmlFor={nameId}
-                  className="mb-1.5 block font-tech text-sm text-muted-foreground uppercase tracking-[0.12em]"
+                  className="mb-2 block font-semibold text-foreground text-sm"
                 >
                   {messages.nameLabel}
                 </label>
@@ -294,7 +286,7 @@ export function Waitlist({
               <div>
                 <label
                   htmlFor={emailId}
-                  className="mb-1.5 block font-tech text-sm text-muted-foreground uppercase tracking-[0.12em]"
+                  className="mb-2 block font-semibold text-foreground text-sm"
                 >
                   {messages.emailLabel}
                 </label>
@@ -369,7 +361,11 @@ export function Waitlist({
               disabled={
                 !acceptingSignups || !canSubmit || status === "submitting"
               }
-              className="mt-5 w-full rounded-xl border-2 border-ring bg-primary px-5 py-4 font-bold text-base text-primary-foreground uppercase tracking-[0.08em] motion-safe:transition hover:brightness-110 motion-safe:active:scale-[0.99] disabled:opacity-60"
+              className={actionButton({
+                size: "xl",
+                className:
+                  "mt-5 w-full disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:hover:filter-none",
+              })}
             >
               {!acceptingSignups
                 ? messages.submitClosed
@@ -403,7 +399,7 @@ export function Waitlist({
               tamperable. Until that lands, English is the honest option: the
               text shown and the text stored are the same.
             */}
-            <p className="mt-3.5 text-sm text-muted-foreground leading-relaxed">
+            <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
               {acceptingSignups ? (
                 <span lang="en">{CONSENT_COPY}</span>
               ) : (
@@ -415,7 +411,7 @@ export function Waitlist({
               ) : null}{" "}
               <a
                 href="/privacy"
-                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-2"
+                className="relative text-foreground underline underline-offset-2 before:absolute before:-inset-x-1 before:-inset-y-[13px] before:content-['']"
               >
                 {messages.privacyLink}
               </a>
@@ -427,8 +423,8 @@ export function Waitlist({
           raises the header further while open. */}
       <div className="relative z-badge hidden md:col-start-2 md:row-span-2 md:row-start-1 md:block md:pt-2">
         {launch.mode === "live" ? (
-          <div className="rounded-3xl border border-primary/20 bg-card/40 p-8 text-center">
-            <CompassPaw className="mx-auto h-48 w-48 text-primary" />
+          <div className="landing-block rounded-3xl border border-border p-8 text-center">
+            <CompassPaw className="mx-auto h-48 w-48 text-brand" />
             <p className="mt-8 text-3xl font-bold">ConPaws</p>
             <p className="mt-4 text-muted-foreground">iOS · Android</p>
           </div>

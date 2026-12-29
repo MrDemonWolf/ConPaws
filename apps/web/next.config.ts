@@ -3,6 +3,7 @@ import createMDX from "@next/mdx";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import "@conpaws/env/web";
 import type { NextConfig } from "next";
+import { LOCALE_CODES } from "./src/i18n/config";
 import { securityHeaders } from "./src/lib/csp";
 import { releaseSha } from "./src/lib/release-sha";
 
@@ -82,7 +83,28 @@ const nextConfig: NextConfig = {
         destination: "https://conpaws.com/:path+",
         permanent: true,
       },
+      { source: "/design-system", destination: "/brand", permanent: true },
+      // English has no prefix. The query stays, so campaign links keep counting.
+      { source: "/en", destination: "/", permanent: true },
     ];
+  },
+
+  // An address like /nope would otherwise reach app/[locale]/page.tsx, which
+  // reads the query string and so renders per request. Next answers a
+  // notFound() there with a bare shell: no stylesheet and no lang until
+  // JavaScript runs. Send every single segment that is not a page or a
+  // language to the styled 404 instead. Real pages and files match first.
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [
+        {
+          source: `/:page((?!(?:${LOCALE_CODES.join("|")})$)[^/]+)`,
+          destination: "/404",
+        },
+      ],
+      fallback: [],
+    };
   },
 
   // Pin the workspace root. Without this, Turbopack scans upward, finds the

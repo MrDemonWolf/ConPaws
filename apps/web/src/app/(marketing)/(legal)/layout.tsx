@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 import { PageShell } from "@/components/page-shell";
@@ -26,13 +27,14 @@ export default function LegalLayout({
       navAside={
         <Link
           href="/"
-          className="hidden min-h-11 items-center font-tech text-[11px] text-muted-foreground uppercase tracking-[0.18em] transition hover:text-primary sm:inline-flex"
+          className="hidden min-h-11 items-center gap-2 font-tech text-[11px] text-muted-foreground uppercase tracking-[0.18em] transition hover:text-brand-ink sm:inline-flex"
         >
-          ← {messages.nav.back}
+          <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+          {messages.nav.back}
         </Link>
       }
     >
-      <article className="pt-6">{children}</article>
+      <article className="pt-6 pb-8">{children}</article>
     </PageShell>
   );
 }

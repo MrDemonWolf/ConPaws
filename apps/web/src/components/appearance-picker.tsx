@@ -1,39 +1,21 @@
 "use client";
 
+import { cn } from "@conpaws/ui/lib/utils";
+import { Contrast, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import type { Messages } from "@/i18n";
-import styles from "./site-header.module.css";
+import {
+  menuPanel,
+  menuRow,
+  menuRowCurrent,
+  menuRowIdle,
+  menuTrigger,
+} from "@/lib/header-menu";
 
 const choices = ["system", "light", "dark"] as const;
 
-function ThemeIcon({ choice }: { choice: (typeof choices)[number] }) {
-  if (choice === "dark") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-        <path
-          d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5Z"
-          fill="currentColor"
-          stroke="none"
-        />
-      </svg>
-    );
-  }
-  if (choice === "light") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" />
-      </svg>
-    );
-  }
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" />
-    </svg>
-  );
-}
+const icons = { system: Contrast, light: Sun, dark: Moon };
 
 export function AppearancePicker({
   labels,
@@ -50,29 +32,51 @@ export function AppearancePicker({
   const choice =
     mounted && (theme === "light" || theme === "dark") ? theme : "system";
   const compact = presentation === "button";
+  const Icon = icons[choice];
   const title = `${labels.label}: ${labels[choice]}`;
 
   if (compact) {
     return (
-      <details ref={menuRef} data-theme-menu className={styles.themeDetails}>
-        <summary className={styles.preference} aria-label={title} title={title}>
-          <ThemeIcon choice={choice} />
+      <details
+        ref={menuRef}
+        data-theme-menu
+        // On a phone the list lines up with the page edge, like the languages:
+        // hung from the moon, large text pushes it off the left side. With
+        // room, this becomes the anchor and the list hangs from the moon.
+        className="not-first:ms-[2px] flex items-center not-first:border-s not-first:ps-[2px] @min-[40em]/site-header:relative noscript:hidden"
+      >
+        <summary className={menuTrigger} aria-label={title} title={title}>
+          <Icon aria-hidden="true" className="size-[20px]" />
           <span className="sr-only">{labels.label}</span>
         </summary>
+        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset brings its own box. */}
         <div
-          className={styles.themeMenu}
-          role="listbox"
+          className={cn(
+            menuPanel,
+            "w-max min-w-[min(11.5rem,calc(100%-2*var(--site-gutter)))] max-w-[calc(100%-2*var(--site-gutter))] bg-popover p-[8px] [box-shadow:0_16px_40px_-20px_rgb(0_0_0/55%)]",
+            // Level with the languages.
+            "@min-[40em]/site-header:end-[-4px] @min-[40em]/site-header:top-[calc(100%+25px)] @min-[40em]/site-header:min-w-46 @min-[40em]/site-header:max-w-none",
+          )}
+          role="group"
           aria-label={labels.label}
         >
           {choices.map((value) => (
             <button
               key={value}
               type="button"
-              role="option"
-              aria-selected={choice === value}
+              className={cn(
+                menuRow,
+                "w-full cursor-pointer gap-[12px] text-start",
+                choice === value ? menuRowCurrent : menuRowIdle,
+              )}
+              aria-pressed={choice === value}
               onClick={() => {
                 setTheme(value);
-                if (menuRef.current) menuRef.current.open = false;
+                const menu = menuRef.current;
+                if (!menu) return;
+                menu.open = false;
+                // The button's name carries the new choice, so it is read out.
+                menu.querySelector("summary")?.focus();
               }}
             >
               {labels[value]}
@@ -85,7 +89,7 @@ export function AppearancePicker({
 
   return (
     <label className="grid min-w-0 gap-2 text-base text-foreground">
-      <span className="[overflow-wrap:anywhere]">{labels.label}</span>
+      <span className="wrap-anywhere">{labels.label}</span>
       <select
         className="h-[max(2.75rem,1.8em)] w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 text-base text-foreground disabled:opacity-60"
         value={choice}

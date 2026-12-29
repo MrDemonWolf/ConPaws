@@ -10,7 +10,7 @@ import type { Locale } from "@/i18n/config";
 import { localeHref } from "@/i18n/routing";
 
 const columnLink =
-  "inline-flex min-h-11 items-center text-foreground transition-colors hover:text-[var(--brand-ink,var(--foreground))]";
+  "inline-flex min-h-11 items-center text-foreground transition-colors hover:text-brand-ink";
 
 function FooterColumn({
   title,
@@ -21,7 +21,9 @@ function FooterColumn({
 }) {
   return (
     <nav aria-label={title} className="flex flex-col">
-      <h2 className="mb-1 text-sm font-semibold text-foreground">{title}</h2>
+      <h2 className="mb-1 font-semibold text-muted-foreground text-sm lg:mb-0 lg:flex lg:min-h-11 lg:items-center">
+        {title}
+      </h2>
       {children}
     </nav>
   );
@@ -41,70 +43,72 @@ export function SiteFooter({
   const anchor = (id: string) => `${home}#${id}`;
 
   return (
-    <footer className="relative z-content mt-auto pt-10 pb-2">
-      <div className="flex items-start gap-4">
-        <a
-          href={home}
-          className="inline-flex min-h-11 min-w-11 items-center"
-          aria-label="ConPaws"
-        >
-          <CompassPaw className="size-10 text-foreground" />
-        </a>
-        <div className="min-w-0 pt-1">
-          <p className="font-bold text-lg tracking-tight">ConPaws</p>
-          <p className="mt-1 max-w-[42ch] text-muted-foreground text-sm leading-relaxed">
+    <footer className="relative z-content mt-auto pt-12 pb-2">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+        <div className="min-w-0">
+          <a
+            href={home}
+            className="inline-flex min-h-11 items-center gap-2 font-bold text-2xl tracking-tight"
+          >
+            <CompassPaw
+              aria-hidden="true"
+              className="size-8 shrink-0 text-brand-ink"
+            />
+            ConPaws
+          </a>
+          <p className="mt-3 max-w-[36ch] text-base text-muted-foreground leading-relaxed">
             {messages.hero.body}
           </p>
         </div>
+        {!pausedMode && (
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-x-6 gap-y-8 lg:grid-cols-[repeat(3,auto)] lg:gap-x-16">
+            <FooterColumn title={messages.footer.product}>
+              <a className={columnLink} href={page("/how")}>
+                {messages.nav.how}
+              </a>
+              <a className={columnLink} href={page("/c")}>
+                {messages.nav.schedules}
+              </a>
+              <a className={columnLink} href={anchor("pocket")}>
+                {messages.nav.inside}
+              </a>
+              <a className={columnLink} href={anchor("features")}>
+                {messages.nav.features}
+              </a>
+              <a className={columnLink} href={anchor("faq")}>
+                {messages.nav.faq}
+              </a>
+            </FooterColumn>
+            <FooterColumn title={messages.roles.title}>
+              {ROLE_SLUGS.map((slug, index) => {
+                const copy = messages.roles.items[index];
+                if (!copy) return null;
+                return (
+                  <a
+                    key={slug}
+                    className={columnLink}
+                    href={page(`/how/${slug}`)}
+                  >
+                    {copy.title}
+                  </a>
+                );
+              })}
+            </FooterColumn>
+            <FooterColumn title={messages.footer.organization}>
+              <a className={columnLink} href="/updates">
+                {UPDATES_LABEL[locale]}
+              </a>
+              <a className={columnLink} href="/support">
+                {messages.footer.support}
+              </a>
+              <Link className={columnLink} href="/brand">
+                {messages.footer.brandKit}
+              </Link>
+            </FooterColumn>
+          </div>
+        )}
       </div>
-      {!pausedMode && (
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          <FooterColumn title={messages.footer.product}>
-            <a className={columnLink} href={page("/how")}>
-              {messages.nav.how}
-            </a>
-            <a className={columnLink} href={page("/c")}>
-              {messages.nav.schedules}
-            </a>
-            <a className={columnLink} href={anchor("inside")}>
-              {messages.nav.inside}
-            </a>
-            <a className={columnLink} href={anchor("features")}>
-              {messages.nav.features}
-            </a>
-            <a className={columnLink} href={anchor("faq")}>
-              {messages.nav.faq}
-            </a>
-          </FooterColumn>
-          <FooterColumn title={messages.roles.title}>
-            {ROLE_SLUGS.map((slug, index) => {
-              const copy = messages.roles.items[index];
-              if (!copy) return null;
-              return (
-                <a
-                  key={slug}
-                  className={columnLink}
-                  href={page(`/how/${slug}`)}
-                >
-                  {copy.title}
-                </a>
-              );
-            })}
-          </FooterColumn>
-          <FooterColumn title={messages.footer.organization}>
-            <a className={columnLink} href="/updates">
-              {UPDATES_LABEL[locale]}
-            </a>
-            <a className={columnLink} href="/support">
-              {messages.footer.support}
-            </a>
-            <Link className={columnLink} href="/design-system">
-              {messages.footer.designSystem}
-            </Link>
-          </FooterColumn>
-        </div>
-      )}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 text-sm text-muted-foreground">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-border border-t pt-4 text-muted-foreground text-sm">
         <p>
           {messages.footer.copyright.replace("{year}", String(year))}{" "}
           <a

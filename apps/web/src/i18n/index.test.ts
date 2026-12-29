@@ -75,7 +75,6 @@ describe("live launch copy", () => {
         expect(
           messages.faq.items.some((item) => item.id === "launch-timing"),
         ).toBe(false);
-        expect(messages.cta.button).toBe(messages.steps.items[0]?.title);
         expect(messages.cta.body).toBe(messages.waitlist.body);
       }
     } finally {

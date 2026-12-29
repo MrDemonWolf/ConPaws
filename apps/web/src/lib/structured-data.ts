@@ -71,17 +71,20 @@ export function webSiteNode(): Node {
  *
  * `offers` at 0 is a real claim and has to stay true — the FAQ says the
  * schedule, imports, reminders and offline mode are free, and this is the
- * other line that changes the day ConPaws+ has a price. There is deliberately
- * no `aggregateRating` and no `downloadUrl`: nothing has shipped, so there are
- * no ratings and no store listing, and inventing either is the kind of
- * structured data that gets a site's rich results turned off.
+ * other line that changes the day ConPaws+ has a price. `availability` and
+ * `downloadUrl` wait for live mode with both store links: the waitlist is not a
+ * store pre-order, so `PreOrder` would claim a listing that does not exist.
+ * There is deliberately no `aggregateRating`: there are no ratings, and
+ * inventing them is how a site's rich results get turned off.
  */
 export function softwareApplicationNode(
   locale: Locale,
   messages: Messages,
   launch: LaunchConfig = LAUNCH,
 ): Node {
-  const hasStoreLinks = Boolean(launch.appStoreUrl && launch.googlePlayUrl);
+  const isDownloadable =
+    launch.mode === "live" &&
+    Boolean(launch.appStoreUrl && launch.googlePlayUrl);
 
   return {
     "@type": "SoftwareApplication",
@@ -93,7 +96,7 @@ export function softwareApplicationNode(
     operatingSystem: "iOS, Android",
     inLanguage: locale,
     image: absoluteUrl(OG_IMAGE_PATH),
-    ...(launch.mode === "live" && hasStoreLinks
+    ...(isDownloadable
       ? { downloadUrl: [launch.appStoreUrl, launch.googlePlayUrl] }
       : {}),
     publisher: { "@id": organizationId },
@@ -102,10 +105,7 @@ export function softwareApplicationNode(
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
-      availability:
-        launch.mode === "live" && hasStoreLinks
-          ? "https://schema.org/InStock"
-          : "https://schema.org/PreOrder",
+      ...(isDownloadable ? { availability: "https://schema.org/InStock" } : {}),
     },
   };
 }
