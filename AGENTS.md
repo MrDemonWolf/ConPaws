@@ -81,7 +81,7 @@ are fine as written.
 - **Language:** TypeScript strict mode
 - **Lint/format:** Biome (`biome.json` at repo root) — there is no ESLint config in this repo
 - **Monorepo:** bun workspaces + Turborepo (`turbo.json`); CI runs from the root, not per-app
-- **Actions toolchains:** Linux jobs pin `ubuntu-26.04`; native CI compiles an Android arm64 debug app as well as validating config and production JavaScript bundles. Swift tests and iOS releases use `xcode-27` with Xcode 27.1 selected explicitly. Check GitHub's hosted-runner reference and run hosted CI whenever an image changes. Debug compilation does not establish store signing or device behavior.
+- **Actions toolchains:** Linux jobs pin `ubuntu-26.04`; native CI compiles an Android arm64 debug app as well as validating config and production JavaScript bundles. The compile is skipped when identical Android inputs already passed; a new file the Gradle build reads must be added to that key in `ci.yml`. Swift tests and iOS releases use `xcode-27` with Xcode 27.1 selected explicitly. Check GitHub's hosted-runner reference and run hosted CI whenever an image changes. Debug compilation does not establish store signing or device behavior.
 
 ### Monorepo Structure
 

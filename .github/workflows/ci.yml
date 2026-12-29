@@ -304,29 +304,30 @@ jobs:
         run: node scripts/check-widget-config.mjs
         working-directory: apps/native
 
-      # prebuild --clean wipes android/, so this restore has to come after it.
-      # The key is native inputs only: a JavaScript change reuses the last
-      # arm64 compile, and Gradle still reruns any task whose inputs changed.
-      # No restore-keys: a stale .cxx tree from a different native revision
-      # fails in ways that look like a product bug.
-      - name: Restore Android compile outputs
+      # Inputs that already compiled green need no second compile. The marker is
+      # saved only when the whole job passes, and the key needs the android/
+      # folder that prebuild just generated. Anything the Gradle build reads
+      # belongs in this list: a missing input would skip a compile it needs.
+      # Do not restore android/.gradle or build folders here. setup-gradle
+      # hashes them into its own key, which made its cache miss.
+      - name: Look up a passing Android compile of these inputs
+        id: compiled
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
-            apps/native/android/.gradle
-            apps/native/android/**/build
-            apps/native/android/**/.cxx
-          key: android-debug-${{ runner.os }}-${{ hashFiles('bun.lock', 'patches/**', 'package.json', 'apps/native/package.json', 'apps/native/app.config.ts', 'apps/native/modules/**', 'apps/native/targets/**', 'apps/native/**/*.gradle', 'apps/native/**/*.kts', 'apps/native/**/*.kt', 'apps/native/**/*.java', 'apps/native/**/*.xml') }}
+          path: ${{ runner.temp }}/android-gradle.log
+          key: android-compiled-${{ runner.os }}-${{ hashFiles('.github/workflows/ci.yml', '.node-version', 'bunfig.toml', 'bun.lock', 'package.json', 'patches/**', 'apps/native/package.json', 'apps/native/app.config.ts', 'apps/native/metro.config.js', 'apps/native/tsconfig.json', 'apps/native/assets/**', 'apps/native/modules/**', 'apps/native/plugins/**', 'apps/native/src/widgets/**', 'apps/native/android/**') }}
 
-      # Basic provider stays on GitHub's cache. Fork PRs only read.
+      # Basic provider stays on GitHub's cache. By default only main saves the
+      # 2 GB entry and pull requests read it.
       - name: Set up Gradle cache
+        if: steps.compiled.outputs.cache-hit != 'true'
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           cache-provider: basic
-          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
           add-job-summary: never
 
       - name: Check widget logic and compile Android arm64 debug app
+        if: steps.compiled.outputs.cache-hit != 'true'
         shell: bash
         run: |
           gradle_args=(:conpaws-widgets:widgetModelCheck :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --build-cache --no-daemon --console=plain)
