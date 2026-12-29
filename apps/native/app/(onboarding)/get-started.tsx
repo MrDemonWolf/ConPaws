@@ -29,7 +29,8 @@ export default function GetStartedScreen() {
     const exit = onboardingExit(replay, destination);
     if (exit.markComplete) await markOnboardingComplete();
     if (exit.method === "dismissTo") router.dismissTo(exit.href);
-    else router.replace(exit.href);
+    // The anchor puts the Home list under Find and Import, so Back has a target.
+    else router.replace(exit.href, { withAnchor: true });
   }
 
   return (
