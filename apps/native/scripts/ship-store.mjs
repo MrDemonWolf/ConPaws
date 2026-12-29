@@ -39,14 +39,19 @@
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -361,6 +366,29 @@ export function archiveProblems({
   return problems;
 }
 
+/** Where React Native publishes the symbols its prebuilt iOS frameworks leave out. */
+export function frameworkSymbols({ reactNative, hermes }) {
+  const maven = "https://repo1.maven.org/maven2/com/facebook";
+  const artifacts = `${maven}/react/react-native-artifacts/${reactNative}/react-native-artifacts-${reactNative}`;
+  return [
+    {
+      name: "React",
+      slice: "ios-arm64",
+      url: `${artifacts}-reactnative-core-dSYM-release.tar.gz`,
+    },
+    {
+      name: "ReactNativeDependencies",
+      slice: "ios-arm64",
+      url: `${artifacts}-reactnative-dependencies-dSYM-release.tar.gz`,
+    },
+    {
+      name: "hermesvm",
+      slice: "iphoneos",
+      url: `${maven}/hermes/hermes-ios/${hermes}/hermes-ios-${hermes}-hermes-framework-dSYM-release.tar.gz`,
+    },
+  ];
+}
+
 /** Checks an Android bundle's Expo config, signing key and native app ID. */
 export function bundleProblems({
   expoConfig,
@@ -420,6 +448,97 @@ function readPlist(file) {
     quiet: true,
   });
   return result.ok ? JSON.parse(result.stdout) : null;
+}
+
+/**
+ * Adds the prebuilt frameworks' symbols to an archive, so Apple can read their
+ * crash reports and stops warning "Upload Symbols Failed". The app runs without
+ * them, so a miss warns and the release goes on. Returns the names still missing.
+ */
+export function addFrameworkSymbols(archive) {
+  const uuid = (file) =>
+    run("dwarfdump", ["--uuid", file], { quiet: true }).stdout.match(
+      /UUID: (\S+)/,
+    )?.[1];
+  const reactNative = path.dirname(
+    createRequire(import.meta.url).resolve("react-native/package.json"),
+  );
+  const missing = frameworkSymbols({
+    reactNative: JSON.parse(
+      readFileSync(path.join(reactNative, "package.json"), "utf8"),
+    ).version,
+    hermes: readFileSync(
+      path.join(reactNative, "sdks/hermes-engine/version.properties"),
+      "utf8",
+    ).match(/^HERMES_VERSION_NAME=(.+)$/m)?.[1],
+  })
+    .map((framework) => ({
+      ...framework,
+      binary: path.join(
+        archive,
+        `Products/Applications/ConPaws.app/Frameworks/${framework.name}.framework/${framework.name}`,
+      ),
+      target: path.join(archive, `dSYMs/${framework.name}.framework.dSYM`),
+    }))
+    .filter(({ binary }) => existsSync(binary))
+    .map((framework) => ({ ...framework, uuid: uuid(framework.binary) }))
+    .filter(
+      (framework) =>
+        !framework.uuid || uuid(framework.target) !== framework.uuid,
+    );
+  if (!missing.length) return [];
+
+  console.log("Downloading symbols for React Native's prebuilt frameworks…");
+  const work = mkdtempSync(path.join(os.tmpdir(), "conpaws-symbols-"));
+  try {
+    const file = ({ name }) => path.join(work, `${name}.tar.gz`);
+    run("curl", [
+      ...["-fsSL", "--parallel", "--retry", "2", "--max-time", "900"],
+      ...missing.flatMap((framework) => ["-o", file(framework), framework.url]),
+    ]);
+    const failed = missing.filter((framework) => {
+      const dsym = `${framework.slice}/${framework.name}.framework.dSYM`;
+      // tar fails on a cut-off download, whose symbols can still show the right UUID.
+      const extracted = run(
+        "tar",
+        ["-xzf", file(framework), "-C", work, `./${dsym}`],
+        { quiet: true },
+      );
+      if (
+        !extracted.ok ||
+        !framework.uuid ||
+        uuid(path.join(work, dsym)) !== framework.uuid ||
+        existsSync(framework.target)
+      )
+        return true;
+      // Copy first, because the archive can be on another disk; then the rename
+      // is all or nothing, so an interrupted run never leaves half a dSYM.
+      const staged = mkdtempSync(`${framework.target}.partial-`);
+      try {
+        cpSync(path.join(work, dsym), staged, { recursive: true });
+        renameSync(staged, framework.target);
+      } finally {
+        rmSync(staged, { recursive: true, force: true });
+      }
+      return false;
+    });
+    return failed.map(({ name }) => name);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+
+/** Runs the step above and says how it went. It never throws: a release goes on without symbols. */
+export function frameworkSymbolsNote(archive) {
+  let missing;
+  try {
+    missing = addFrameworkSymbols(archive);
+  } catch (error) {
+    missing = [`React Native's frameworks (${error.message})`];
+  }
+  return missing.length
+    ? `! No matching symbols for ${missing.join(", ")}. The build is fine, but Apple will warn "Upload Symbols Failed" and crash reports inside them stay unreadable.`
+    : "✓ Symbols for React Native's prebuilt frameworks are in the archive.";
 }
 
 function buildEnv(variant) {
@@ -679,6 +798,7 @@ async function shipIos(options) {
   console.log(
     `✓ Archive checked: ConPaws ${version} (${build}), ${track.variant}, 4 targets.`,
   );
+  if (!options.distributeOnly) console.log(frameworkSymbolsNote(archive));
 
   const audiences = options.beta
     ? [

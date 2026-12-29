@@ -1,8 +1,24 @@
-import { describe, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import {
+  addFrameworkSymbols,
   archiveProblems,
   buildExportOptions,
   bundleProblems,
+  frameworkSymbols,
+  frameworkSymbolsNote,
   guardProblems,
   localDay,
   meaningfulChanges,
@@ -370,6 +386,125 @@ describe("archiveProblems", () => {
     expect(problems.join(" ")).toMatch(/expected 213/);
     expect(problems.join(" ")).toMatch(/missing/);
   });
+});
+
+describe("frameworkSymbols", () => {
+  it("names the release symbols for the installed React Native and Hermes", () => {
+    const maven = "https://repo1.maven.org/maven2/com/facebook";
+    expect(
+      frameworkSymbols({ reactNative: "0.88.2", hermes: "260318099.0.5" }),
+    ).toEqual([
+      {
+        name: "React",
+        slice: "ios-arm64",
+        url: `${maven}/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-core-dSYM-release.tar.gz`,
+      },
+      {
+        name: "ReactNativeDependencies",
+        slice: "ios-arm64",
+        url: `${maven}/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-dSYM-release.tar.gz`,
+      },
+      {
+        name: "hermesvm",
+        slice: "iphoneos",
+        url: `${maven}/hermes/hermes-ios/260318099.0.5/hermes-ios-260318099.0.5-hermes-framework-dSYM-release.tar.gz`,
+      },
+    ]);
+  });
+});
+
+describe("addFrameworkSymbols", () => {
+  it("adds only complete, matching symbols and names the rest", () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "ship-symbols-test-"));
+    const put = (file: string, content: string | Buffer, mode?: number) => {
+      const full = path.join(dir, file);
+      mkdirSync(path.dirname(full), { recursive: true });
+      writeFileSync(full, content, { mode });
+    };
+    const framework = (name: string, id: string) =>
+      put(
+        `app.xcarchive/Products/Applications/ConPaws.app/Frameworks/${name}.framework/${name}`,
+        id,
+      );
+    const download = (name: string, slice: string, id: string) => {
+      const dsym = `${slice}/${name}.framework.dSYM`;
+      put(`made/${dsym}/a-id`, id);
+      put(`made/${dsym}/b-symbols`, randomBytes(200_000));
+      mkdirSync(path.join(dir, "web"), { recursive: true });
+      const tarball = path.join(dir, "web", `${name}.tar.gz`);
+      execFileSync("tar", [
+        ...["-czf", tarball, "-C", path.join(dir, "made")],
+        ...[`./${dsym}/a-id`, `./${dsym}/b-symbols`],
+      ]);
+      return tarball;
+    };
+    // Stand-ins: a "UUID" is the file's text, a download is a copy from web/.
+    put(
+      "bin/dwarfdump",
+      '#!/bin/sh\nf="$2"; [ -d "$f" ] && f="$f/a-id"\n[ -f "$f" ] && echo "UUID: $(cat "$f") (arm64)"\n',
+      0o755,
+    );
+    put(
+      "bin/curl",
+      `#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && cp "${dir}/web/$(basename "$2")" "$2"; shift; done\n`,
+      0o755,
+    );
+    vi.stubEnv("PATH", `${path.join(dir, "bin")}:${process.env.PATH}`);
+    try {
+      const archive = path.join(dir, "app.xcarchive");
+      const added = (name: string) =>
+        existsSync(path.join(archive, `dSYMs/${name}.framework.dSYM`));
+      mkdirSync(path.join(archive, "dSYMs"), { recursive: true });
+
+      // Half a copy left by another run never gets into this one's symbols.
+      const stale = "React.framework.dSYM.partial-old";
+      put(`app.xcarchive/dSYMs/${stale}/c-stale`, "stale");
+      framework("React", "AAA");
+      download("React", "ios-arm64", "AAA");
+      framework("ReactNativeDependencies", "BBB");
+      const cut = download("ReactNativeDependencies", "ios-arm64", "BBB");
+      writeFileSync(cut, readFileSync(cut).subarray(0, 100_000));
+      framework("hermesvm", "CCC");
+      download("hermesvm", "iphoneos", "another build");
+
+      expect(addFrameworkSymbols(archive)).toEqual([
+        "ReactNativeDependencies",
+        "hermesvm",
+      ]);
+      expect(readdirSync(path.join(archive, "dSYMs")).sort()).toEqual([
+        "React.framework.dSYM",
+        stale,
+      ]);
+      expect(
+        readdirSync(path.join(archive, "dSYMs/React.framework.dSYM")).sort(),
+      ).toEqual(["a-id", "b-symbols"]);
+      expect(added("ReactNativeDependencies")).toBe(false);
+      expect(added("hermesvm")).toBe(false);
+
+      // A framework that can't be read is reported, never called fine.
+      framework("hermesvm", "");
+      download("hermesvm", "iphoneos", "");
+      download("ReactNativeDependencies", "ios-arm64", "BBB");
+      expect(addFrameworkSymbols(archive)).toEqual(["hermesvm"]);
+      expect(added("ReactNativeDependencies")).toBe(true);
+      framework("hermesvm", "CCC");
+      download("hermesvm", "iphoneos", "CCC");
+      const old = "app.xcarchive/dSYMs/hermesvm.framework.dSYM/a-id";
+      put(old, "old");
+      expect(addFrameworkSymbols(archive)).toEqual(["hermesvm"]);
+      expect(readFileSync(path.join(dir, old), "utf8")).toBe("old");
+
+      // An error, here dSYMs being a file, warns instead of stopping a release.
+      rmSync(path.join(archive, "dSYMs"), { recursive: true });
+      put("app.xcarchive/dSYMs", "");
+      expect(() => addFrameworkSymbols(archive)).toThrow();
+      expect(frameworkSymbolsNote(archive)).toContain("The build is fine");
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(dir, { recursive: true, force: true });
+    }
+    // It starts dozens of small programs, which is slow on a busy Mac.
+  }, 30_000);
 });
 
 describe("bundleProblems", () => {
