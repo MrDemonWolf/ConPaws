@@ -122,7 +122,7 @@ export function ConPawsWidgetLayout(
           background: "#F2F7FC",
           foreground: "#171C20",
           secondary: "#41484D",
-          accent: "#085779",
+          accent: "#0D4D8C",
         });
   // Mixes `amount` of one #RRGGBB colour over another, for snapshots stored
   // before the palette carried its container roles.

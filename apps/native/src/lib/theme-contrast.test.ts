@@ -71,7 +71,7 @@ describe.each([
       ).toBeGreaterThanOrEqual(7);
       expect(
         contrast(color(theme, "muted-foreground"), color(theme, surface)),
-      ).toBeGreaterThanOrEqual(4.5);
+      ).toBeGreaterThanOrEqual(7);
     }
     expect(
       contrast(color(theme, "primary-foreground"), color(theme, "primary")),
