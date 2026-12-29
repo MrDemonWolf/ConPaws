@@ -31,6 +31,13 @@ function dateTimeFields(): string[] {
 }
 
 describe("ManualEventModal", () => {
+  it("respects Reduce Motion for presentation and validation scrolling", () => {
+    const source = modalSource();
+    expect(source).toContain("const reduceMotion = useReducedMotion()");
+    expect(source).toContain('animationType={reduceMotion ? "fade" : "slide"}');
+    expect(source).toContain("scrollTo({ y: 0, animated: !reduceMotion })");
+  });
+
   it("puts the cursor back in Title and keeps its error through unrelated edits", () => {
     const source = modalSource();
     const [title, room] = openingTags(source, "Input");

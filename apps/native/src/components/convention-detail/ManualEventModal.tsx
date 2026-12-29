@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { NativeDateTimeField } from "@/components/convention-detail/NativeDateTimeField";
 import { formTitleOnOwnRow } from "@/components/FormModalHeader.shared";
 import {
@@ -75,6 +76,7 @@ function ManualEventModalContent({
   onSave,
 }: ManualEventModalProps) {
   const { t } = useTranslation();
+  const reduceMotion = useReducedMotion();
   const locale = currentLocale();
   const { width, fontScale } = useWindowDimensions();
   const titleOnOwnRow = formTitleOnOwnRow(width, fontScale);
@@ -129,7 +131,7 @@ function ManualEventModalContent({
   function showError(reason: NonNullable<typeof error>) {
     setError(reason);
     if (reason === "title") titleInput.current?.focus();
-    scroll.current?.scrollTo({ y: 0 });
+    scroll.current?.scrollTo({ y: 0, animated: !reduceMotion });
   }
 
   async function handleSave() {
@@ -189,7 +191,7 @@ function ManualEventModalContent({
   return (
     <Modal
       visible
-      animationType="slide"
+      animationType={reduceMotion ? "fade" : "slide"}
       presentationStyle="pageSheet"
       // Android needs both to draw under the system bars like the rest of the app.
       statusBarTranslucent
