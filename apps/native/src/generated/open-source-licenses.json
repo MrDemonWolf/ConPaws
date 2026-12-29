@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T08:41:44.492Z",
+  "generatedAt": "2026-12-29T06:25:28.537Z",
   "packages": [
     {
       "name": "@babel/code-frame",
@@ -595,7 +595,7 @@
     },
     {
       "name": "@expo/cli",
-      "version": "58.1.26",
+      "version": "58.1.27",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://github.com/expo/expo/tree/main/packages/@expo/cli",
@@ -611,7 +611,7 @@
     },
     {
       "name": "@expo/config",
-      "version": "58.0.13",
+      "version": "58.0.14",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://github.com/expo/expo/tree/main/packages/@expo/config#readme",
@@ -619,7 +619,7 @@
     },
     {
       "name": "@expo/config-plugins",
-      "version": "58.0.14",
+      "version": "58.0.15",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://docs.expo.dev/guides/config-plugins/",
@@ -683,7 +683,7 @@
     },
     {
       "name": "@expo/inline-modules",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "",
@@ -699,7 +699,7 @@
     },
     {
       "name": "@expo/local-build-cache-provider",
-      "version": "58.0.13",
+      "version": "58.0.14",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://github.com/expo/expo/tree/main/packages/@expo/local-build-cache-provider#readme",
@@ -739,7 +739,7 @@
     },
     {
       "name": "@expo/metro-config",
-      "version": "58.0.28",
+      "version": "58.0.29",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://github.com/expo/expo/tree/main/packages/@expo/metro-config#readme",
@@ -787,7 +787,7 @@
     },
     {
       "name": "@expo/plist",
-      "version": "0.10.2",
+      "version": "0.10.3",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://github.com/expo/expo/tree/main/packages/@expo/plist#readme",
@@ -795,7 +795,7 @@
     },
     {
       "name": "@expo/prebuild-config",
-      "version": "58.0.21",
+      "version": "58.0.22",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://github.com/expo/expo/tree/main/packages/@expo/prebuild-config#readme",
@@ -851,7 +851,7 @@
     },
     {
       "name": "@expo/ui",
-      "version": "58.2.0",
+      "version": "58.2.1",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://docs.expo.dev/versions/latest/sdk/ui/",
@@ -1811,7 +1811,7 @@
     },
     {
       "name": "babel-preset-expo",
-      "version": "58.0.31",
+      "version": "58.0.32",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://github.com/expo/expo/tree/main/packages/babel-preset-expo#readme",
@@ -2299,15 +2299,23 @@
     },
     {
       "name": "dom-serializer",
-      "version": "2.0.0",
+      "version": "3.2.0",
       "license": "MIT",
       "repository": "https://github.com/cheeriojs/dom-serializer",
       "homepage": "",
-      "textId": "64e7ffb82fa757ee"
+      "textId": "9c1f43e3cca4d37e"
     },
     {
       "name": "domelementtype",
       "version": "2.3.0",
+      "license": "BSD-2-Clause",
+      "repository": "https://github.com/fb55/domelementtype",
+      "homepage": "",
+      "textId": "0e57eeaccc07eade"
+    },
+    {
+      "name": "domelementtype",
+      "version": "3.0.0",
       "license": "BSD-2-Clause",
       "repository": "https://github.com/fb55/domelementtype",
       "homepage": "",
@@ -2322,8 +2330,16 @@
       "textId": "0e57eeaccc07eade"
     },
     {
+      "name": "domhandler",
+      "version": "6.0.1",
+      "license": "BSD-2-Clause",
+      "repository": "https://github.com/fb55/domhandler",
+      "homepage": "",
+      "textId": "0e57eeaccc07eade"
+    },
+    {
       "name": "domutils",
-      "version": "3.2.2",
+      "version": "4.1.2",
       "license": "BSD-2-Clause",
       "repository": "https://github.com/fb55/domutils",
       "homepage": "",
@@ -2387,7 +2403,7 @@
     },
     {
       "name": "entities",
-      "version": "4.5.0",
+      "version": "9.0.0",
       "license": "BSD-2-Clause",
       "repository": "https://github.com/fb55/entities",
       "homepage": "",
@@ -2459,7 +2475,7 @@
     },
     {
       "name": "expo",
-      "version": "58.1.4",
+      "version": "58.1.5",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://github.com/expo/expo/tree/main/packages/expo",
@@ -2579,7 +2595,7 @@
     },
     {
       "name": "expo-linking",
-      "version": "58.0.17",
+      "version": "58.0.18",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://docs.expo.dev/versions/latest/sdk/linking",
@@ -2611,7 +2627,7 @@
     },
     {
       "name": "expo-modules-autolinking",
-      "version": "58.1.0",
+      "version": "58.1.1",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://github.com/expo/expo/tree/main/packages/expo-modules-autolinking#readme",
@@ -2627,7 +2643,7 @@
     },
     {
       "name": "expo-modules-core",
-      "version": "58.2.3",
+      "version": "58.2.4",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://github.com/expo/expo/tree/main/packages/expo-modules-core",
@@ -2659,7 +2675,7 @@
     },
     {
       "name": "expo-router",
-      "version": "58.1.1",
+      "version": "58.1.2",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://docs.expo.dev/routing/introduction/",
@@ -2675,7 +2691,7 @@
     },
     {
       "name": "expo-sharing",
-      "version": "58.0.24",
+      "version": "58.0.25",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://docs.expo.dev/versions/latest/sdk/sharing/",
@@ -2683,7 +2699,7 @@
     },
     {
       "name": "expo-splash-screen",
-      "version": "58.0.15",
+      "version": "58.0.16",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://docs.expo.dev/versions/latest/sdk/splash-screen/",
@@ -2691,7 +2707,7 @@
     },
     {
       "name": "expo-sqlite",
-      "version": "58.0.19",
+      "version": "58.0.20",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://docs.expo.dev/versions/latest/sdk/sqlite/",
@@ -2739,7 +2755,7 @@
     },
     {
       "name": "expo-widgets",
-      "version": "58.0.34",
+      "version": "58.0.35",
       "license": "MIT",
       "repository": "https://github.com/expo/expo",
       "homepage": "https://docs.expo.dev/versions/latest/sdk/widgets/",
@@ -3715,7 +3731,7 @@
     },
     {
       "name": "node-forge",
-      "version": "1.4.3",
+      "version": "1.6.0",
       "license": "(BSD-3-Clause OR GPL-2.0)",
       "repository": "https://github.com/digitalbazaar/forge",
       "homepage": "https://github.com/digitalbazaar/forge",
@@ -5202,7 +5218,7 @@
     "740bb4e91297defa": "The ISC License\n\nCopyright (c) 2011-2022 Isaac Z. Schlueter, Ben Noordhuis, and Contributors\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES\nWITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF\nMERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR\nANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES\nWHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN\nACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR\nIN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.",
     "95da58f9567fa875": "Copyright jQuery Foundation and other contributors <https://jquery.org/>\n\nBased on Underscore.js, copyright Jeremy Ashkenas,\nDocumentCloud and Investigative Reporters & Editors <http://underscorejs.org/>\n\nThis software consists of voluntary contributions made by many\nindividuals. For exact contribution history, see the revision history\navailable at https://github.com/lodash/lodash\n\nThe following license applies to all parts of this software except as\ndocumented below:\n\n====\n\nPermission is hereby granted, free of charge, to any person obtaining\na copy of this software and associated documentation files (the\n\"Software\"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be\nincluded in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND\nNONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE\nLIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION\nWITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\n====\n\nCopyright and related rights for sample code are waived via CC0. Sample\ncode is defined as all source code displayed within the prose of the\ndocumentation.\n\nCC0: http://creativecommons.org/publicdomain/zero/1.0/\n\n====\n\nFiles located in the node_modules and vendor directories are externally\nmaintained libraries used by this software which have their own\nlicenses; we recommend you read them, as their terms may differ from the\nterms above.",
     "6a972b33787e1430": "Copyright (c) 2017-2018 Fredrik Nicol\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
-    "64e7ffb82fa757ee": "License\n\n(The MIT License)\n\nCopyright (c) 2014 The cheeriojs contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the 'Software'), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+    "9c1f43e3cca4d37e": "Copyright © 2022 The Cheerio contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
     "c779b920dd983258": "BSD 3-Clause License\n\nCopyright (c) 2015, Espen Hovlandsdal\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice, this\n  list of conditions and the following disclaimer.\n\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n\n* Neither the name of the copyright holder nor the names of its\n  contributors may be used to endorse or promote products derived from\n  this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
     "915aef69a2723237": "The MIT License (MIT)\n\nCopyright (c) 2015–2016 Sebastian Mayr\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.",
     "e9c49f7790ad63f2": "The MIT License (MIT)\n\nCopyright (c) Stephen Sugden <me@stephensugden.com> (stephensugden.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.",
