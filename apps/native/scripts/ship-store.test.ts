@@ -3,6 +3,7 @@ import {
   archiveProblems,
   buildExportOptions,
   bundleProblems,
+  frameworkSymbols,
   guardProblems,
   localDay,
   meaningfulChanges,
@@ -369,6 +370,31 @@ describe("archiveProblems", () => {
     });
     expect(problems.join(" ")).toMatch(/expected 213/);
     expect(problems.join(" ")).toMatch(/missing/);
+  });
+});
+
+describe("frameworkSymbols", () => {
+  it("names the release symbols for the installed React Native and Hermes", () => {
+    const maven = "https://repo1.maven.org/maven2/com/facebook";
+    expect(
+      frameworkSymbols({ reactNative: "0.88.2", hermes: "260318099.0.5" }),
+    ).toEqual([
+      {
+        name: "React",
+        slice: "ios-arm64",
+        url: `${maven}/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-core-dSYM-release.tar.gz`,
+      },
+      {
+        name: "ReactNativeDependencies",
+        slice: "ios-arm64",
+        url: `${maven}/react/react-native-artifacts/0.88.2/react-native-artifacts-0.88.2-reactnative-dependencies-dSYM-release.tar.gz`,
+      },
+      {
+        name: "hermesvm",
+        slice: "iphoneos",
+        url: `${maven}/hermes/hermes-ios/260318099.0.5/hermes-ios-260318099.0.5-hermes-framework-dSYM-release.tar.gz`,
+      },
+    ]);
   });
 });
 
