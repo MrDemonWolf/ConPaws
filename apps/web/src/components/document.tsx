@@ -44,7 +44,7 @@ export const rootViewport: Viewport = {
   colorScheme: "dark light",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: dark)", color: "#050a16" },
   ],
 };
 
@@ -83,7 +83,7 @@ export function Document({
       dir={localeDir(locale)}
       className="dark"
       style={{
-        backgroundColor: "var(--background, #000)",
+        backgroundColor: "var(--background, #080f20)",
         colorScheme: "dark",
       }}
       suppressHydrationWarning

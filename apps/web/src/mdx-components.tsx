@@ -8,19 +8,17 @@ import type { MDXComponents } from "mdx/types";
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     h1: ({ children }) => (
-      <h1 className="mt-2 mb-6 font-bold text-[clamp(30px,4.4vw,44px)] leading-tight tracking-[-0.02em]">
+      <h1 className="mt-2 mb-6 font-bold text-[clamp(30px,4.4vw,44px)] leading-tight">
         {children}
       </h1>
     ),
     h2: ({ children }) => (
-      <h2 className="mt-12 mb-4 border-border border-b pb-2 font-bold text-[22px] tracking-tight">
+      <h2 className="mt-12 mb-4 border-border border-b pb-2 font-bold text-[22px]">
         {children}
       </h2>
     ),
     h3: ({ children }) => (
-      <h3 className="mt-8 mb-3 font-bold text-[17px] tracking-tight">
-        {children}
-      </h3>
+      <h3 className="mt-8 mb-3 font-bold text-[17px]">{children}</h3>
     ),
     p: ({ children }) => (
       <p className="mb-4 text-base text-muted-foreground leading-7">
@@ -66,7 +64,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       </>
     ),
     thead: ({ children }) => (
-      <thead className="bg-card font-tech text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
+      <thead className="bg-muted font-tech text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
         {children}
       </thead>
     ),
@@ -82,7 +80,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ),
     hr: () => <hr className="my-10 border-border" />,
     blockquote: ({ children }) => (
-      <blockquote className="mb-4 border-primary/50 border-l-2 pl-4 text-muted-foreground italic">
+      <blockquote className="mb-4 border-brand border-l-2 pl-4 text-muted-foreground italic">
         {children}
       </blockquote>
     ),

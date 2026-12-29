@@ -44,6 +44,10 @@ derived from `messages.faq.items` through the same `parseInline` the accordion
 renders with — never retype the answers, or the markup Google sees stops
 matching the visible text.
 
+## Styling
+
+Style components with Tailwind utilities. Do not add CSS modules or component rules to `src/index.css`; it holds only the color scopes, `@theme`, base elements, the few `@utility` surfaces several components share, and the forced-color and print rules. Use `cva` for variants and `cn` from `packages/ui` to merge classes. `hover:` and `opaque:` are defined in `packages/ui/src/styles/globals.css`; `hover:` also answers a press on touch screens. `global-error.tsx` keeps inline styles because it must work when the stylesheet does not load.
+
 ## Local waitlist checks
 
 Use the limits in `src/lib/signup-feedback.ts` for the form and route. Reject oversized email addresses without truncating a pasted domain. Show localized feedback after validation and clear it on edit. Keep the preview closed to signups. Run `scripts/overflow.ts` for browser constraints and `scripts/e2e.ts` for route responses against the local Worker.

@@ -30,11 +30,11 @@ function markPaths(): string {
 
 const mark = markPaths();
 function dataUri(file: string): string {
-  return `data:image/png;base64,${readFileSync(file).toString("base64")}`;
+  return `data:image/webp;base64,${readFileSync(file).toString("base64")}`;
 }
 
-const lightShot = dataUri(publicFile("app-preview/browse.png"));
-const darkShot = dataUri(publicFile("app-preview/browse-dark.png"));
+const lightShot = dataUri(publicFile("app-preview/browse.webp"));
+const darkShot = dataUri(publicFile("app-preview/browse-dark.webp"));
 
 type Mode = "light" | "dark";
 

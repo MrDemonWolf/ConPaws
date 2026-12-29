@@ -1,10 +1,9 @@
 {
   "meta": {
-    "title": "ConPaws｜规划你的兽展行程",
+    "title": "ConPaws｜支持离线使用的兽展日程应用",
     "titleTemplate": "%s · ConPaws",
-    "description": "ConPaws 是一款支持离线使用的兽展日程应用，适用于 iOS 和 Android。你可以导入日程、为活动加星并设置提醒。欢迎加入测试版候补名单。",
-    "descriptionShort": "用 ConPaws 离线规划兽展行程。加入 iOS 和 Android 测试版候补名单。",
-    "ogImageAlt": "ConPaws",
+    "description": "在 iPhone 或 Android 上规划你的兽展行程，在 iPhone 锁定屏幕或 Apple Watch 上查看下一场活动。ConPaws 目前正在开发中。",
+    "descriptionShort": "用 ConPaws 离线规划兽展行程。加入 iOS 和 Android 测试版等候名单。",
     "keywords": ["兽展日程应用", "离线展会日程", "导入 Sched 和 .ics"],
     "scheduleIndexDescription": "浏览 ConPaws 目录中已发布的兽展日程。",
     "scheduleTitle": "{name}日程"
@@ -20,7 +19,6 @@
     "faq": "常见问题",
     "joinWaitlist": "加入等候名单",
     "menu": "菜单",
-    "openMenu": "打开导航",
     "closeMenu": "关闭导航",
     "updates": "更新信息",
     "how": "使用方式",
@@ -35,13 +33,6 @@
   "ticker": {
     "screenReaderSummary": "日程、离线优先、提醒、内容提示、iOS、Android。",
     "items": ["日程", "离线优先", "提醒", "内容提示", "iOS", "Android"]
-  },
-  "inside": {
-    "title": "周末日程一目了然",
-    "blurb": "即使没有 Wi‑Fi，也能查看已收藏的活动和接下来的安排，还能设置提醒。",
-    "frameSchedule": "安排你的周末",
-    "frameEvent": "不错过任何一场",
-    "frameOffline": "Wi-Fi 可有可无"
   },
   "mock": {
     "tabs": {
@@ -88,32 +79,27 @@
   },
   "lineup": {
     "title": "为展会现场而生",
-    "dayCounter": "第 1 天 / ∞",
     "tags": {
       "Core": "核心",
-      "QoL": "体验",
+      "QoL": "实用",
       "Safety": "安全"
     },
     "items": [
       {
         "title": "导入日程",
-        "body": "选择 .ics 文件或粘贴 Sched 链接。之后重新导入，也不会丢掉你已经选好的场次。",
-        "room": "主会场"
+        "body": "选择 .ics 文件或粘贴 Sched 链接。之后重新导入，也不会丢掉你已经选好的场次。"
       },
       {
         "title": "智能提醒",
-        "body": "选择要提醒的活动，并设置提前多久收到提醒。",
-        "room": "分享室 2"
+        "body": "选择要提醒的活动，并设置提前多久收到提醒。"
       },
       {
         "title": "内容提示",
-        "body": "18+ 与光敏警告会从日程中自动识别并标出。",
-        "room": "运营"
+        "body": "ConPaws 会在导入的日历中标出部分 18+ 活动和频闪警告。"
       },
       {
         "title": "离线可用",
-        "body": "日程保存在手机上。即使没有 Wi‑Fi，也能查看活动时间和地点。",
-        "room": "任何地方"
+        "body": "日程保存在手机上。即使场馆 Wi‑Fi 断了，也能查看活动时间和地点。"
       }
     ]
   },
@@ -127,7 +113,7 @@
     ]
   },
   "steps": {
-    "title": "三步搞定，无需设置",
+    "title": "如何安排你的周末",
     "items": [
       {
         "title": "下载",
@@ -152,7 +138,7 @@
       },
       {
         "q": "需要注册账号吗？",
-        "a": "不需要。ConPaws 完全不需要账号即可使用。你的日程存在手机里，不在我们的服务器上。"
+        "a": "不需要。没有账号也能使用 ConPaws。你的个人日程会保存在手机上。"
       },
       {
         "q": "如果展会 Wi-Fi 断了怎么办？",
@@ -169,14 +155,13 @@
       },
       {
         "q": "谁在开发？",
-        "a": "ConPaws 由 [MrDemonWolf, Inc.](https://www.mrdemonwolf.com) 开发 —— 一群在排队时想着「要是有这样一个应用就好了」的展会常客。"
+        "a": "ConPaws 由 [MrDemonWolf, Inc.](https://www.mrdemonwolf.com) 开发 —— 一群在走廊排队时想着「要是有这样一个应用就好了」的展会常客。"
       }
     ]
   },
   "cta": {
-    "title": "你的胸牌已经在前台等你了",
-    "body": "加入等候名单并验证电子邮件地址。测试版开放时，我们会给你发送一封邀请邮件。",
-    "button": "去排队 →"
+    "title": "把兽展周末带着走",
+    "body": "加入等候名单并验证电子邮件地址。测试版开放时，我们会给你发送一封邀请邮件。"
   },
   "footer": {
     "copyright": "© {year} ConPaws",
@@ -184,14 +169,12 @@
     "support": "支持",
     "privacy": "隐私",
     "terms": "条款",
-    "designSystem": "设计系统",
+    "brandKit": "品牌套件",
     "product": "产品",
     "organization": "公司"
   },
   "waitlist": {
     "storePreview": "预览",
-    "badgeOpen": "测试版等候名单开放中",
-    "badgeSoon": "测试版等候名单即将开放",
     "title": "你的展会日程，安排妥当。",
     "titleAccent": "展会日程",
     "body": "从 Sched 或 .ics 文件导入日程，给喜欢的活动加上星标。离线也能查看计划、收到提醒。",
@@ -199,7 +182,7 @@
     "emailLabel": "邮箱",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "you@example.com",
-    "submit": "登记测试版 →",
+    "submit": "加入等候名单",
     "submitting": "登记中…",
     "submitClosed": "登记即将开放",
     "errorGeneric": "出了点问题。",
@@ -212,9 +195,9 @@
     "errorRetry": "出了点问题。要再试一次吗？",
     "doneTitle": "请查收邮件。",
     "doneBody": "如果这个地址是第一次加入名单，确认链接会发到邮箱。如果没有收到，可能已经注册过，或已经退订。",
-    "closedNotice": "我们正在完善安全注册和邮件确认功能。目前还不接受邮箱登记。",
+    "closedNotice": "测试版等候名单目前未开放。",
     "privacyLink": "隐私",
-    "consentSummary": "ConPaws 发布时，我们会通过电子邮件通知您。您可以随时取消订阅。",
+    "consentSummary": "ConPaws 发布时，我们会通过电子邮件通知你。你可以随时取消订阅。",
     "badgeHint": "你打字时，徽章会填上名字"
   },
   "confirmed": {
@@ -261,12 +244,32 @@
   "hero": {
     "sample": "日程示例",
     "hint": "点按星标",
-    "title": "你的兽展日程。",
-    "titleAccent": "离线也能用。",
-    "body": "给感兴趣的座谈会和兽装聚会加上星标。没有 Wi‑Fi 也能查到下一场活动的地点。",
-    "secondary": "查看应用预览",
+    "title": "你的兽展周末，",
+    "titleAccent": "就在口袋里。",
+    "body": "给活动加上星标，设置提醒。日程离线也能用，无需账号。",
+    "secondary": "预览应用",
     "platforms": "开发中 · iOS 和 Android",
     "now": "现在"
+  },
+  "pocket": {
+    "title": "为手机打造，本该如此",
+    "blurb": "排队时，随手看看接下来有什么。",
+    "items": [
+      {
+        "title": "在口袋里",
+        "body": "在 iPhone 或 Android 的主屏幕上，用小组件查看下一场活动。"
+      },
+      {
+        "title": "在锁定屏幕上",
+        "body": "在 iPhone 上无需解锁，就能看到下一场活动的倒计时。"
+      },
+      {
+        "title": "在 Apple Watch 上",
+        "body": "抬起手腕，就能查看下一场活动的时间和地点。"
+      }
+    ],
+    "lockAlt": "iPhone 锁定屏幕，显示正在追踪的活动倒计时",
+    "watchAlt": "Apple Watch，显示下一场活动及其开始时间和地点"
   },
   "showcase": {
     "label": "应用界面预览",
@@ -279,38 +282,38 @@
     "remindersDescription": "选择默认提醒时间，也可以为每个活动单独设置。"
   },
   "improving": {
-    "title": "还会继续变好",
-    "body": "测试版还在做。真正发布的改动会出现在更新页面。打开测试的那封邮件，来自等候名单。",
-    "link": "查看更新"
+    "title": "仍在开发中",
+    "body": "测试版从等候名单开始开放。应用里还没有地图、商贩区和 ConPaws+。",
+    "link": "查看更新信息"
   },
   "roles": {
-    "title": "四种工作，一份日程",
-    "blurb": "参会者把周末放在手机里。兽展团队、发布的人，以及 ConPaws 工作人员，决定公开快照写什么。",
+    "title": "谁负责什么",
+    "blurb": "参会者把自己的计划存在手机上。公开日程写什么，由兽展运营、发布者和目录管理员决定。",
     "hubTitle": "ConPaws 怎么用",
-    "hubBody": "选你实际的工作。手机应用和目录控制台不共用登录，因为参会者不需要账号。",
+    "hubBody": "选择你的角色。手机应用和目录不共用登录，因为参会者始终不需要账号。",
     "back": "全部角色",
     "related": "其他工作",
     "waitlistCta": "加入等候名单",
     "items": [
       {
         "title": "参会者",
-        "summary": "给周末标星，Wi-Fi 断了也还在。",
-        "lede": "ConPaws 是口袋里的日程。导入一场兽展，或打开已发布的一场，给想去的活动标星，并设置提醒。不需要账号。",
+        "summary": "在手机上规划周末，没有信号也行。",
+        "lede": "不需要账号。导入日程，给想去的活动加上星标，Wi-Fi 断了提醒也还在。",
         "steps": [
           {
-            "title": "加入测试",
-            "body": "测试开放后，iOS 和 Android 都免费。应用还没上架。邀请准备好时，等候名单会发一封邮件。"
+            "title": "导入日程",
+            "body": "导入 Sched 链接或 .ics 文件，或从已发布的目录中打开一场兽展。"
           },
           {
-            "title": "载入兽展",
-            "body": "导入 Sched 链接或 .ics 文件，从目录下载已发布的兽展，或自己建一份日程。"
+            "title": "给想去的活动加星标",
+            "body": "星标和提醒留在手机上。之后重新导入，星标也还在。"
           },
           {
-            "title": "留下计划",
-            "body": "给活动标星，并选择提前提醒多久。再次导入不会丢掉已经标过的。保存的计划可以离线使用。只有下载或刷新日程时才需要网络。"
+            "title": "看一眼就走",
+            "body": "主屏幕、锁定屏幕和 Apple Watch 读取的都是这份已保存的日程。"
           }
         ],
-        "limit": "主屏幕、锁屏和 Apple Watch 读取的是同一份已保存日程。地图、经销商区和 ConPaws+ 都还没有。 参加兽展不需要 ConPaws。它不卖票，也不代替兽展自己的网站或会刊。"
+        "limit": "地图、商贩区和 ConPaws+ 都还没有。参加兽展不需要 ConPaws。它不卖票，也不代替兽展自己的网站或会刊。"
       },
       {
         "title": "兽展运营",
@@ -334,7 +337,7 @@
       },
       {
         "title": "发布者",
-        "summary": "参会者看到的是你最后发布的快照，不是屏幕上的草稿。",
+        "summary": "参会者看到的是你最后发布的日程。草稿不会公开。",
         "lede": "应用和本网站只读取已发布的快照。草稿留在控制台里，直到有权访问这场兽展的人发布它。",
         "steps": [
           {
@@ -377,7 +380,7 @@
   "catalog": {
     "indexTitle": "已发布的日程",
     "indexBody": "这些是已经发布的兽展。星标和提醒留在应用里。",
-    "empty": "还没有发布任何日程。",
+    "empty": "这里还没有日程。以后你也可以在应用里导入 Sched 链接或 .ics 文件。",
     "unavailable": "日程加载失败。请过一分钟再试。",
     "openApp": "在应用中打开",
     "onThisPage": "这个页面就是日程。如果安装了应用，按钮会在那里打开同一场兽展。",

@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { parseInline } from "@/i18n";
@@ -22,7 +23,7 @@ import { parseInline } from "@/i18n";
 
 function Answer({ text }: { text: string }) {
   return (
-    <p className="max-w-[68ch] px-6 pb-5 text-base text-muted-foreground leading-relaxed">
+    <p className="max-w-[68ch] px-6 pb-6 text-base text-muted-foreground leading-relaxed">
       {parseInline(text).map((part, i) => {
         if (part.kind === "link") {
           return (
@@ -54,15 +55,16 @@ function Answer({ text }: { text: string }) {
 
 function FaqItem({ q, children }: { q: string; children?: ReactNode }) {
   return (
-    <details className="faq-item group not-first:border-border not-first:border-t open:bg-card">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-bold text-lg tracking-tight [&::-webkit-details-marker]:hidden">
+    // Answers open with a fade and a slide. interpolate-size lets the height
+    // animate to auto; browsers without it open at once.
+    <details className="group not-first:border-border not-first:border-t details-content:block-0 details-content:overflow-clip details-content:opacity-0 details-content:[interpolate-size:allow-keywords] open:details-content:block-auto open:details-content:opacity-100 motion-safe:details-content:[transition:opacity_180ms_ease,block-size_280ms_var(--ease-out-soft)]">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 font-semibold text-lg tracking-tight [&::-webkit-details-marker]:hidden">
         {q}
-        <span
+        <Plus
           aria-hidden="true"
-          className="shrink-0 text-[18px] text-foreground motion-safe:transition group-open:rotate-45"
-        >
-          +
-        </span>
+          className="size-5 shrink-0 transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
+          strokeWidth={1.75}
+        />
       </summary>
       {children}
     </details>

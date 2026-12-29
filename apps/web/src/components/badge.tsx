@@ -21,9 +21,7 @@ export function Badge({ name, hint }: { name: string; hint: string }) {
       <div className="badge-stage">
         <BadgeCard name={name} />
       </div>
-      <p className="mt-4 text-center font-tech text-[11px] text-muted-foreground uppercase tracking-[0.2em]">
-        ↑ {hint}
-      </p>
+      <p className="mt-6 text-center text-muted-foreground text-sm">{hint}</p>
     </div>
   );
 }

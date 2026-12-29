@@ -533,7 +533,7 @@ describe("isolated Live Activity layout", () => {
     });
     for (const colorScheme of ["light", "dark"]) {
       const tree = render(running, { colorScheme });
-      expect(JSON.stringify(tree)).not.toContain("#085779");
+      expect(JSON.stringify(tree)).not.toContain("#0D4D8C");
       const [timer] = nodes(tree.banner).filter(
         (node) => node.type === "Text" && node.props.timerInterval != null,
       );

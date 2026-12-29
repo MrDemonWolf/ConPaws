@@ -125,7 +125,6 @@ export function getMessages(
       ...messages.cta,
       title: messages.waitlist.title,
       body: messages.waitlist.body,
-      button: messages.steps.items[0]?.title ?? messages.waitlist.title,
     },
     steps: {
       ...messages.steps,

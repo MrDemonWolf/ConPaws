@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@conpaws/ui/lib/utils";
+import { Menu, X } from "lucide-react";
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -9,15 +11,16 @@ import {
   useRef,
   useState,
 } from "react";
-import styles from "./site-header.module.css";
 
 type SiteHeaderMenuProps = {
   brand: ReactNode;
   menuLabel: string;
-  openLabel: string;
   closeLabel: string;
   children: ReactNode;
 };
+
+const iconButton =
+  "inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-[8px] rounded-[0.5rem]";
 
 /** The element the current URL fragment points at, if any. */
 function fragmentTarget() {
@@ -34,7 +37,6 @@ function fragmentTarget() {
 export function SiteHeaderMenu({
   brand,
   menuLabel,
-  openLabel,
   closeLabel,
   children,
 }: SiteHeaderMenuProps) {
@@ -180,45 +182,67 @@ export function SiteHeaderMenu({
   };
 
   return (
-    <div className={styles.mobile}>
+    // The icon is narrower than its touch target, so the negative margins here
+    // and on the close button pull it to the page edge.
+    <div className="-me-[12px] flex @min-[46em]/site-header:me-0 @min-[64em]/site-header:in-data-links:hidden noscript:hidden">
       <button
         ref={trigger}
-        className={styles.menuButton}
+        className={cn(
+          iconButton,
+          "transition-[color,background-color,box-shadow] duration-160 ease-[ease] hover:bg-muted",
+          // With room beside it, the button says what it is. Any earlier, and
+          // it pushes the bar onto two rows in half of the languages.
+          "@min-[46em]/site-header:rounded-full @min-[46em]/site-header:border @min-[46em]/site-header:bg-wash @min-[46em]/site-header:px-[16px] @min-[46em]/site-header:font-medium @min-[46em]/site-header:text-[0.9375rem]",
+        )}
         type="button"
-        aria-label={openLabel}
+        // The same word people see on wider screens, so voice control finds it.
+        aria-label={menuLabel}
         aria-haspopup="dialog"
         aria-controls={id}
         aria-expanded={open}
         onClick={show}
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-          <path d="M4 7h16M4 12h16M4 17h16" />
-        </svg>
+        <Menu
+          aria-hidden="true"
+          className="size-[24px] shrink-0 @min-[46em]/site-header:size-[20px]"
+        />
+        <span className="hidden @min-[46em]/site-header:inline">
+          {menuLabel}
+        </span>
       </button>
       <dialog
         ref={dialog}
         id={id}
-        className={styles.drawer}
+        className={cn(
+          "site-panel fixed inset-y-0 right-0 left-auto h-dvh max-h-none w-[min(26rem,calc(100%-1rem))] max-w-none overflow-hidden border-s bg-background text-foreground open:flex open:flex-col backdrop:bg-[rgb(0_0_0/60%)]",
+          // The drawer slides in and back out. Browsers without discrete
+          // transitions simply show and hide it.
+          "motion-safe:[transition:transform_280ms_var(--ease-out-soft),opacity_200ms_ease,display_280ms_allow-discrete,overlay_280ms_allow-discrete] motion-safe:not-open:transform-[translateX(100%)] motion-safe:open:starting:transform-[translateX(100%)]",
+          "motion-safe:backdrop:[transition:transform_280ms_var(--ease-out-soft),opacity_200ms_ease,display_280ms_allow-discrete,overlay_280ms_allow-discrete] motion-safe:not-open:backdrop:opacity-0 motion-safe:open:starting:backdrop:opacity-0",
+        )}
         aria-label={menuLabel}
         onClose={() => setOpen(false)}
         onKeyDown={handleKeyDown}
         onClick={handleClick}
       >
-        <div className={styles.drawerHeader}>
+        <div className="flex min-h-[76px] shrink-0 flex-wrap items-center justify-between gap-x-[16px] gap-y-[4px] border-b px-(--site-gutter) py-[12px]">
           {brand}
           <button
             ref={closeButton}
             type="button"
-            className={styles.closeButton}
+            className={cn(iconButton, "-me-[12px] ms-auto")}
             aria-label={closeLabel}
             onClick={close}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-              <path d="m6 6 12 12M6 18 18 6" />
-            </svg>
+            <X aria-hidden="true" className="size-[24px] shrink-0" />
           </button>
         </div>
-        <div className={styles.drawerBody}>{children}</div>
+        {/* This is the scroll container, so its items must keep their size: a
+            column flexbox otherwise squeezes the last control to its min-height
+            and a two-line label at 200% text spills outside the filled button. */}
+        <div className="flex min-h-0 min-w-0 flex-col gap-[24px] overflow-y-auto overscroll-contain px-(--site-gutter) pt-[24px] pb-[max(24px,env(safe-area-inset-bottom))] *:shrink-0">
+          {children}
+        </div>
       </dialog>
     </div>
   );

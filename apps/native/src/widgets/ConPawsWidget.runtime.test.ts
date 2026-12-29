@@ -38,7 +38,7 @@ let iosComponents: string[] = [];
 let iosModifiers: string[] = [];
 let androidComponents: string[] = [];
 let androidModifiers: string[] = [];
-const ACCENTS = ["#085779", "#22B3EE"];
+const ACCENTS = ["#0D4D8C", "#22B3EE"];
 const FAMILIES = [
   "systemSmall",
   "systemMedium",

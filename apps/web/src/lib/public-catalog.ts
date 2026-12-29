@@ -59,6 +59,8 @@ async function readJson(path: string): Promise<CatalogRead<unknown>> {
   try {
     const response = await fetch(`${catalogOrigin()}${path}`, {
       next: { revalidate: 30 },
+      // A slow API should reach the fallback, not hold the page open.
+      signal: AbortSignal.timeout(5000),
     });
     if (response.status === 404) return { ok: false, status: 404 };
     if (!response.ok) return { ok: false, status: 503 };

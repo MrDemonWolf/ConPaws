@@ -24,16 +24,29 @@ describe("site header", () => {
       expect(html).toContain(
         `data-locale="${code}" aria-current="true">${nativeName}</a>`,
       );
-      expect(html).toContain(`aria-label="${messages.nav.openMenu}"`);
       const trigger = html.match(
         /<button[^>]*aria-haspopup="dialog"[^>]*>(.*?)<\/button>/,
       )?.[1];
-      expect(trigger).toMatch(/^<svg .*<\/svg>$/);
+      // Voice control needs the name to be the word people see on the button.
+      expect(html).toContain(
+        `aria-label="${messages.nav.menu}" aria-haspopup="dialog"`,
+      );
+      expect(trigger).toMatch(/^<svg .*<\/svg><span [^>]*>[^<]+<\/span>$/);
+      expect(trigger).toContain(`>${messages.nav.menu}</span>`);
       expect(html.match(/<dialog[\s\S]*?<\/dialog>/)?.[0]).not.toMatch(
         /<select|data-lang-menu/,
       );
     },
   );
+
+  it("shows the link row only in languages where it fits on one line", () => {
+    const inline = publishedLocales().filter((code) =>
+      renderToStaticMarkup(
+        <SiteHeader homePage locale={code} messages={getMessages(code)} />,
+      ).includes('data-links=""'),
+    );
+    expect(inline.sort()).toEqual(["en", "ko", "zh-CN", "zh-TW"]);
+  });
 
   it("keeps the theme control without empty navigation or links to paused translations", () => {
     const paused = vi

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { metadata as confirmedMetadata } from "@/app/(marketing)/confirmed/page";
 
 /**
  * robots.txt is the one surface where getting it wrong is expensive in both
@@ -32,8 +33,12 @@ describe("robots.txt", () => {
     const rule = Array.isArray(result.rules) ? result.rules[0] : result.rules;
 
     expect(rule?.allow).toBe("/");
-    expect(rule?.disallow).toEqual(["/api/", "/confirmed"]);
+    expect(rule?.disallow).toEqual(["/api/"]);
     expect(result.sitemap).toBe("https://conpaws.com/sitemap.xml");
+  });
+
+  it("keeps /confirmed out of the index with a noindex crawlers can fetch", () => {
+    expect(confirmedMetadata.robots).toMatchObject({ index: false });
   });
 
   it("asks a workers.dev preview not to be crawled at all", async () => {

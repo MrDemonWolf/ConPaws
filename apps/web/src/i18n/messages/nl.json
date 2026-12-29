@@ -1,10 +1,9 @@
 {
   "meta": {
-    "title": "ConPaws | Plan je furryconventie",
+    "title": "ConPaws | Offline programma-app voor furryconventies",
     "titleTemplate": "%s · ConPaws",
-    "description": "ConPaws is een offline programma-app voor furryconventies op iOS en Android. Importeer een programma, geef evenementen een ster, stel herinneringen in en schrijf je in voor de wachtlijst van de bèta.",
+    "description": "Plan je furrycon op iPhone of Android. Check je volgende panel op het toegangsscherm van je iPhone of op je Apple Watch. ConPaws is in ontwikkeling.",
     "descriptionShort": "Plan je furryconventie offline met ConPaws. Schrijf je in voor de wachtlijst van de bèta voor iOS en Android.",
-    "ogImageAlt": "ConPaws",
     "keywords": [
       "app voor furryconventies",
       "offline conventieprogramma",
@@ -24,7 +23,6 @@
     "faq": "Veelgestelde vragen",
     "joinWaitlist": "Op de wachtlijst",
     "menu": "Menu",
-    "openMenu": "Navigatie openen",
     "closeMenu": "Navigatie sluiten",
     "updates": "Updates",
     "how": "Hoe het werkt",
@@ -46,13 +44,6 @@
       "iOS",
       "Android"
     ]
-  },
-  "inside": {
-    "title": "Je hele weekend bij de hand",
-    "blurb": "Bekijk wat er op de planning staat, vind je opgeslagen activiteiten en stel herinneringen in, ook zonder wifi.",
-    "frameSchedule": "Stel je weekend samen",
-    "frameEvent": "Mis nooit iets",
-    "frameOffline": "Wifi optioneel"
   },
   "mock": {
     "tabs": {
@@ -99,32 +90,27 @@
   },
   "lineup": {
     "title": "Gemaakt voor je conventieweekend",
-    "dayCounter": "Dag 1 van ∞",
     "tags": {
       "Core": "Basis",
-      "QoL": "Gemak",
+      "QoL": "Handig",
       "Safety": "Veiligheid"
     },
     "items": [
       {
         "title": "Importeer een programma",
-        "body": "Kies een .ics-bestand of plak een Sched-link. Als je het programma later opnieuw importeert, blijven je keuzes bewaard.",
-        "room": "Grote zaal"
+        "body": "Kies een .ics-bestand of plak een Sched-link. Als je het programma later opnieuw importeert, blijven je keuzes bewaard."
       },
       {
         "title": "Slimme herinneringen",
-        "body": "Kies voor welke activiteiten je een herinnering wilt en hoelang van tevoren.",
-        "room": "Panelzaal 2"
+        "body": "Kies voor welke activiteiten je een herinnering wilt en hoelang van tevoren."
       },
       {
         "title": "Inhoudswaarschuwingen",
-        "body": "18+- en fotosensitiviteitswaarschuwingen worden automatisch uit het programma gehaald.",
-        "room": "Organisatie"
+        "body": "ConPaws markeert sommige 18+-activiteiten en waarschuwingen voor stroboscopen in geïmporteerde agenda’s."
       },
       {
         "title": "Werkt offline",
-        "body": "Je programma staat op je telefoon. Bekijk de tijd en de zaal ook als de wifi uitvalt.",
-        "room": "Overal"
+        "body": "Je programma staat op je telefoon. Bekijk de tijd en de zaal ook als de wifi uitvalt."
       }
     ]
   },
@@ -138,7 +124,7 @@
     ]
   },
   "steps": {
-    "title": "Drie stappen, nul instellingen",
+    "title": "Zo plan je je weekend",
     "items": [
       {
         "title": "Downloaden",
@@ -150,7 +136,7 @@
       },
       {
         "title": "Stel je weekend samen",
-        "body": "Geef je favoriete activiteiten een ster en stel in wanneer je een herinnering wilt."
+        "body": "Geef activiteiten waar je heen wilt een ster en stel in hoelang van tevoren je een herinnering wilt."
       }
     ]
   },
@@ -185,9 +171,8 @@
     ]
   },
   "cta": {
-    "title": "Je badge ligt klaar bij de balie",
-    "body": "Meld je aan voor de wachtlijst en bevestig je e-mailadres. Zodra de bèta van start gaat, krijg je één e-mail met je uitnodiging.",
-    "button": "Sluit aan in de rij →"
+    "title": "Neem je conweekend mee",
+    "body": "Meld je aan voor de wachtlijst en bevestig je e-mailadres. Zodra de bèta van start gaat, krijg je één e-mail met je uitnodiging."
   },
   "footer": {
     "copyright": "© {year} ConPaws door",
@@ -195,14 +180,12 @@
     "support": "Support",
     "privacy": "Privacy",
     "terms": "Voorwaarden",
-    "designSystem": "Designsysteem",
+    "brandKit": "Merkmateriaal",
     "product": "Product",
     "organization": "Bedrijf"
   },
   "waitlist": {
     "storePreview": "Voorbeeld",
-    "badgeOpen": "Bèta-wachtlijst open",
-    "badgeSoon": "Bèta-wachtlijst binnenkort",
     "title": "Je conprogramma, geregeld.",
     "titleAccent": "conprogramma",
     "body": "Importeer het programma uit Sched of een .ics-bestand en geef je favorieten een ster. Je planning en herinneringen werken ook offline.",
@@ -210,7 +193,7 @@
     "emailLabel": "E-mail",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "jij@voorbeeld.nl",
-    "submit": "Aanmelden voor de bèta →",
+    "submit": "Op de wachtlijst",
     "submitting": "Aanmelden…",
     "submitClosed": "Aanmelding opent binnenkort",
     "errorGeneric": "Er ging iets mis.",
@@ -223,7 +206,7 @@
     "errorRetry": "Er ging iets mis. Opnieuw proberen?",
     "doneTitle": "Check je inbox.",
     "doneBody": "Een bevestigingslink komt aan als dit adres nieuw is op de lijst. Als er niets binnenkomt, ben je misschien al aangemeld of afgemeld.",
-    "closedNotice": "We leggen de laatste hand aan veilig aanmelden en e-mailbevestiging. Er worden nog geen adressen aangenomen.",
+    "closedNotice": "De wachtlijst voor de bèta is op dit moment gesloten.",
     "privacyLink": "Privacy",
     "consentSummary": "We mailen je over de lancering van ConPaws. Je kunt je op elk moment afmelden.",
     "badgeHint": "Je badge vult zich terwijl je typt"
@@ -272,12 +255,32 @@
   "hero": {
     "sample": "Voorbeeldprogramma",
     "hint": "Tik op een ster",
-    "title": "Jouw conprogramma.",
-    "titleAccent": "Ook offline beschikbaar.",
-    "body": "Geef panels en fursuitmeetings een ster. Vind de volgende zaal ook als de wifi uitvalt.",
-    "secondary": "Neem een kijkje",
+    "title": "Je weekend op de furrycon,",
+    "titleAccent": "gewoon op zak.",
+    "body": "Geef activiteiten een ster en stel herinneringen in. Je programma werkt offline, zonder account.",
+    "secondary": "Bekijk de app alvast",
     "platforms": "In ontwikkeling · iOS en Android",
     "now": "Nu"
+  },
+  "pocket": {
+    "title": "Gemaakt voor mobiel, zoals het hoort",
+    "blurb": "Check wat er hierna komt terwijl je in de rij staat.",
+    "items": [
+      {
+        "title": "In je broekzak",
+        "body": "Een widget op je beginscherm toont je volgende activiteit, op iPhone of Android."
+      },
+      {
+        "title": "Op je toegangsscherm",
+        "body": "Op je iPhone zie je de countdown naar je volgende panel zonder te ontgrendelen."
+      },
+      {
+        "title": "Op je Apple Watch",
+        "body": "Bekijk de tijd en zaal van je volgende panel direct op je pols."
+      }
+    ],
+    "lockAlt": "iPhone-toegangsscherm met een countdown naar een gevolgd panel",
+    "watchAlt": "Apple Watch met het volgende panel, de begintijd en de zaal"
   },
   "showcase": {
     "label": "Voorbeelden van appschermen",
@@ -290,38 +293,38 @@
     "remindersDescription": "Kies een standaardherinnering of stel er een per activiteit in."
   },
   "improving": {
-    "title": "Het wordt steeds beter",
-    "body": "De bèta wordt nog gebouwd. Als een wijziging echt live is, staat die op de nieuwspagina. De mail van de wachtlijst is de mail die de test opent.",
+    "title": "Nog in de maak",
+    "body": "De bèta gaat open via de wachtlijst. Plattegronden, een Dealers Den en ConPaws+ zitten nog niet in de app.",
     "link": "Updates lezen"
   },
   "roles": {
-    "title": "Vier taken, één programma",
-    "blurb": "Bezoekers houden het weekend op hun telefoon. Teams, wie publiceert en ConPaws-staff bepalen wat de openbare versie zegt.",
+    "title": "Wie doet wat",
+    "blurb": "Bezoekers houden hun plan bij op hun telefoon. Con-teams, catalogus-admins en wie publiceert bepalen wat er in het openbare programma staat.",
     "hubTitle": "Hoe ConPaws werkt",
-    "hubBody": "Kies de taak die jij hebt. De app deelt geen login met de catalogusconsole, want een bezoeker heeft geen account nodig.",
+    "hubBody": "Kies de taak die jij hebt. De telefoonapp en de catalogus delen geen login, want een bezoeker heeft nooit een account nodig.",
     "back": "Alle rollen",
     "related": "De andere taken",
     "waitlistCta": "Op de wachtlijst",
     "items": [
       {
         "title": "Bezoekers",
-        "summary": "Ster het weekend, en houd het als de wifi uitvalt.",
-        "lede": "ConPaws is het programma in je zak. Importeer een conventie of open een gepubliceerde, ster evenementen en zet herinneringen. Zonder account.",
+        "summary": "Plan je weekend op je telefoon, ook zonder bereik.",
+        "lede": "Je hebt geen account nodig. Importeer een programma en geef een ster aan wat je wilt zien. Je herinneringen blijven werken als de wifi uitvalt.",
         "steps": [
           {
-            "title": "Naar de bèta",
-            "body": "Gratis op iOS en Android als de test opent. De app staat nog niet in de stores. De wachtlijst stuurt één mail als je uitnodiging klaar is."
+            "title": "Haal een programma binnen",
+            "body": "Importeer een Sched-link of een .ics-bestand, of open een conventie uit de gepubliceerde catalogus."
           },
           {
-            "title": "Een conventie laden",
-            "body": "Importeer een Sched-link of een .ics-bestand, download een gepubliceerde catalogusconventie of begin zelf een programma."
+            "title": "Geef je favorieten een ster",
+            "body": "Sterren en herinneringen blijven op je telefoon. Importeer je later opnieuw, dan blijven de sterren gewoon staan."
           },
           {
-            "title": "Het plan houden",
-            "body": "Ster evenementen en kies hoe vroeg de herinnering afgaat. Opnieuw importeren wist niet wat je al sterde. Het opgeslagen plan werkt offline. Een verbinding is alleen nodig om een programma te downloaden of te verversen."
+            "title": "Even kijken en gaan",
+            "body": "Je beginscherm, toegangsscherm en Apple Watch gebruiken hetzelfde opgeslagen programma."
           }
         ],
-        "limit": "Beginscherm, toegangsscherm en Apple Watch lezen datzelfde programma. Kaarten, een Dealers Den en ConPaws+ zijn er nog niet. Je hebt ConPaws niet nodig om te komen. Het verkoopt geen kaartjes en vervangt de site of het conbook van de conventie niet."
+        "limit": "Plattegronden, een Dealers Den en ConPaws+ zijn er nog niet. Je hebt ConPaws niet nodig om te komen. Het verkoopt geen kaartjes en vervangt de site of het conbook van de conventie niet."
       },
       {
         "title": "Con-teams",
@@ -345,7 +348,7 @@
       },
       {
         "title": "Publicatie",
-        "summary": "Bezoekers zien de laatst gepubliceerde versie, niet het concept op het scherm.",
+        "summary": "Bezoekers zien je laatst gepubliceerde programma. Concepten blijven privé.",
         "lede": "De app en deze site lezen alleen gepubliceerde versies. Een concept blijft in de console tot iemand met toegang tot die conventie publiceert.",
         "steps": [
           {
@@ -357,7 +360,7 @@
             "body": "Publiceren schrijft een openbare kopie die daarna niet meer verandert."
           },
           {
-            "title": "Opnieuw publiceren",
+            "title": "Opnieuw publiceren om bij te werken",
             "body": "De app houdt de vorige openbare versie tot er een nieuwere is. Een mislukte publicatie toont het concept niet."
           }
         ],
@@ -369,7 +372,7 @@
         "lede": "Staff maakt organisaties, koppelt een conventie en nodigt de lead uit. Een platform-member heeft geen rechten over de hele catalogus.",
         "steps": [
           {
-            "title": "Over de catalogus werken",
+            "title": "In de hele catalogus werken",
             "body": "Owners en editors kunnen dat. Een member-account niet."
           },
           {
@@ -378,7 +381,7 @@
           },
           {
             "title": "Hosts geen staff maken",
-            "body": "Een externe orga komt binnen als organisatie-owner of -editor, niet als platform-owner of -editor."
+            "body": "Een externe organisator komt binnen als organisatie-owner of -editor, niet als platform-owner of -editor."
           }
         ],
         "limit": "Deze pagina legt de taak uit. Het is geen ingang. Uitnodigingen, codes en het console-adres staan hier niet."
@@ -388,7 +391,7 @@
   "catalog": {
     "indexTitle": "Gepubliceerde programma’s",
     "indexBody": "Dit zijn de conventies die al gepubliceerd zijn. Sterren en herinneringen blijven in de app.",
-    "empty": "Er is nog niets gepubliceerd.",
+    "empty": "Hier staan nog geen programma’s. In de app kun je straks ook een Sched-link of een .ics-bestand importeren.",
     "unavailable": "Het programma kon niet geladen worden. Probeer het over een minuut opnieuw.",
     "openApp": "Open in de app",
     "onThisPage": "Deze pagina is het programma. Als de app geïnstalleerd is, opent de knop dezelfde conventie daar.",

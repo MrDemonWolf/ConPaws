@@ -1,13 +1,12 @@
 {
   "meta": {
-    "title": "ConPaws | Planeje sua convenção furry",
+    "title": "ConPaws | App offline de programação de convenções furry",
     "titleTemplate": "%s · ConPaws",
-    "description": "ConPaws é um app de programação de convenções furry para iOS e Android que funciona offline. Importe uma programação, favorite eventos, configure lembretes e entre na lista de espera do beta.",
+    "description": "Planeje sua con furry no iPhone ou Android. Veja seu próximo painel na Tela Bloqueada do iPhone ou no Apple Watch. O ConPaws está em desenvolvimento.",
     "descriptionShort": "Planeje sua convenção furry offline com o ConPaws. Entre na lista de espera do beta para iOS e Android.",
-    "ogImageAlt": "ConPaws",
     "keywords": [
       "app de convenções furry",
-      "programação offline",
+      "programação de convenção offline",
       "importação do Sched e de .ics"
     ],
     "scheduleIndexDescription": "Confira as programações de convenções furry publicadas no catálogo do ConPaws.",
@@ -24,7 +23,6 @@
     "faq": "Perguntas frequentes",
     "joinWaitlist": "Entre na lista de espera",
     "menu": "Menu",
-    "openMenu": "Abrir navegação",
     "closeMenu": "Fechar navegação",
     "updates": "Novidades",
     "how": "Como funciona",
@@ -46,13 +44,6 @@
       "iOS",
       "Android"
     ]
-  },
-  "inside": {
-    "title": "Seu fim de semana na palma da mão",
-    "blurb": "Veja o que vem a seguir, confira os eventos salvos e configure lembretes mesmo sem Wi‑Fi.",
-    "frameSchedule": "Monte seu fim de semana",
-    "frameEvent": "Nunca perca nada",
-    "frameOffline": "WiFi opcional"
   },
   "mock": {
     "tabs": {
@@ -99,32 +90,27 @@
   },
   "lineup": {
     "title": "Feito para o dia da convenção",
-    "dayCounter": "Dia 1 de ∞",
     "tags": {
       "Core": "Essencial",
-      "QoL": "Conforto",
+      "QoL": "Prático",
       "Safety": "Segurança"
     },
     "items": [
       {
         "title": "Importe uma programação",
-        "body": "Escolha um arquivo .ics ou cole um link do Sched. Importe de novo depois sem perder o que você escolheu.",
-        "room": "Salão principal"
+        "body": "Escolha um arquivo .ics ou cole um link do Sched. Importe de novo depois sem perder o que você escolheu."
       },
       {
         "title": "Lembretes inteligentes",
-        "body": "Escolha os eventos e com quanto tempo de antecedência quer receber os lembretes.",
-        "room": "Sala de painel 2"
+        "body": "Escolha os eventos e com quanto tempo de antecedência quer receber os lembretes."
       },
       {
         "title": "Avisos de conteúdo",
-        "body": "Avisos de 18+ e fotossensibilidade aparecem automaticamente a partir da programação.",
-        "room": "Organização"
+        "body": "O ConPaws sinaliza alguns eventos 18+ e avisos de luzes estroboscópicas nos calendários importados."
       },
       {
         "title": "Funciona offline",
-        "body": "A programação fica salva no celular. Confira o horário e a sala mesmo sem Wi‑Fi.",
-        "room": "Em todo lugar"
+        "body": "A programação fica salva no celular. Confira o horário e a sala mesmo sem Wi‑Fi."
       }
     ]
   },
@@ -138,7 +124,7 @@
     ]
   },
   "steps": {
-    "title": "Três passos, zero configuração",
+    "title": "Como planejar seu fim de semana",
     "items": [
       {
         "title": "Baixe",
@@ -185,9 +171,8 @@
     ]
   },
   "cta": {
-    "title": "Seu crachá está esperando na recepção",
-    "body": "Entre na lista de espera e confirme seu e-mail. Quando o beta começar, enviaremos um único e-mail com o convite.",
-    "button": "Entrar na fila →"
+    "title": "Leve com você o fim de semana da con",
+    "body": "Entre na lista de espera e confirme seu e-mail. Quando o beta começar, enviaremos um único e-mail com o convite."
   },
   "footer": {
     "copyright": "© {year} ConPaws por",
@@ -195,14 +180,12 @@
     "support": "Suporte",
     "privacy": "Privacidade",
     "terms": "Termos",
-    "designSystem": "Sistema de design",
+    "brandKit": "Kit de marca",
     "product": "Produto",
     "organization": "Empresa"
   },
   "waitlist": {
     "storePreview": "Prévia",
-    "badgeOpen": "Lista de espera do beta aberta",
-    "badgeSoon": "Lista de espera do beta em breve",
     "title": "Sua programação de con, resolvida.",
     "titleAccent": "programação de con",
     "body": "Importe a programação do Sched ou de um arquivo .ics e marque seus eventos favoritos com uma estrela. Seu plano e seus lembretes funcionam offline.",
@@ -210,7 +193,7 @@
     "emailLabel": "E-mail",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "voce@exemplo.com",
-    "submit": "Entrar no beta →",
+    "submit": "Entre na lista de espera",
     "submitting": "Registrando…",
     "submitClosed": "Inscrições abrem em breve",
     "errorGeneric": "Algo deu errado.",
@@ -223,7 +206,7 @@
     "errorRetry": "Algo deu errado. Tentar de novo?",
     "doneTitle": "Confira seu e-mail.",
     "doneBody": "O link de confirmação chega se este endereço for novo na lista. Se nada chegar, ele pode já estar inscrito ou descadastrado.",
-    "closedNotice": "Estamos terminando o cadastro seguro e a confirmação por e-mail. Nenhum endereço está sendo aceito ainda.",
+    "closedNotice": "A lista de espera do beta está fechada no momento.",
     "privacyLink": "Privacidade",
     "consentSummary": "Enviaremos um e-mail sobre o lançamento do ConPaws. Você pode cancelar a inscrição a qualquer momento.",
     "badgeHint": "Seu crachá se preenche enquanto você digita"
@@ -272,12 +255,32 @@
   "hero": {
     "sample": "Programação de exemplo",
     "hint": "Toque em uma estrela",
-    "title": "A programação da sua con.",
-    "titleAccent": "Pronta mesmo offline.",
-    "body": "Marque seus painéis e encontros de fursuiters com uma estrela. Encontre a próxima sala mesmo sem Wi‑Fi.",
-    "secondary": "Dê uma olhada",
+    "title": "Seu fim de semana na con furry,",
+    "titleAccent": "no seu bolso.",
+    "body": "Marque eventos com uma estrela e configure lembretes. Sua programação funciona offline, sem precisar de conta.",
+    "secondary": "Ver uma prévia do app",
     "platforms": "Em desenvolvimento · iOS e Android",
     "now": "Agora"
+  },
+  "pocket": {
+    "title": "Criado para o celular, como deve ser",
+    "blurb": "Veja o que vem a seguir enquanto está na fila.",
+    "items": [
+      {
+        "title": "No seu bolso",
+        "body": "Veja seu próximo evento com um widget na Tela de Início, no iPhone ou Android."
+      },
+      {
+        "title": "Na Tela Bloqueada",
+        "body": "No iPhone, acompanhe a contagem regressiva para seu próximo painel sem desbloquear a tela."
+      },
+      {
+        "title": "No seu Apple Watch",
+        "body": "Veja o horário e a sala do seu próximo painel direto no pulso."
+      }
+    ],
+    "lockAlt": "Tela Bloqueada do iPhone com a contagem regressiva para um painel que você está acompanhando",
+    "watchAlt": "Apple Watch com o próximo painel, o horário de início e a sala"
   },
   "showcase": {
     "label": "Prévia das telas do app",
@@ -290,43 +293,43 @@
     "remindersDescription": "Escolha um lembrete padrão ou configure um para cada atividade."
   },
   "improving": {
-    "title": "Continua melhorando",
-    "body": "A beta ainda está sendo feita. Quando uma mudança realmente sai, ela aparece na página de novidades. O e-mail da lista de espera é o que abre o teste.",
+    "title": "Ainda em desenvolvimento",
+    "body": "A entrada no beta é pela lista de espera. Mapas, um Dealers Den e o ConPaws+ ainda não estão no app.",
     "link": "Ler novidades"
   },
   "roles": {
-    "title": "Quatro trabalhos, uma programação",
-    "blurb": "Quem vai ao con leva o fim de semana no celular. Equipes, quem publica e o staff da ConPaws decidem o que o snapshot público diz.",
-    "hubTitle": "Como a ConPaws funciona",
-    "hubBody": "Escolha o trabalho que você tem. O app não divide um login com o console do catálogo, porque quem participa não precisa de conta.",
+    "title": "Quem faz o quê",
+    "blurb": "Quem participa leva seu plano no celular. As equipes da con, quem publica e os admins do catálogo decidem o que diz a programação pública.",
+    "hubTitle": "Como o ConPaws funciona",
+    "hubBody": "Escolha seu papel. O app do celular não compartilha login com o catálogo, porque quem participa nunca precisa de conta.",
     "back": "Todos os papéis",
     "related": "Os outros trabalhos",
-    "waitlistCta": "Entrar na lista",
+    "waitlistCta": "Entre na lista de espera",
     "items": [
       {
         "title": "Quem participa",
-        "summary": "Marque o fim de semana e fique com ele quando o Wi-Fi cair.",
-        "lede": "A ConPaws é a programação no bolso. Importe uma convenção ou abra uma publicada, marque eventos e defina lembretes. Sem conta.",
+        "summary": "Planeje o fim de semana no celular, mesmo sem sinal.",
+        "lede": "Você não precisa de conta. Importe uma programação, marque com uma estrela o que quiser e mantenha os lembretes mesmo quando o Wi-Fi cair.",
         "steps": [
           {
-            "title": "Entrar na beta",
-            "body": "Grátis no iOS e no Android quando o teste abrir. O app ainda não está nas lojas. A lista manda um e-mail quando o seu convite estiver pronto."
+            "title": "Adicionar uma programação",
+            "body": "Importe um link do Sched ou um arquivo .ics, ou abra uma convenção do catálogo publicado."
           },
           {
-            "title": "Carregar uma convenção",
-            "body": "Importe um link do Sched ou um arquivo .ics, baixe uma convenção publicada do catálogo ou comece uma programação você mesmo."
+            "title": "Marcar o que quiser com uma estrela",
+            "body": "As estrelas e os lembretes ficam no seu celular. Se você importar de novo depois, as estrelas continuam no lugar."
           },
           {
-            "title": "Ficar com o plano",
-            "body": "Marque eventos e escolha com quanta antecedência o lembrete toca. Importar de novo não apaga o que você já marcou. O plano salvo funciona offline. A conexão só serve para baixar ou atualizar uma programação."
+            "title": "Uma olhada e pronto",
+            "body": "A Tela de Início, a Tela Bloqueada e o Apple Watch usam essa mesma programação salva."
           }
         ],
-        "limit": "A tela inicial, a tela bloqueada e o Apple Watch leem essa mesma programação. Mapas, um Dealers Den e o ConPaws+ ainda não existem. Você não precisa da ConPaws para participar. Ela não vende ingressos e não substitui o site da convenção nem o conbook."
+        "limit": "Mapas, um Dealers Den e o ConPaws+ ainda não estão disponíveis. Você não precisa do ConPaws para participar. Ele não vende ingressos e não substitui o site da convenção nem o conbook."
       },
       {
-        "title": "Equipes do con",
-        "summary": "A equipe de vocês edita a convenção de vocês. Vocês não são staff da ConPaws.",
-        "lede": "O staff da ConPaws cria uma organização, anexa a convenção e convida quem lidera. Essa pessoa convida o resto da equipe. Elas só veem a organização de vocês.",
+        "title": "Equipes da con",
+        "summary": "A equipe de vocês edita a convenção de vocês. Vocês não são staff do ConPaws.",
+        "lede": "O staff do ConPaws cria uma organização, anexa a convenção e convida quem lidera. Essa pessoa convida o resto da equipe. Elas só veem a organização de vocês.",
         "steps": [
           {
             "title": "Ser convidado",
@@ -341,11 +344,11 @@
             "body": "Vocês não veem outras organizações, papéis de plataforma nem convenções que não são de vocês."
           }
         ],
-        "limit": "Os slugs são únicos no catálogo inteiro, então uma equipe não pode mudar o seu. O staff da ConPaws faz isso."
+        "limit": "Os slugs são únicos no catálogo inteiro, então uma equipe não pode mudar o seu. O staff do ConPaws faz isso."
       },
       {
         "title": "Quem publica",
-        "summary": "Quem participa vê o último snapshot publicado, não o rascunho na tela.",
+        "summary": "Quem participa vê a última programação que você publicou. Os rascunhos continuam privados.",
         "lede": "O app e este site só leem snapshots publicados. Um rascunho fica no console até alguém com acesso àquela convenção publicar.",
         "steps": [
           {
@@ -357,11 +360,11 @@
             "body": "Publicar grava uma cópia pública que não muda depois."
           },
           {
-            "title": "Publicar de novo",
+            "title": "Publicar de novo para atualizar",
             "body": "O app fica com o snapshot público anterior até existir um mais novo. Uma publicação que falha não revela o rascunho."
           }
         ],
-        "limit": "A linha pública, “Fornecido pela equipe da ConPaws” ou “Cadastro feito pela organização da convenção”, muda na próxima publicação, não enquanto o rascunho está aberto."
+        "limit": "A linha pública, “Fornecido pela equipe do ConPaws” ou “Cadastro feito pela organização da convenção”, muda na próxima publicação, não enquanto o rascunho está aberto."
       },
       {
         "title": "Admins do catálogo",
@@ -378,7 +381,7 @@
           },
           {
             "title": "Não transformar hosts em staff",
-            "body": "Uma orga de fora entra como owner ou editor da organização, não como owner ou editor da plataforma."
+            "body": "Quem organiza de fora entra como owner ou editor da organização, não como owner ou editor da plataforma."
           }
         ],
         "limit": "Esta página explica o trabalho. Não é uma entrada. Convites, códigos e o endereço do console não são publicados aqui."
@@ -388,14 +391,14 @@
   "catalog": {
     "indexTitle": "Programações publicadas",
     "indexBody": "Estas são as convenções já publicadas. Estrelas e lembretes ficam no app.",
-    "empty": "Nada foi publicado ainda.",
+    "empty": "Ainda não há programações aqui. No app, você também vai poder importar um link do Sched ou um arquivo .ics.",
     "unavailable": "A programação não pôde ser carregada. Tente de novo em um minuto.",
     "openApp": "Abrir no app",
     "onThisPage": "Esta página é a programação. Se o app estiver instalado, o botão abre a mesma convenção lá.",
     "timesNote": "Os horários estão no fuso da convenção.",
     "cancelled": "Cancelado",
     "noSessions": "A ficha é pública. A programação ainda não foi publicada.",
-    "providedStaff": "Fornecido pela equipe da ConPaws",
+    "providedStaff": "Fornecido pela equipe do ConPaws",
     "providedOrganizer": "Cadastro feito pela organização da convenção",
     "back": "Todas as programações",
     "officialSite": "Site oficial"

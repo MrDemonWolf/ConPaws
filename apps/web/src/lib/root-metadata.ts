@@ -49,6 +49,24 @@ function socialImage(url: string, alt: string) {
   return { url, width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, alt };
 }
 
+/** What the picture says. Several pages share one card, so not their titles. */
+function socialImageAlt(locale: Locale, imagePath: string, title: string) {
+  const { hero, roles, catalog } = getMessages(locale);
+  switch (imagePath) {
+    case "/og/home.png":
+    case OG_IMAGE_PATH:
+      return `ConPaws. ${hero.title} ${hero.titleAccent}`;
+    case "/og/how.png":
+      return roles.hubTitle;
+    case "/og/schedules.png":
+      return `ConPaws. ${catalog.indexTitle}`;
+    case "/og/company.png":
+      return "ConPaws. Support, Privacy Policy, Terms of Service, App updates";
+    default:
+      return title;
+  }
+}
+
 function socialMetadata(
   locale: Locale,
   path: string,
@@ -57,7 +75,7 @@ function socialMetadata(
   descriptionShort = description,
   imagePath = OG_IMAGE_PATH,
 ): Pick<Metadata, "openGraph" | "twitter"> {
-  const alt = getMessages(locale).meta.ogImageAlt;
+  const alt = socialImageAlt(locale, imagePath, title);
   return {
     openGraph: {
       type: "website",

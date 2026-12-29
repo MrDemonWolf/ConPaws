@@ -10,17 +10,17 @@
  */
 export const themeTokens = {
   light: {
-    primary: "#085779",
+    primary: "#0d4d8c",
     primaryForeground: "#ffffff",
     brand: "#0faced",
     brandForeground: "#041824",
     foreground: "#0f172a",
     destructive: "#991b1b",
     destructiveForeground: "#ffffff",
-    infoForeground: "#085779",
+    infoForeground: "#0d4d8c",
     ageMatureForeground: "#7c2d12",
     successForeground: "#14532d",
-    mutedForeground: "#5c667a",
+    mutedForeground: "#435066",
   },
   dark: {
     primary: "#22b3ee",
@@ -30,7 +30,7 @@ export const themeTokens = {
     foreground: "#ffffff",
     destructive: "#ff6961",
     destructiveForeground: "#000000",
-    infoForeground: "#7bd1f5",
+    infoForeground: "#90ddfc",
     ageMatureForeground: "#fed7aa",
     successForeground: "#bbf7d0",
     mutedForeground: "#aeb4c0",

@@ -11,7 +11,7 @@
 // public/og/c/{slug}.png. Slugs use the public catalog pattern.
 //
 // The mark is read from src/app/icon.svg. Product shots are the existing
-// public/app-preview PNGs. Text is the English page copy, not a paraphrase.
+// public/app-preview captures. Text is the English page copy, not a paraphrase.
 // Playwright renders the SVG/HTML card. If the default browser is missing,
 // the known headless shell under ~/Library/Caches/ms-playwright is used.
 import {
@@ -32,18 +32,25 @@ import en from "../src/i18n/messages/en.json";
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
+// The light theme's colors from src/index.css.
 const PAPER = "#ffffff";
-const INK = "#171717";
-const MUTED = "#525252";
-const BRAND_INK = "#005575";
-const WASH = "#d4f4f8";
-const CYAN = "#0faced";
-const CYAN_INK = "#041f2e";
-const FONT = '"DejaVu Sans", Verdana, "Helvetica Neue", Arial, sans-serif';
+const INK = "#0f172a";
+const MUTED = "#435066";
+const BRAND_INK = "#0d4d8c";
+const WASH = "#eff7ff";
+const LOGO_BLUE = "#0faced";
+const AMBER = "#ffb84a";
+const AMBER_INK = "#291700";
+const AMBER_EDGE = "#a86200";
+// The site's own face. writeCard stops if it does not load, so a card can
+// never ship in a stand-in font.
+const FONT = "Montserrat, sans-serif";
+const FONT_CSS =
+  "https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=block";
 
 const HEADLESS_SHELL = join(
   homedir(),
-  "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+  "Library/Caches/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-mac-arm64/chrome-headless-shell",
 );
 
 /** Page titles and descriptions copied from the route metadata. */
@@ -70,7 +77,13 @@ export const COMPANY_PAGES = [
   },
 ] as const;
 
-const PREVIEWS = ["browse.png", "plan.png", "reminders.png"] as const;
+const PREVIEWS = [
+  "browse.webp",
+  "plan.webp",
+  "reminders.webp",
+  "lock-screen.webp",
+  "watch.webp",
+] as const;
 type Preview = (typeof PREVIEWS)[number];
 
 export type OgCard = {
@@ -123,7 +136,7 @@ function previewUri(name: Preview): string {
   const cached = previewUris.get(name);
   if (cached) return cached;
   const bytes = readFileSync(publicFile(`app-preview/${name}`));
-  const uri = `data:image/png;base64,${bytes.toString("base64")}`;
+  const uri = `data:image/webp;base64,${bytes.toString("base64")}`;
   previewUris.set(name, uri);
   return uri;
 }
@@ -140,7 +153,7 @@ export function staticCards(): OgCard[] {
       action: en.nav.joinWaitlist,
       footnote: en.hero.platforms,
       caption: en.showcase.note,
-      preview: "browse.png",
+      preview: "lock-screen.webp",
     },
     {
       file: "how.png",
@@ -154,7 +167,7 @@ export function staticCards(): OgCard[] {
       action: null,
       footnote: null,
       caption: en.showcase.note,
-      preview: "plan.png",
+      preview: "plan.webp",
     },
     {
       file: "schedules.png",
@@ -229,11 +242,11 @@ const CURRENT_PALETTE: OgPalette = {
   muted: MUTED,
   brand: BRAND_INK,
   wash: WASH,
-  accent: CYAN,
-  action: CYAN,
-  actionInk: CYAN_INK,
-  actionBorder: "0",
-  shadow: "0 18px 40px -24px rgb(0 85 117 / 55%)",
+  accent: LOGO_BLUE,
+  action: AMBER,
+  actionInk: AMBER_INK,
+  actionBorder: `2px solid ${AMBER_EDGE}`,
+  shadow: "0 18px 40px -24px rgb(13 77 140 / 55%)",
 };
 
 export function cardMarkup(
@@ -264,8 +277,13 @@ export function cardMarkup(
   const footnote = card.footnote
     ? `<p class="footnote">${escapeHtml(card.footnote)}</p>`
     : "";
+  // The Lock Screen goes with the Watch, as it does on the homepage.
+  const devices =
+    card.preview === "lock-screen.webp"
+      ? `<div class="phone"><img alt="" src="${previewUri(card.preview)}" /></div><div class="watch"><img alt="" src="${previewUri("watch.webp")}" /></div>`
+      : null;
   const shot = card.preview
-    ? `<aside class="shot"><div class="frame"><img alt="" src="${previewUri(card.preview)}" /></div>${
+    ? `<aside class="shot">${devices ?? `<div class="frame"><img alt="" src="${previewUri(card.preview)}" /></div>`}${
         card.caption ? `<p class="note">${escapeHtml(card.caption)}</p>` : ""
       }</aside>`
     : "";
@@ -274,6 +292,7 @@ export function cardMarkup(
 <html>
 <head>
 <meta charset="utf-8" />
+<link rel="stylesheet" href="${FONT_CSS}">
 <style>
   html, body {
     margin: 0;
@@ -403,6 +422,17 @@ export function cardMarkup(
     object-fit: cover;
     object-position: top center;
   }
+  .phone, .watch {
+    position: absolute;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 7px solid #1f232b;
+    background: #000000;
+    box-shadow: 0 0 0 1px #5b6474, ${palette.shadow};
+  }
+  .phone { top: 32px; left: 44px; width: 246px; height: 520px; border-radius: 40px; }
+  .watch { top: 172px; right: 32px; width: 150px; height: 177px; border-radius: 42px; }
+  .phone img, .watch img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .note {
     position: absolute;
     right: 24px;
@@ -536,7 +566,12 @@ async function writeCard(page: Page, card: OgCard) {
     : publicFile(`og/${card.file}`);
   mkdirSync(join(out, ".."), { recursive: true });
   await page.setContent(cardMarkup(card), { waitUntil: "load" });
-  await page.evaluate(() => document.fonts.ready);
+  const ready = await page.evaluate(async () => {
+    const faces = await document.fonts.load("800 54px Montserrat");
+    await document.fonts.ready;
+    return faces.length > 0;
+  });
+  if (!ready) throw new Error("Montserrat did not load from Google Fonts.");
   writeFileSync(
     out,
     await page.screenshot({

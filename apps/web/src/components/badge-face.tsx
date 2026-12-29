@@ -6,8 +6,7 @@ import { limitBadgeName } from "./badge-name";
  * Portrait 3:4 proportions, 288 × 384 CSS pixels at the preferred size.
  * This is an on-screen reference size, not a physically calibrated print.
  *
- * `badgeNumber` arrives pre-formatted (four characters) so the roll-in
- * animation lives with the state that drives it, in badge-card.
+ * `badgeNumber` arrives padded to four characters. badge-card fetches the count.
  */
 export function BadgeFace({
   name,
@@ -20,12 +19,13 @@ export function BadgeFace({
   const filled = badgeName.trim().length > 0;
 
   return (
-    <div className="relative aspect-[3/4] w-full max-w-[288px] overflow-hidden rounded-[20px] border border-border bg-gradient-to-b from-secondary via-card to-background shadow-[0_50px_90px_-30px_rgb(0_0_0/0.85),inset_0_1px_0_rgb(255_255_255/0.07)]">
+    <div className="relative aspect-[3/4] w-full max-w-[288px] overflow-hidden rounded-[20px] border border-border bg-gradient-to-b from-secondary via-card to-background shadow-[0_24px_40px_-24px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.07)]">
       {/* punched slot the ring passes through */}
       <div className="-translate-x-1/2 absolute top-[12px] left-1/2 h-[10px] w-[76px] rounded-full bg-background shadow-[inset_0_2px_4px_rgb(0_0_0/0.9),0_1px_0_rgb(255_255_255/0.06)]" />
 
-      {/* shine sweep on hover */}
-      <div className="badge-shine-layer" />
+      {/* Shine sweep on hover. `group-[:hover]`, not `group-hover`, so a tap
+          plays it on a touch screen too. */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] after:absolute after:inset-y-[-20%] after:w-[45%] after:bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.09),rgb(15_172_237/0.14),transparent)] after:transform-[translateX(-130%)_skewX(-18deg)] motion-safe:group-[:hover]/badge:after:animate-badge-shine" />
 
       <div className="relative flex h-full flex-col px-5 pt-9 pb-5">
         {/* header */}
@@ -43,10 +43,9 @@ export function BadgeFace({
 
         {/* holographic foil strip */}
         <div
-          className="motion-safe:animate-holo mt-4 h-[7px] rounded-full opacity-80"
+          className="mt-4 h-[7px] rounded-full opacity-80"
           style={{
             background: "linear-gradient(110deg,#0faced,#9be3fb,#0faced)",
-            backgroundSize: "300% 100%",
           }}
         />
 
@@ -84,7 +83,7 @@ export function BadgeFace({
         </div>
 
         {/* footer: real brand mark and readable badge number */}
-        <div className="mt-auto flex items-end justify-between border-border border-t pt-3.5">
+        <div className="mt-4 flex items-end justify-between border-border border-t pt-3.5">
           <div className="flex items-center gap-2.5">
             <div className="grid h-10 w-10 place-items-center rounded-[9px] border border-primary/20 bg-primary/8">
               <CompassPaw className="h-6 w-6 text-primary" />

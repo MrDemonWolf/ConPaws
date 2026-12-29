@@ -28,12 +28,12 @@ describe("static Open Graph cards", () => {
       action: en.nav.joinWaitlist,
       footnote: en.hero.platforms,
       caption: en.showcase.note,
-      preview: "browse.png",
+      preview: "lock-screen.webp",
     });
     expect(how).toMatchObject({
       title: en.roles.hubTitle,
       body: "Pick the job you have.",
-      preview: "plan.png",
+      preview: "plan.webp",
       items: [],
     });
     expect(en.roles.hubBody.startsWith("Pick the job you have.")).toBe(true);
@@ -67,16 +67,18 @@ describe("static Open Graph cards", () => {
     expect(markup).toContain("width: 1200px");
     expect(markup).toContain("height: 630px");
     expect(markup).toContain("background: #ffffff");
-    expect(markup).toContain('fill="#005575"');
-    expect(markup).not.toContain("#0b0d11");
-    expect(markup).not.toContain("#14181e");
+    expect(markup).toContain('fill="#0d4d8c"');
+    // Earlier palettes: near-black and teal.
+    for (const retired of ["#0b0d11", "#14181e", "#005575", "#d4f4f8"])
+      expect(markup).not.toContain(retired);
     expect(markup).not.toContain("color: #0faced");
     expect(markup).not.toContain("Dealers Den");
     expect(markup).not.toContain("ConPaws+");
     expect(markup).not.toContain("App Store");
     expect(markup).not.toContain("Google Play");
     expect(markup).toContain("m99.7 36.7");
-    expect(markup).toContain("data:image/png;base64,");
+    expect(markup).toContain("data:image/webp;base64,");
+    expect(markup).toContain("data:image/webp;base64,");
   });
 });
 
@@ -99,7 +101,7 @@ describe("convention cards", () => {
     expect(markup).toContain("Austin");
     expect(markup).toContain("May 1 – May 3");
     expect(markup).toContain("conpaws.com/c/river-city");
-    expect(markup).not.toContain("data:image/png;base64,");
+    expect(markup).not.toContain("data:image/webp;base64,");
   });
 
   it("rejects path-like slugs and a non-list", () => {

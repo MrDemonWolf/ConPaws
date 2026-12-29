@@ -27,9 +27,10 @@ export function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // /api/* has nothing to index and /confirmed is already noindex —
-        // saying so here keeps crawlers from spending budget to find that out.
-        disallow: ["/api/", "/confirmed"],
+        // Only /api/, which has nothing to index. Do not add a noindex page
+        // such as /confirmed: a crawler that may not fetch it never sees the
+        // noindex, and can still list the bare URL from a link.
+        disallow: ["/api/"],
       },
     ],
     sitemap: absoluteUrl("/sitemap.xml"),

@@ -33,7 +33,7 @@ vi.mock("@/lib/i18n", () => ({
 describe("widget presentation", () => {
   it("uses paired native tokens when Material colors are unavailable", () => {
     expect(buildWidgetPresentation(null, null, "system", "en")).toMatchObject({
-      palette: { light: { background: "#ffffff", accent: "#085779" } },
+      palette: { light: { background: "#ffffff", accent: "#0d4d8c" } },
     });
   });
 
@@ -99,7 +99,7 @@ describe("widget presentation", () => {
   it("derives readable container fallbacks from the theme tokens", () => {
     const { palette } = buildWidgetPresentation(null, null, "system", "en");
     // 16% of the brand primary over the plain surface.
-    expect(palette.light.container).toBe("#d7e4ea");
+    expect(palette.light.container).toBe("#d8e3ed");
     expect(palette.dark).toMatchObject({
       container: "#051d26",
       onContainer: "#ffffff",

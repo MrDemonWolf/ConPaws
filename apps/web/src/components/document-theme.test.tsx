@@ -42,7 +42,7 @@ function applyBeforeHydration(
   const classes = new Set(["dark"]);
   const style = {
     colorScheme: "dark",
-    backgroundColor: "var(--background, #000)",
+    backgroundColor: "var(--background, #080f20)",
   };
   runInNewContext(
     source,
@@ -95,7 +95,7 @@ describe("website theme before hydration", () => {
     const { html, tag, offset } = bootstrap();
     expect(html).toMatch(/<html[^>]*lang="ja"[^>]*dir="ltr"[^>]*class="dark"/);
     expect(html).toContain(
-      "background-color:var(--background, #000);color-scheme:dark",
+      "background-color:var(--background, #080f20);color-scheme:dark",
     );
     expect(offset).toBeLessThan(html.indexOf('id="theme-test-content"'));
     expect(tag).toContain('data-cfasync="false"');
@@ -134,7 +134,7 @@ describe("website theme before hydration", () => {
       const result = applyBeforeHydration(stored, dark);
       expect(result.classes).toEqual([expected]);
       expect(result.style.colorScheme).toBe(expected);
-      expect(result.style.backgroundColor).toBe("var(--background, #000)");
+      expect(result.style.backgroundColor).toBe("var(--background, #080f20)");
     },
   );
 
@@ -191,7 +191,7 @@ globalThis.html = renderToStaticMarkup(createElement(ThemeProvider, {
       const applied = applyBeforeHydration(stored, dark, false, source);
       expect(applied.classes).toEqual([expected]);
       expect(applied.style.colorScheme).toBe(expected);
-      expect(applied.style.backgroundColor).toBe("var(--background, #000)");
+      expect(applied.style.backgroundColor).toBe("var(--background, #080f20)");
     }
     const blocked = applyBeforeHydration(null, false, true, source);
     expect(blocked.classes).toEqual(["dark"]);
@@ -201,7 +201,7 @@ globalThis.html = renderToStaticMarkup(createElement(ThemeProvider, {
   it("offers matching browser chrome colors for both system appearances", () => {
     expect(rootViewport.themeColor).toEqual([
       { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-      { media: "(prefers-color-scheme: dark)", color: "#000000" },
+      { media: "(prefers-color-scheme: dark)", color: "#050a16" },
     ]);
   });
 
@@ -209,8 +209,8 @@ globalThis.html = renderToStaticMarkup(createElement(ThemeProvider, {
     const html = renderToStaticMarkup(
       createElement(GlobalError, { error: new Error("test"), reset: () => {} }),
     );
-    expect(html).toContain("background-color:var(--gx-background, #000)");
-    expect(html).toContain("background:var(--gx-background, #000)");
+    expect(html).toContain("background-color:var(--gx-background, #080f20)");
+    expect(html).toContain("background:var(--gx-background, #080f20)");
     expect(html).toContain("@media (prefers-color-scheme: light)");
   });
 });

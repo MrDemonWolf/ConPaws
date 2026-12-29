@@ -1,10 +1,9 @@
 {
   "meta": {
-    "title": "ConPaws | Planera ditt furrycon",
+    "title": "ConPaws | Schemaapp för furrycon, även offline",
     "titleTemplate": "%s · ConPaws",
-    "description": "ConPaws är en schemaapp för furrycon på iOS och Android som fungerar offline. Importera ett schema, stjärnmarkera programpunkter, ställ in påminnelser och skriv upp dig på väntelistan till betan.",
+    "description": "Planera ditt furrycon på iPhone eller Android. Kolla din nästa panel på låsskärmen på din iPhone eller på din Apple Watch. ConPaws är under utveckling.",
     "descriptionShort": "Planera ditt furrycon offline med ConPaws. Skriv upp dig på väntelistan till betan för iOS och Android.",
-    "ogImageAlt": "ConPaws",
     "keywords": [
       "app för furrycon",
       "conschema offline",
@@ -24,7 +23,6 @@
     "faq": "Frågor och svar",
     "joinWaitlist": "Ställ dig på väntelistan",
     "menu": "Meny",
-    "openMenu": "Öppna navigering",
     "closeMenu": "Stäng navigering",
     "updates": "Nyheter",
     "how": "Så funkar det",
@@ -46,13 +44,6 @@
       "iOS",
       "Android"
     ]
-  },
-  "inside": {
-    "title": "Hela helgen nära till hands",
-    "blurb": "Se vad som står på tur, hitta dina sparade programpunkter och ställ in påminnelser även utan wifi.",
-    "frameSchedule": "Bygg din helg",
-    "frameEvent": "Missa aldrig något",
-    "frameOffline": "Wi-Fi valfritt"
   },
   "mock": {
     "tabs": {
@@ -99,32 +90,27 @@
   },
   "lineup": {
     "title": "Skapat för konventet",
-    "dayCounter": "Dag 1 av ∞",
     "tags": {
       "Core": "Bas",
-      "QoL": "Bekvämlighet",
+      "QoL": "Praktiskt",
       "Safety": "Trygghet"
     },
     "items": [
       {
         "title": "Importera ett schema",
-        "body": "Välj en .ics-fil eller klistra in en Sched-länk. Importera om senare utan att förlora det du valt.",
-        "room": "Stora salen"
+        "body": "Välj en .ics-fil eller klistra in en Sched-länk. Importera om senare utan att förlora det du valt."
       },
       {
         "title": "Smarta påminnelser",
-        "body": "Välj vilka programpunkter du vill få en påminnelse om och hur långt i förväg.",
-        "room": "Panelsal 2"
+        "body": "Välj vilka programpunkter du vill få en påminnelse om och hur långt i förväg."
       },
       {
         "title": "Innehållsvarningar",
-        "body": "18+ och varningar för ljuskänslighet plockas automatiskt ur programmet.",
-        "room": "Funktionärer"
+        "body": "ConPaws flaggar vissa 18+-programpunkter och varningar för stroboskopljus i importerade kalendrar."
       },
       {
         "title": "Fungerar offline",
-        "body": "Schemat sparas på mobilen. Kolla tid och plats även när wifi ligger nere.",
-        "room": "Överallt"
+        "body": "Schemat sparas på mobilen. Kolla tid och plats även när wifi ligger nere."
       }
     ]
   },
@@ -138,7 +124,7 @@
     ]
   },
   "steps": {
-    "title": "Tre steg, noll konfiguration",
+    "title": "Så planerar du helgen",
     "items": [
       {
         "title": "Ladda ner",
@@ -185,9 +171,8 @@
     ]
   },
   "cta": {
-    "title": "Din badge väntar i receptionen",
-    "body": "Ställ dig på väntelistan och bekräfta din e-postadress. När betan öppnar skickar vi ett enda mejl med din inbjudan.",
-    "button": "Ställ dig i kön →"
+    "title": "Ta med dig konventshelgen",
+    "body": "Ställ dig på väntelistan och bekräfta din e-postadress. När betan öppnar skickar vi ett enda mejl med din inbjudan."
   },
   "footer": {
     "copyright": "© {year} ConPaws av",
@@ -195,14 +180,12 @@
     "support": "Support",
     "privacy": "Integritet",
     "terms": "Villkor",
-    "designSystem": "Designsystem",
+    "brandKit": "Varumärkespaket",
     "product": "Produkt",
     "organization": "Företag"
   },
   "waitlist": {
     "storePreview": "Förhandsvisning",
-    "badgeOpen": "Väntelistan för betan är öppen",
-    "badgeSoon": "Väntelistan för betan öppnar snart",
     "title": "Ditt konventsschema, ordnat.",
     "titleAccent": "konventsschema",
     "body": "Importera schemat från Sched eller en .ics-fil och stjärnmärk dina favoriter. Din plan och dina påminnelser fungerar även offline.",
@@ -210,7 +193,7 @@
     "emailLabel": "E-post",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "du@exempel.se",
-    "submit": "Anmäl dig till betan →",
+    "submit": "Ställ dig på väntelistan",
     "submitting": "Anmäler…",
     "submitClosed": "Anmälan öppnar snart",
     "errorGeneric": "Något gick fel.",
@@ -223,7 +206,7 @@
     "errorRetry": "Något gick fel. Försöka igen?",
     "doneTitle": "Kolla inkorgen.",
     "doneBody": "En bekräftelselänk kommer om adressen är ny på listan. Om inget kommer kan den redan vara anmäld eller avanmäld.",
-    "closedNotice": "Vi håller på att färdigställa säker anmälan och e-postbekräftelse. Inga adresser tas emot ännu.",
+    "closedNotice": "Väntelistan till betan är stängd just nu.",
     "privacyLink": "Integritet",
     "consentSummary": "Vi mejlar dig om lanseringen av ConPaws. Du kan avsluta prenumerationen när som helst.",
     "badgeHint": "Brickan fylls i medan du skriver"
@@ -272,12 +255,32 @@
   "hero": {
     "sample": "Exempelschema",
     "hint": "Tryck på en stjärna",
-    "title": "Ditt konventsprogram.",
-    "titleAccent": "Redo även offline.",
-    "body": "Stjärnmärk panelsamtal och fursuitträffar. Hitta nästa sal även när wifi slutar fungera.",
-    "secondary": "Ta en titt",
+    "title": "Din furryconhelg,",
+    "titleAccent": "direkt i fickan.",
+    "body": "Stjärnmärk programpunkter och ställ in påminnelser. Ditt schema fungerar offline, helt utan konto.",
+    "secondary": "Ta en titt på appen",
     "platforms": "Under utveckling · iOS och Android",
     "now": "Nu"
+  },
+  "pocket": {
+    "title": "Gjord för mobilen, som sig bör",
+    "blurb": "Kolla vad som händer härnäst medan du står i kö.",
+    "items": [
+      {
+        "title": "I fickan",
+        "body": "En widget på hemskärmen visar din nästa programpunkt, på iPhone eller Android."
+      },
+      {
+        "title": "På låsskärmen",
+        "body": "På iPhone ser du nedräkningen till din nästa panel utan att låsa upp."
+      },
+      {
+        "title": "På din Apple Watch",
+        "body": "Kolla tid och sal för din nästa panel direkt på handleden."
+      }
+    ],
+    "lockAlt": "Låsskärm på iPhone med nedräkning till en panel som följs",
+    "watchAlt": "Apple Watch som visar nästa panel med starttid och sal"
   },
   "showcase": {
     "label": "Förhandsvisning av appens skärmar",
@@ -290,63 +293,63 @@
     "remindersDescription": "Välj en standardpåminnelse eller ställ in en för varje aktivitet."
   },
   "improving": {
-    "title": "Den blir bättre",
-    "body": "Betan byggs fortfarande. När en ändring verkligen är ute syns den på nyhetssidan. Mailet från väntelistan är det som öppnar testet.",
+    "title": "Fortfarande under utveckling",
+    "body": "Betan öppnar via väntelistan. Kartor, en Dealers Den och ConPaws+ finns inte i appen än.",
     "link": "Läs nyheter"
   },
   "roles": {
-    "title": "Fyra jobb, ett program",
-    "blurb": "Besökare har helgen i telefonen. Con-team, den som publicerar och ConPaws-personal bestämmer vad den offentliga kopian säger.",
+    "title": "Vem gör vad",
+    "blurb": "Besökare har sin plan i mobilen. Con-team, katalogadmins och de som publicerar bestämmer vad som står i det offentliga programmet.",
     "hubTitle": "Så fungerar ConPaws",
-    "hubBody": "Välj jobbet du har. Appen delar inte en inloggning med katalogkonsolen, eftersom en besökare inte behöver ett konto.",
+    "hubBody": "Välj jobbet du har. Mobilappen och katalogen delar inte inloggning, eftersom en besökare aldrig behöver ett konto.",
     "back": "Alla roller",
     "related": "De andra jobben",
-    "waitlistCta": "Gå med i väntelistan",
+    "waitlistCta": "Ställ dig på väntelistan",
     "items": [
       {
         "title": "Besökare",
-        "summary": "Stjärnmärk helgen och behåll den när wifi dör.",
-        "lede": "ConPaws är programmet i fickan. Importera en convention eller öppna en publicerad, stjärnmärk händelser och ställ in påminnelser. Inget konto.",
+        "summary": "Planera helgen i mobilen, även utan täckning.",
+        "lede": "Du behöver inget konto. Importera ett schema, stjärnmärk det du vill gå på och behåll påminnelserna även när wifi ligger nere.",
         "steps": [
           {
-            "title": "Gå med i betan",
-            "body": "Gratis på iOS och Android när testet öppnar. Appen finns inte i butikerna än. Väntelistan skickar ett mejl när din inbjudan är klar."
+            "title": "Hämta in ett schema",
+            "body": "Importera en Sched-länk eller en .ics-fil, eller öppna ett konvent från den publicerade katalogen."
           },
           {
-            "title": "Ladda en convention",
-            "body": "Importera en Sched-länk eller en .ics-fil, hämta en publicerad katalogconvention eller börja ett program själv."
+            "title": "Stjärnmärk det du vill gå på",
+            "body": "Stjärnor och påminnelser stannar i mobilen. Importera igen senare, så sitter stjärnorna kvar."
           },
           {
-            "title": "Behåll planen",
-            "body": "Stjärnmärk händelser och välj hur tidigt påminnelsen kommer. En ny import tar inte bort det du redan stjärnmärkt. Den sparade planen fungerar offline. En anslutning behövs bara för att hämta eller uppdatera ett program."
+            "title": "Kika snabbt och gå vidare",
+            "body": "Hemskärmen, låsskärmen och Apple Watch använder samma sparade schema."
           }
         ],
-        "limit": "Hemskärm, låsskärm och Apple Watch läser samma sparade program. Kartor, en Dealers Den och ConPaws+ finns inte än. Du behöver inte ConPaws för att gå. Den säljer inte biljetter och ersätter inte konventets egen sida eller conbook."
+        "limit": "Kartor, en Dealers Den och ConPaws+ finns inte än. Du behöver inte ConPaws för att gå på konventet. Den säljer inte biljetter och ersätter inte konventets egen sida eller conbook."
       },
       {
         "title": "Con-team",
-        "summary": "Ert team redigerar er convention. Ni är inte ConPaws-personal.",
-        "lede": "ConPaws-personal skapar en organisation, kopplar er convention och bjuder in er lead. Den personen bjuder in resten av teamet. De ser bara er organisation.",
+        "summary": "Ert team redigerar ert konvent. Ni är inte ConPaws-personal.",
+        "lede": "ConPaws-personal skapar en organisation, kopplar ert konvent och bjuder in er lead. Den personen bjuder in resten av teamet. De ser bara er organisation.",
         "steps": [
           {
             "title": "Bli inbjuden",
             "body": "Det finns ingen offentlig anmälan. Er lead får en inbjudan och bjuder sedan in teamets owners och editors."
           },
           {
-            "title": "Redigera er convention",
-            "body": "Organisations-owners och -editors uppdaterar beskrivningen och programmet för de conventions som är kopplade till dem."
+            "title": "Redigera ert konvent",
+            "body": "Organisations-owners och -editors uppdaterar beskrivningen och programmet för de konvent som är kopplade till dem."
           },
           {
             "title": "Stanna i er organisation",
-            "body": "Ni ser inte andra organisationer, plattformsroller eller conventions som inte är era."
+            "body": "Ni ser inte andra organisationer, plattformsroller eller konvent som inte är era."
           }
         ],
         "limit": "Sluggar är unika i hela katalogen, så ett team kan inte ändra en. ConPaws-personal gör det."
       },
       {
         "title": "Publicering",
-        "summary": "Besökare ser den senast publicerade kopian, inte utkastet på skärmen.",
-        "lede": "Appen och den här sidan läser bara publicerade kopior. Ett utkast stannar i konsolen tills någon med åtkomst till den conventionen publicerar det.",
+        "summary": "Besökare ser ditt senast publicerade program. Utkast förblir privata.",
+        "lede": "Appen och den här sidan läser bara publicerade kopior. Ett utkast stannar i konsolen tills någon med åtkomst till det konventet publicerar det.",
         "steps": [
           {
             "title": "Redigera privat",
@@ -357,7 +360,7 @@
             "body": "Att publicera skriver en offentlig kopia som inte ändras efteråt."
           },
           {
-            "title": "Publicera igen",
+            "title": "Publicera igen för att uppdatera",
             "body": "Appen behåller den förra offentliga kopian tills en nyare finns. En misslyckad publicering visar inte utkastet."
           }
         ],
@@ -366,19 +369,19 @@
       {
         "title": "Katalogadmins",
         "summary": "Plattforms-owners och -editors sköter katalogen. Externa värdar blir inte personal här.",
-        "lede": "Personal skapar organisationer, kopplar en convention och bjuder in dess lead. En plattforms-member har ingen makt över hela katalogen.",
+        "lede": "Personal skapar organisationer, kopplar ett konvent och bjuder in dess lead. En plattforms-member har ingen makt över hela katalogen.",
         "steps": [
           {
             "title": "Jobba i hela katalogen",
             "body": "Owners och editors kan. Ett member-konto kan inte."
           },
           {
-            "title": "Lämna en convention till teamet",
-            "body": "Skapa organisationen, koppla conventionen och bjud in leaden som organisations-owner. Den personen bjuder in sina egna editors."
+            "title": "Lämna ett konvent till teamet",
+            "body": "Skapa organisationen, koppla konventet och bjud in leaden som organisations-owner. Den personen bjuder in sina egna editors."
           },
           {
             "title": "Gör inte värdar till personal",
-            "body": "En extern orga går med som organisations-owner eller -editor, inte som plattforms-owner eller -editor."
+            "body": "En extern arrangör går med som organisations-owner eller -editor, inte som plattforms-owner eller -editor."
           }
         ],
         "limit": "Den här sidan förklarar jobbet. Den är inte en ingång. Inbjudningar, koder och konsoladressen publiceras inte här."
@@ -387,14 +390,14 @@
   },
   "catalog": {
     "indexTitle": "Publicerade program",
-    "indexBody": "Det här är konventionerna som redan är publicerade. Stjärnor och påminnelser stannar i appen.",
-    "empty": "Inget är publicerat än.",
+    "indexBody": "Det här är konventen som redan är publicerade. Stjärnor och påminnelser stannar i appen.",
+    "empty": "Här finns inga program än. I appen kommer du också att kunna importera en Sched-länk eller en .ics-fil.",
     "unavailable": "Programmet kunde inte hämtas. Försök igen om en minut.",
     "openApp": "Öppna i appen",
-    "onThisPage": "Den här sidan är programmet. Om appen är installerad öppnar knappen samma convention där.",
-    "timesNote": "Tiderna är i konventionens lokala tid.",
+    "onThisPage": "Den här sidan är programmet. Om appen är installerad öppnar knappen samma konvent där.",
+    "timesNote": "Tiderna är i konventets lokala tid.",
     "cancelled": "Inställt",
-    "noSessions": "Uppgiften är offentlig. Programmet är inte ute än.",
+    "noSessions": "Informationen om konventet är offentlig. Programmet är inte ute än.",
     "providedStaff": "Tillhandahållet av ConPaws personal",
     "providedOrganizer": "Inlagt av konventets arrangörer",
     "back": "Alla program",

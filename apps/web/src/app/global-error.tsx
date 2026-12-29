@@ -25,7 +25,7 @@ export default function GlobalError({
     <html
       lang="en"
       style={{
-        backgroundColor: "var(--gx-background, #000)",
+        backgroundColor: "var(--gx-background, #080f20)",
         colorScheme: "dark",
       }}
     >
@@ -36,8 +36,8 @@ export default function GlobalError({
           display: "grid",
           placeItems: "center",
           padding: "24px",
-          background: "var(--gx-background, #000)",
-          color: "var(--gx-foreground, #f5f5f5)",
+          background: "var(--gx-background, #080f20)",
+          color: "var(--gx-foreground, #e2e8f0)",
           fontFamily:
             "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
           lineHeight: 1.6,
@@ -45,24 +45,28 @@ export default function GlobalError({
       >
         <style>{`
           :root {
-            --gx-background: #000;
-            --gx-foreground: #f5f5f5;
-            --gx-card: #1c1c1c;
-            --gx-border: #737373;
-            --gx-muted: #a3a3a3;
+            --gx-background: #080f20;
+            --gx-foreground: #e2e8f0;
+            --gx-card: #111c33;
+            --gx-border: #8597b5;
+            --gx-muted: #bcc8da;
+            --gx-ring: #90ddfc;
+            --gx-edge: #ffbe5c;
           }
           @media (prefers-color-scheme: light) {
             :root {
-              --gx-background: #fff;
-              --gx-foreground: #171717;
-              --gx-card: #f5f5f5;
-              --gx-border: #737373;
-              --gx-muted: #525252;
+              --gx-background: #f7fafd;
+              --gx-foreground: #0f172a;
+              --gx-card: #ffffff;
+              --gx-border: #64748b;
+              --gx-muted: #435066;
+              --gx-ring: #0d4d8c;
+              --gx-edge: #a86200;
               color-scheme: light !important;
             }
           }
           .gx-btn:hover { filter: brightness(1.1); }
-          .gx-btn:focus-visible { outline: 2px solid #00729c; outline-offset: 3px; }
+          .gx-btn:focus-visible { outline: 2px solid var(--gx-ring); outline-offset: 3px; }
         `}</style>
 
         <main
@@ -70,8 +74,8 @@ export default function GlobalError({
           style={{
             maxWidth: "34rem",
             width: "100%",
-            background: "var(--gx-card, #1c1c1c)",
-            border: "1px solid var(--gx-border, #737373)",
+            background: "var(--gx-card, #111c33)",
+            border: "1px solid var(--gx-border, #8597b5)",
             borderRadius: "18px",
             padding: "40px 32px",
             textAlign: "center",
@@ -84,7 +88,7 @@ export default function GlobalError({
               fontSize: "11px",
               letterSpacing: "0.3em",
               textTransform: "uppercase",
-              color: "var(--gx-muted, #a3a3a3)",
+              color: "var(--gx-muted, #bcc8da)",
             }}
           >
             Something broke
@@ -107,7 +111,7 @@ export default function GlobalError({
               margin: "16px auto 0",
               maxWidth: "44ch",
               fontSize: "15px",
-              color: "var(--gx-muted, #a3a3a3)",
+              color: "var(--gx-muted, #bcc8da)",
             }}
           >
             The problem is on our side, not yours. Trying again usually works —
@@ -129,16 +133,14 @@ export default function GlobalError({
               className="gx-btn"
               style={{
                 appearance: "none",
-                border: 0,
+                border: "2px solid var(--gx-edge, #ffbe5c)",
                 cursor: "pointer",
                 borderRadius: "12px",
-                background: "#00729c",
-                color: "#ffffff",
-                padding: "14px 26px",
-                fontSize: "13px",
+                background: "#ffbe5c",
+                color: "#291700",
+                padding: "12px 24px",
+                fontSize: "16px",
                 fontWeight: 700,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
               }}
             >
               Try again
@@ -148,14 +150,12 @@ export default function GlobalError({
               className="gx-btn"
               style={{
                 borderRadius: "12px",
-                border: "1px solid var(--gx-border, #737373)",
+                border: "2px solid var(--gx-border, #8597b5)",
                 color: "inherit",
                 textDecoration: "none",
-                padding: "14px 26px",
-                fontSize: "13px",
+                padding: "12px 24px",
+                fontSize: "16px",
                 fontWeight: 700,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
               }}
             >
               Go home
@@ -168,7 +168,7 @@ export default function GlobalError({
               style={{
                 margin: "26px 0 0",
                 fontSize: "12px",
-                color: "var(--gx-muted, #a3a3a3)",
+                color: "var(--gx-muted, #bcc8da)",
                 fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
               }}
             >

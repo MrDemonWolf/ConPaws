@@ -28,8 +28,8 @@
 /**
  * Feature rows, presented as a convention programme. Times are decorative.
  *
- * Titles, bodies and rooms are NOT here: `landing.tsx` zips these entries with
- * `messages.lineup.items[i]` and takes all three from the catalog, because
+ * Titles and bodies are NOT here: `landing.tsx` zips these entries with
+ * `messages.lineup.items[i]` and takes both from the catalog, because
  * they are copy and copy is translated. They used to be duplicated here too,
  * unread, which is a second source of truth that only ever drifts — the
  * English catalog is the one that renders.

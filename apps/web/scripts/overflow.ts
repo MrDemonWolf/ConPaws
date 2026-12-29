@@ -11,6 +11,7 @@
 //   - the document scrolls sideways,
 //   - visible text is clipped by an overflow-hidden or overflow-clip ancestor,
 //   - a link, button, summary or label is narrower or shorter than its text,
+//   - a headline or preview tab breaks a word across lines,
 //   - the #features anchor lands under the sticky header,
 //
 // first with the page as served, then with the language list and the mobile
@@ -32,7 +33,8 @@ assert(
   "Run against a local preview.",
 );
 
-const WIDTHS = [320, 375, 768, 1024, 1280];
+// 640 and 736 are where the waitlist button and the menu word appear.
+const WIDTHS = [320, 375, 640, 736, 768, 1024, 1280];
 const TEXT_SCALE_WIDTHS = [320, 1024];
 const localePaths = LOCALE_CODES.map((locale) =>
   locale === "en" ? "/" : `/${locale}`,
@@ -44,8 +46,32 @@ const paths = [
   "/support",
   "/updates",
   "/confirmed",
-  "/design-system",
+  "/brand",
 ];
+/** Headline and preview tab words broken across lines, in any language that
+ * puts spaces between words. A stranded last letter does not overflow, so the
+ * clipping check cannot see it. */
+const splitWords = () => {
+  const split: string[] = [];
+  for (const element of document.querySelectorAll("#hero-title, [role=tab]")) {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      for (const word of (node.textContent ?? "").matchAll(
+        /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Hangul}\p{M}’']+/gu,
+      )) {
+        const range = document.createRange();
+        range.setStart(node, word.index);
+        range.setEnd(node, word.index + word[0].length);
+        const lines = new Set(
+          Array.from(range.getClientRects(), (rect) => Math.round(rect.top)),
+        );
+        if (lines.size > 1) split.push(`splits “${word[0]}”`);
+      }
+    }
+  }
+  return split;
+};
 /** True once site-header-menu.tsx has published the header's real height. */
 const headerMeasured = () => {
   const header = document.querySelector("header");
@@ -211,10 +237,8 @@ const measureHeaderControls = (page: Page) =>
       !theme.getAttribute("aria-label")
     )
       issues.push("header preference is missing its accessible label");
-    if (!menu.getAttribute("aria-label") || menu.textContent?.trim())
-      issues.push(
-        "menu should have an accessible name and only a visible icon",
-      );
+    if (menu.getAttribute("aria-label") !== menu.textContent?.trim())
+      issues.push("the menu button's name should be the word it shows");
     const controls = [language, theme];
     if (menu.getClientRects().length) controls.push(menu);
     const boxes = controls.map((control) => control.getBoundingClientRect());
@@ -258,7 +282,7 @@ try {
     await fallback.evaluate(
       () => getComputedStyle(document.documentElement).backgroundColor,
     ),
-    "rgb(0, 0, 0)",
+    "rgb(8, 15, 32)",
     "The fallback canvas must be dark before theme hydration",
   );
   await fallback.close();
@@ -281,7 +305,7 @@ try {
   );
   assert(
     !(await noScript
-      .getByRole("button", { name: "Open navigation" })
+      .getByRole("button", { name: "Menu", exact: true })
       .isVisible()),
     "Without JavaScript only the expanded navigation should be available",
   );
@@ -342,7 +366,7 @@ try {
       await appearance.evaluate(
         () => getComputedStyle(document.documentElement).backgroundColor,
       ),
-      colorScheme === "dark" ? "rgb(0, 0, 0)" : "rgb(255, 255, 255)",
+      colorScheme === "dark" ? "rgb(8, 15, 32)" : "rgb(255, 255, 255)",
       "The hydrated page must follow system appearance changes",
     );
     const glass = await appearance.evaluate(() => {
@@ -365,8 +389,12 @@ try {
     });
     assert.equal(glass.filter, glass.supported ? "blur(18px)" : "none");
     const solid =
-      colorScheme === "dark" ? "rgb(10, 10, 10)" : "rgb(255, 255, 255)";
-    if (glass.supported) assert.match(glass.background, /(?:,|\/)\s*0\.95\)$/);
+      colorScheme === "dark" ? "rgb(5, 10, 22)" : "rgb(255, 255, 255)";
+    if (glass.supported)
+      assert.match(
+        glass.background,
+        colorScheme === "dark" ? /(?:,|\/)\s*0\.78\)$/ : /(?:,|\/)\s*0\.95\)$/,
+      );
     else assert.equal(glass.background, solid);
     for (const preference of [
       { contrast: "more" },
@@ -403,7 +431,7 @@ try {
   const themeMenu = appearance.locator("header details[data-theme-menu]");
   const themeSummary = themeMenu.locator("summary");
   await themeSummary.click();
-  await themeMenu.getByRole("option", { name: "Light" }).click();
+  await themeMenu.getByRole("button", { name: "Light", exact: true }).click();
   await appearance.waitForFunction(() =>
     document.documentElement.classList.contains("light"),
   );
@@ -411,13 +439,11 @@ try {
   await appearance.waitForFunction(
     () =>
       document.querySelector(
-        'header [data-theme-menu] [role="option"][aria-selected="true"]',
+        'header [data-theme-menu] button[aria-pressed="true"]',
       )?.textContent === "Light",
   );
   assert.equal(
-    await themeMenu
-      .locator('[role="option"][aria-selected="true"]')
-      .textContent(),
+    await themeMenu.locator('button[aria-pressed="true"]').textContent(),
     "Light",
     "The choice survives reload",
   );
@@ -428,7 +454,7 @@ try {
     "An explicit choice overrides the dark system preference",
   );
   await themeSummary.click();
-  await themeMenu.getByRole("option", { name: "System" }).click();
+  await themeMenu.getByRole("button", { name: "System", exact: true }).click();
   await appearance.waitForFunction(() =>
     document.documentElement.classList.contains("dark"),
   );
@@ -466,8 +492,8 @@ try {
   for (const layout of layouts) {
     const page = await browser.newPage({
       viewport: { width: layout.width, height: 800 },
-      // The hero's rise animation moves text by 18px for 0.7s; measured
-      // rects must not depend on when the snapshot lands inside that.
+      // Sections fade in and the badge swings once; measured rects must not
+      // depend on when the snapshot lands inside that.
       reducedMotion: "reduce",
     });
     // Pages load in well under a second locally; a hung load should be
@@ -505,6 +531,15 @@ try {
         const closed = await measureText(page, "body");
         if (closed.scrolls) problems.push("page scrolls horizontally");
         problems.push(...closed.offenders);
+        if (layout.textScale === 1) {
+          problems.push(...(await page.evaluate(splitWords)));
+          // One row is 79px. Long labels belong in the menu.
+          const bar = await page.evaluate(() =>
+            document.querySelector("header")?.getBoundingClientRect(),
+          );
+          if (bar && bar.height > 90)
+            problems.push(`header wraps to ${Math.round(bar.height)}px`);
+        }
         if (
           await page.evaluate(() => {
             const target = document.getElementById("features");
@@ -611,7 +646,8 @@ try {
         header.getBoundingClientRect().bottom
       );
     });
-    if (gap < 0)
+    // Same 1px allowance as above: section colors start right at the header.
+    if (gap < -1)
       failures.push(
         `${width}px ${path}#features: fresh navigation lands ${Math.round(-gap)}px under the sticky header`,
       );
@@ -641,7 +677,7 @@ try {
     })) >= 0,
     "Skip to content must land below the sticky header",
   );
-  const menu = page.getByRole("button", { name: "Open navigation" });
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
   const dialog = page.getByRole("dialog", { name: "Menu", exact: true });
   const language = page.locator("header details[data-lang-menu]");
   const globe = language.locator("summary");
@@ -662,7 +698,7 @@ try {
     "Tab from language reaches the theme picker with visible focus",
   );
   await mobileAppearance.click();
-  await mobileTheme.getByRole("option", { name: "Dark" }).click();
+  await mobileTheme.getByRole("button", { name: "Dark", exact: true }).click();
   await page.waitForFunction(() =>
     document.documentElement.classList.contains("dark"),
   );
@@ -670,10 +706,14 @@ try {
     !(await dialog.isVisible()),
     "Appearance works without opening navigation",
   );
+  assert(
+    await mobileAppearance.evaluate(
+      (element) => document.activeElement === element,
+    ),
+    "Focus returns to the theme button after a choice",
+  );
   assert.equal(
-    await mobileTheme
-      .locator('[role="option"][aria-selected="true"]')
-      .textContent(),
+    await mobileTheme.locator('button[aria-pressed="true"]').textContent(),
     "Dark",
     "The header reflects the selected preference",
   );
@@ -684,7 +724,9 @@ try {
     "Tab moves from the theme picker to navigation",
   );
   await mobileAppearance.click();
-  await mobileTheme.getByRole("option", { name: "System" }).click();
+  await mobileTheme
+    .getByRole("button", { name: "System", exact: true })
+    .click();
   await menu.click();
   assert(await dialog.isVisible(), "Mobile navigation must open");
   await dialog.getByRole("link", { name: "ConPaws", exact: true }).focus();
@@ -714,7 +756,7 @@ try {
   assert(!(await dialog.isVisible()), "A section link closes navigation");
   assert.equal(
     await page.evaluate(() => document.activeElement?.id),
-    "inside",
+    "pocket",
     "A section link moves focus to its content",
   );
 
@@ -835,7 +877,7 @@ try {
   assert.equal(
     await plan.getAttribute("aria-selected"),
     "true",
-    "Arrow keys move the preview pills",
+    "Arrow keys move the preview tabs",
   );
   await page.waitForFunction(() => {
     const clip = document.querySelector("[data-phone-clip]");
@@ -850,14 +892,31 @@ try {
       return (
         center >= frame.left &&
         center <= frame.right &&
-        /plan(?:-dark)?\.png/.test(src)
+        /plan(?:-dark)?\.webp/.test(src)
       );
     });
   });
   const planned = await gallery.evaluate(onScreenCapture);
   assert.equal(planned.length, 1, "Switching screens keeps a single capture");
   assert.equal(planned[0]?.theme, theme);
-  assert.match(planned[0]?.src ?? "", /plan(?:-dark)?\.png/);
+  assert.match(planned[0]?.src ?? "", /plan(?:-dark)?\.webp/);
+  // A jump past the middle screen must not stop there.
+  for (const name of ["Browse", "Reminders", "Browse"]) {
+    const tab = gallery.getByRole("tab", { name, exact: true });
+    await tab.click();
+    await page.waitForFunction(
+      (index) => {
+        const slides = document.querySelector("[data-phone-clip]");
+        return (
+          slides instanceof HTMLElement &&
+          Math.abs(slides.scrollLeft - index * slides.clientWidth) < 2
+        );
+      },
+      name === "Browse" ? 0 : 2,
+      { timeout: 3000 },
+    );
+    assert.equal(await tab.getAttribute("aria-selected"), "true", name);
+  }
 
   await page.setViewportSize({ width: 568, height: 320 });
   await globe.tap();
@@ -876,7 +935,7 @@ try {
   await page.setViewportSize({ width: 320, height: 568 });
   // Browser font preferences enlarge rem-based padding and artwork too.
   // Text-only zoom above deliberately does not exercise that layout.
-  await page.goto(new URL("/design-system", origin).href);
+  await page.goto(new URL("/brand", origin).href);
   await page.evaluate(() => document.fonts.ready);
   for (const size of [24, 32]) {
     await page.evaluate((px) => {
@@ -885,7 +944,7 @@ try {
     await page.waitForFunction(headerMeasured);
     assert.deepEqual(await measureHeaderControls(page), []);
     assert(
-      await page.locator("#brand").evaluate((section) => {
+      await page.locator("#logo").evaluate((section) => {
         const root = document.documentElement;
         const marks = section.querySelectorAll("svg");
         return (

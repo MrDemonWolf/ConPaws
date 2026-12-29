@@ -133,7 +133,7 @@ export default async function ConventionsPage({
                 name="status"
                 value={value}
                 aria-pressed={status === value}
-                className="group flex min-h-11 min-w-11 flex-[1_1_44%] flex-wrap items-center justify-center gap-x-1.5 rounded-full border border-input bg-card px-2.5 py-2 text-[0.8125rem] font-semibold leading-tight text-slate-700 capitalize hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-card @max-[13em]/page:basis-full @min-[20em]/page:flex-auto @min-[50em]/page:px-4"
+                className="group flex min-h-11 min-w-11 flex-[1_1_44%] flex-wrap items-center justify-center gap-x-1.5 rounded-full border border-input bg-card px-2.5 py-2 text-[0.8125rem] font-semibold leading-tight text-slate-700 capitalize hover:bg-accent aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-card strong-contrast:aria-pressed:underline strong-contrast:aria-pressed:underline-offset-[0.18em] @max-[13em]/page:basis-full @min-[20em]/page:flex-auto @min-[50em]/page:px-4"
               >
                 {value}{" "}
                 <span className="text-muted-foreground tabular-nums group-aria-pressed:text-sky-200">
@@ -269,7 +269,7 @@ export default async function ConventionsPage({
                   href={`/conventions/${item.id}`}
                   className={cn(
                     cardClassName,
-                    "convention-card block px-4 pt-5 pb-3 shadow-xs transition-colors hover:border-input",
+                    "block px-4 pt-5 pb-3 shadow-xs transition-colors hover:border-input focus-visible:-outline-offset-4!",
                   )}
                 >
                   <div className="flex flex-wrap items-start gap-3.5">

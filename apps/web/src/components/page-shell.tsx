@@ -5,6 +5,22 @@ import { SiteHeader } from "@/components/site-header";
 import type { Messages } from "@/i18n";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 
+/** A text link that stands on its own line. */
+export const textLink =
+  "inline-flex min-h-11 min-w-11 items-center font-bold text-foreground underline decoration-2 underline-offset-4";
+
+/** The first stop for keyboard users. It shows only while focused. */
+export function SkipLink({ messages }: { messages: Messages }) {
+  return (
+    <a
+      href="#main"
+      className="sr-only rounded-lg bg-primary px-4 py-2 font-tech text-primary-foreground text-[12px] uppercase tracking-[0.18em] focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-skip focus:inline-flex focus:min-h-11 focus:min-w-11 focus:items-center"
+    >
+      {messages.nav.skipToContent}
+    </a>
+  );
+}
+
 /**
  * Shared chrome for pages that use the standard content shell. The landing
  * page uses the same SiteHeader and SiteFooter around its custom layout.
@@ -15,7 +31,6 @@ export function PageShell({
   navAside,
   narrow = false,
   path = "",
-  board = false,
   children,
 }: {
   locale?: Locale;
@@ -28,21 +43,14 @@ export function PageShell({
   narrow?: boolean;
   /** Current path so the language menu stays on this page. */
   path?: string;
-  /** Marketing board palette. Legal pages leave this off. */
-  board?: boolean;
   children: ReactNode;
 }) {
   return (
     // See landing.tsx: <main> wrapping the header and footer left the page with
     // no banner landmark and no contentinfo, so landmark navigation offered
     // only "main" -- on the legal pages and the 404 as well.
-    <div className={cn("flex min-h-dvh flex-col", board && "con-board")}>
-      <a
-        href="#main"
-        className="sr-only rounded-lg bg-primary px-4 py-2 font-tech text-primary-foreground text-[12px] uppercase tracking-[0.18em] focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-skip focus:inline-flex focus:min-h-11 focus:min-w-11 focus:items-center"
-      >
-        {messages.nav.skipToContent}
-      </a>
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+      <SkipLink messages={messages} />
       <SiteHeader locale={locale} messages={messages} path={path} />
       <div
         lang={locale}
@@ -56,12 +64,41 @@ export function PageShell({
           {children}
         </main>
       </div>
-      <div className={board ? "bg-[var(--wash)]" : undefined}>
+      <div className="site-footer">
         <div className="marketing-shell mx-auto w-full max-w-[1120px] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <SiteFooter messages={messages} locale={locale} />
         </div>
       </div>
     </div>
+  );
+}
+
+/** The opening heading of a content page. index.css sets its face and tracking. */
+export function PageTitle({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <h1
+      className={cn(
+        "text-balance font-bold text-[clamp(2.4rem,6vw,4.25rem)] leading-[0.98]",
+        className,
+      )}
+    >
+      {children}
+    </h1>
+  );
+}
+
+/** The paragraph under a page title. */
+export function PageLead({ children }: { children: ReactNode }) {
+  return (
+    <p className="mt-5 max-w-[62ch] text-lg text-muted-foreground leading-relaxed">
+      {children}
+    </p>
   );
 }
 

@@ -30,8 +30,8 @@
   --radius-2xl: 20px;
   --radius-3xl: 24px;
   --radius-4xl: 34px;
-  /* Darkest logo blue that still clears WCAG AAA on white and on the card. */
-  --color-primary: #085779;
+  /* Deep Blue, the website's link color. AAA on white and on the card. */
+  --color-primary: #0d4d8c;
   --color-primary-foreground: #ffffff;
   /* Logo blue. Fills and icons use this; small text stays on primary so it
      still clears WCAG AAA on white. Navy on the logo blue is 7.01:1. */
@@ -44,7 +44,7 @@
   --color-secondary: #e5e5ea;
   --color-secondary-foreground: #0f172a;
   --color-muted: #e5e5ea;
-  --color-muted-foreground: #5c667a;
+  --color-muted-foreground: #435066;
   --color-accent: #e5e5ea;
   --color-accent-foreground: #0f172a;
   --color-destructive: #991b1b;
@@ -62,9 +62,9 @@
   --color-age-mature-foreground: #7c2d12;
   --color-age-adult: #fee2e2;
   --color-age-adult-foreground: #7f1d1d;
-  /* A light wash of the logo blue, with the AAA text blue on top. */
-  --color-info: #e2f5fd;
-  --color-info-foreground: #085779;
+  /* A light wash of Deep Blue, with Deep Blue text on top. */
+  --color-info: #e1effb;
+  --color-info-foreground: #0d4d8c;
   --color-success: #dcfce7;
   --color-success-foreground: #14532d;
 }
@@ -97,8 +97,8 @@
     --color-age-mature-foreground: #fed7aa;
     --color-age-adult: #4a1216;
     --color-age-adult-foreground: #fecaca;
-    --color-info: #043042;
-    --color-info-foreground: #7bd1f5;
+    --color-info: #0d2a56;
+    --color-info-foreground: #90ddfc;
     --color-success: #0f3320;
     --color-success-foreground: #bbf7d0;
   }

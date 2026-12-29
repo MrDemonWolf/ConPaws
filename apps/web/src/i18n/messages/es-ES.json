@@ -1,13 +1,12 @@
 {
   "meta": {
-    "title": "ConPaws | Planifica tu convención furry",
+    "title": "ConPaws | App de horarios de convenciones furry sin conexión",
     "titleTemplate": "%s · ConPaws",
-    "description": "ConPaws es una app de horarios de convenciones furry para iOS y Android que funciona sin conexión. Importa un horario, marca eventos con estrellas, configura recordatorios y apúntate a la lista de espera de la beta.",
+    "description": "Planifica tu con furry en iPhone o Android. Consulta tu próximo panel en la pantalla bloqueada del iPhone o en el Apple Watch. ConPaws está en desarrollo.",
     "descriptionShort": "Planifica tu convención furry sin conexión con ConPaws. Apúntate a la lista de espera de la beta para iOS y Android.",
-    "ogImageAlt": "ConPaws",
     "keywords": [
       "app de convenciones furry",
-      "horarios sin conexión",
+      "horarios de convenciones sin conexión",
       "importación de Sched y .ics"
     ],
     "scheduleIndexDescription": "Consulta los horarios de convenciones furry publicados en el catálogo de ConPaws.",
@@ -24,7 +23,6 @@
     "faq": "Preguntas frecuentes",
     "joinWaitlist": "Apúntate a la lista de espera",
     "menu": "Menú",
-    "openMenu": "Abrir navegación",
     "closeMenu": "Cerrar navegación",
     "updates": "Novedades",
     "how": "Cómo funciona",
@@ -46,13 +44,6 @@
       "iOS",
       "Android"
     ]
-  },
-  "inside": {
-    "title": "Todo tu fin de semana a mano",
-    "blurb": "Consulta qué viene después, revisa las actividades que has guardado y configura recordatorios incluso sin Wi‑Fi.",
-    "frameSchedule": "Monta tu fin de semana",
-    "frameEvent": "No te pierdas nada",
-    "frameOffline": "WiFi opcional"
   },
   "mock": {
     "tabs": {
@@ -99,32 +90,27 @@
   },
   "lineup": {
     "title": "Hecho para el día a día de la con",
-    "dayCounter": "Día 1 de ∞",
     "tags": {
       "Core": "Esencial",
-      "QoL": "Comodidad",
+      "QoL": "Práctico",
       "Safety": "Seguridad"
     },
     "items": [
       {
         "title": "Importa un programa",
-        "body": "Elige un archivo .ics o pega un enlace de Sched. Vuelve a importar más tarde sin perder lo que has elegido.",
-        "room": "Sala principal"
+        "body": "Elige un archivo .ics o pega un enlace de Sched. Vuelve a importar más tarde sin perder lo que has elegido."
       },
       {
         "title": "Recordatorios inteligentes",
-        "body": "Elige de qué actividades quieres recibir avisos y con cuánta antelación.",
-        "room": "Sala de charlas 2"
+        "body": "Elige de qué actividades quieres recibir avisos y con cuánta antelación."
       },
       {
         "title": "Avisos de contenido",
-        "body": "Las advertencias de 18+ y fotosensibilidad se extraen automáticamente del horario.",
-        "room": "Organización"
+        "body": "ConPaws señala algunas actividades 18+ y avisos de luces estroboscópicas en los calendarios importados."
       },
       {
         "title": "Funciona sin conexión",
-        "body": "El programa se guarda en tu móvil. Consulta la hora y la sala aunque falle el Wi‑Fi.",
-        "room": "En todas partes"
+        "body": "El programa se guarda en tu móvil. Consulta la hora y la sala aunque falle el Wi‑Fi."
       }
     ]
   },
@@ -138,7 +124,7 @@
     ]
   },
   "steps": {
-    "title": "Tres pasos, cero configuración",
+    "title": "Cómo planificar tu fin de semana",
     "items": [
       {
         "title": "Descárgala",
@@ -176,18 +162,17 @@
       {
         "id": "launch-timing",
         "q": "¿Cuándo se lanza?",
-        "a": "Quienes estén en la lista de espera tendrán acceso primero, en iOS y Android a la vez. Te enviaremos un correo cuando tu invitación esté lista."
+        "a": "La beta se abre primero para la lista de espera, en iOS y Android a la vez. Apúntate arriba y te enviaremos un correo cuando tu invitación esté lista."
       },
       {
         "q": "¿Quién la hace?",
-        "a": "[MrDemonWolf, Inc.](https://www.mrdemonwolf.com) desarrolla ConPaws. También vamos a convenciones y hemos creado la app que nos habría gustado tener mientras hacíamos cola."
+        "a": "[MrDemonWolf, Inc.](https://www.mrdemonwolf.com) desarrolla ConPaws. También vamos a convenciones y estamos creando la app que nos habría gustado tener mientras hacíamos cola en el pasillo."
       }
     ]
   },
   "cta": {
-    "title": "Tu acreditación te espera en recepción",
-    "body": "Apúntate a la lista de espera y confirma tu correo. Cuando se abra la beta, te enviaremos un único correo con la invitación.",
-    "button": "Ponte a la cola →"
+    "title": "Llévate contigo tu finde en la con",
+    "body": "Apúntate a la lista de espera y confirma tu correo. Cuando se abra la beta, te enviaremos un único correo con la invitación."
   },
   "footer": {
     "copyright": "© {year} ConPaws por",
@@ -195,22 +180,20 @@
     "support": "Soporte",
     "privacy": "Privacidad",
     "terms": "Términos",
-    "designSystem": "Sistema de diseño",
+    "brandKit": "Kit de marca",
     "product": "Producto",
     "organization": "Empresa"
   },
   "waitlist": {
     "storePreview": "Vista previa",
-    "badgeOpen": "Lista de espera de la beta abierta",
-    "badgeSoon": "Lista de espera de la beta muy pronto",
     "title": "Tu horario de la con, resuelto.",
     "titleAccent": "horario de la con",
-    "body": "Importa el programa desde Sched o un archivo .ics y marca tus actividades favoritas. Tu plan y tus recordatorios funcionan sin conexión.",
+    "body": "Importa el programa desde Sched o un archivo .ics y marca con una estrella tus actividades favoritas. Tu plan y tus recordatorios funcionan sin conexión.",
     "nameLabel": "Tu nombre o fursona",
     "emailLabel": "Correo",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "tu@ejemplo.com",
-    "submit": "Apuntarme a la beta →",
+    "submit": "Apúntate a la lista de espera",
     "submitting": "Registrando…",
     "submitClosed": "El registro abre pronto",
     "errorGeneric": "Algo ha salido mal.",
@@ -223,7 +206,7 @@
     "errorRetry": "Algo ha salido mal. ¿Reintentar?",
     "doneTitle": "Revisa tu correo.",
     "doneBody": "El enlace de confirmación llega si esta dirección es nueva en la lista. Si no llega nada, puede que ya esté apuntada o dada de baja.",
-    "closedNotice": "Estamos terminando el registro seguro y la confirmación por correo. Todavía no aceptamos direcciones.",
+    "closedNotice": "La lista de espera de la beta está cerrada en este momento.",
     "privacyLink": "Privacidad",
     "consentSummary": "Te enviaremos un correo sobre el lanzamiento de ConPaws. Puedes darte de baja cuando quieras.",
     "badgeHint": "Tu acreditación se rellena mientras escribes"
@@ -272,12 +255,32 @@
   "hero": {
     "sample": "Programa de ejemplo",
     "hint": "Toca una estrella",
-    "title": "El programa de tu con.",
-    "titleAccent": "Listo sin conexión.",
-    "body": "Marca con una estrella los paneles y las quedadas de fursuiters que te interesen. Encuentra la siguiente sala incluso sin Wi‑Fi.",
-    "secondary": "Echa un vistazo",
+    "title": "Tu finde en la con furry,",
+    "titleAccent": "en tu bolsillo.",
+    "body": "Marca actividades con una estrella y configura recordatorios. Tu programa funciona sin conexión y sin cuenta.",
+    "secondary": "Vista previa de la app",
     "platforms": "En desarrollo · iOS y Android",
     "now": "Ahora"
+  },
+  "pocket": {
+    "title": "Hecha para el móvil, como debe ser",
+    "blurb": "Mira qué viene después mientras haces cola.",
+    "items": [
+      {
+        "title": "En tu bolsillo",
+        "body": "Consulta tu próxima actividad con un widget en la pantalla de inicio, en iPhone o Android."
+      },
+      {
+        "title": "En la pantalla bloqueada",
+        "body": "En el iPhone, sigue la cuenta atrás hasta tu próximo panel sin desbloquear el móvil."
+      },
+      {
+        "title": "En tu Apple Watch",
+        "body": "Consulta la hora y la sala de tu próximo panel directamente en la muñeca."
+      }
+    ],
+    "lockAlt": "Pantalla bloqueada del iPhone con la cuenta atrás hasta un panel que sigues",
+    "watchAlt": "Apple Watch con el próximo panel, su hora de inicio y su sala"
   },
   "showcase": {
     "label": "Vistas previas de la app",
@@ -290,41 +293,41 @@
     "remindersDescription": "Elige un aviso predeterminado o configura uno para cada actividad."
   },
   "improving": {
-    "title": "Sigue mejorando",
-    "body": "La beta todavía se está construyendo. Cuando un cambio está de verdad fuera, aparece en la página de novedades. El correo de la lista de espera es el que abre las pruebas.",
+    "title": "Todavía en desarrollo",
+    "body": "A la beta se entra desde la lista de espera. Los mapas, un Dealers Den y ConPaws+ todavía no están en la app.",
     "link": "Leer novedades"
   },
   "roles": {
-    "title": "Cuatro trabajos, un horario",
-    "blurb": "Quien va al con lleva el fin de semana en el móvil. Los equipos, quien publica y el personal de ConPaws deciden qué dice la copia pública.",
+    "title": "Quién hace qué",
+    "blurb": "Quien asiste lleva su plan en el móvil. Los equipos de la con, quien publica y los admins del catálogo deciden qué dice el horario público.",
     "hubTitle": "Cómo funciona ConPaws",
-    "hubBody": "Elige el trabajo que tienes. La app no comparte un acceso con la consola del catálogo, porque quien asiste no necesita una cuenta.",
+    "hubBody": "Elige tu papel. La app del móvil no comparte inicio de sesión con el catálogo, porque quien asiste nunca necesita una cuenta.",
     "back": "Todos los papeles",
     "related": "Los otros trabajos",
-    "waitlistCta": "Apuntarse a la lista",
+    "waitlistCta": "Apúntate a la lista de espera",
     "items": [
       {
         "title": "Quien asiste",
-        "summary": "Marca el fin de semana y consérvalo cuando se cae el Wi-Fi.",
-        "lede": "ConPaws es el horario en el bolsillo. Importa una convención o abre una publicada, marca eventos y pon avisos. Sin cuenta.",
+        "summary": "Planifica el fin de semana en el móvil, incluso sin cobertura.",
+        "lede": "No necesitas cuenta. Importa un horario, marca con una estrella lo que te interese y conserva los avisos aunque se caiga el Wi-Fi.",
         "steps": [
           {
-            "title": "Entrar en la beta",
-            "body": "Gratis en iOS y Android cuando se abran las pruebas. La app aún no está en las tiendas. La lista de espera manda un correo cuando tu invitación está lista."
+            "title": "Añadir un horario",
+            "body": "Importa un enlace de Sched o un archivo .ics, o abre una convención del catálogo publicado."
           },
           {
-            "title": "Cargar una convención",
-            "body": "Importa un enlace de Sched o un archivo .ics, descarga una convención publicada del catálogo o empieza un horario tú."
+            "title": "Marcar con una estrella lo que quieras",
+            "body": "Las estrellas y los avisos se quedan en tu móvil. Si importas otra vez más adelante, las estrellas siguen en su sitio."
           },
           {
-            "title": "Quedarte el plan",
-            "body": "Marca eventos y elige con cuánta antelación salta el aviso. Importar otra vez no borra lo que ya marcaste. El plan guardado funciona sin conexión. La conexión solo hace falta para descargar o actualizar un horario."
+            "title": "Un vistazo y listo",
+            "body": "La pantalla de inicio, la pantalla bloqueada y el Apple Watch usan ese mismo horario guardado."
           }
         ],
-        "limit": "La pantalla de inicio, la pantalla bloqueada y el Apple Watch leen ese mismo horario. Los mapas, un Dealers Den y ConPaws+ todavía no están. No necesitas ConPaws para asistir. No vende entradas y no sustituye la web de la convención ni el conbook."
+        "limit": "Los mapas, un Dealers Den y ConPaws+ todavía no están. No necesitas ConPaws para asistir. No vende entradas y no sustituye la web de la convención ni el conbook."
       },
       {
-        "title": "Equipos del con",
+        "title": "Equipos de la con",
         "summary": "Vuestro equipo edita vuestra convención. No sois personal de ConPaws.",
         "lede": "El personal de ConPaws crea una organización, engancha vuestra convención e invita a quien la lleva. Esa persona invita al resto del equipo. Solo ven vuestra organización.",
         "steps": [
@@ -345,7 +348,7 @@
       },
       {
         "title": "Quien publica",
-        "summary": "Quien asiste ve la última copia publicada, no el borrador de la pantalla.",
+        "summary": "Quien asiste ve el último horario que has publicado. Los borradores siguen siendo privados.",
         "lede": "La app y esta web solo leen copias publicadas. Un borrador se queda en la consola hasta que alguien con acceso a esa convención lo publica.",
         "steps": [
           {
@@ -357,7 +360,7 @@
             "body": "Publicar escribe una copia pública que después no cambia."
           },
           {
-            "title": "Volver a publicar",
+            "title": "Volver a publicar para actualizar",
             "body": "La app guarda la copia pública anterior hasta que existe una más nueva. Una publicación fallida no enseña el borrador."
           }
         ],
@@ -378,17 +381,17 @@
           },
           {
             "title": "No convertir a los hosts en personal",
-            "body": "Una orga de fuera entra como owner o editor de organización, no como owner o editor de plataforma."
+            "body": "Quien organiza desde fuera entra como owner o editor de organización, no como owner o editor de plataforma."
           }
         ],
-        "limit": "Esta página explica el trabajo. No es una entrada. Las invitaciones, los códigos y la dirección de la consola no se publican aquí."
+        "limit": "Esta página explica el trabajo. No es una vía de acceso. Las invitaciones, los códigos y la dirección de la consola no se publican aquí."
       }
     ]
   },
   "catalog": {
     "indexTitle": "Horarios publicados",
     "indexBody": "Estas son las convenciones ya publicadas. Las estrellas y los avisos se quedan en la app.",
-    "empty": "Todavía no hay nada publicado.",
+    "empty": "Aquí todavía no hay horarios. En la app también podrás importar un enlace de Sched o un archivo .ics.",
     "unavailable": "No se ha podido cargar el horario. Prueba otra vez en un minuto.",
     "openApp": "Abrir en la app",
     "onThisPage": "Esta página es el horario. Si la app está instalada, el botón abre la misma convención allí.",

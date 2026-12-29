@@ -1,12 +1,11 @@
 "use client";
 
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import styles from "./reveal.module.css";
 
 /**
- * Fades a block in when it enters the viewport and out when it leaves, so
- * scrolling back up plays the entrance again. The first paint stays visible,
- * so a failed script cannot hide the page. Reduced motion stays fully shown.
+ * Fades a block in the first time it enters the viewport, then leaves it
+ * visible. The first paint stays visible, so a failed script cannot hide the
+ * page. Reduced motion and print stay fully shown.
  */
 export function Reveal({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -23,10 +22,16 @@ export function Reveal({ children }: { children: ReactNode }) {
       const rect = node.getBoundingClientRect();
       return rect.top < window.innerHeight * 0.92 && rect.bottom > 64;
     };
-    setShown(visible());
+    if (visible()) {
+      setShown(true);
+      return;
+    }
+    setShown(false);
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setShown(Boolean(entry?.isIntersecting));
+        if (!entry?.isIntersecting) return;
+        setShown(true);
+        observer.disconnect();
       },
       { threshold: 0, rootMargin: "0px 0px -8% 0px" },
     );
@@ -35,7 +40,14 @@ export function Reveal({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={ref} className={shown ? styles.shown : styles.hidden}>
+    <div
+      ref={ref}
+      className={`motion-safe:not-print:[transition:opacity_400ms_ease,transform_640ms_var(--ease-out-soft)] ${
+        shown
+          ? ""
+          : "motion-safe:not-print:transform-[translateY(24px)] motion-safe:not-print:opacity-0"
+      }`}
+    >
       {children}
     </div>
   );
