@@ -111,7 +111,8 @@ html.dark [data-tone="blue"] {
   --border: #24487c;
 }
 
-/* The page ends in navy and runs into the footer, in both themes. */
+/* The closing call to action is one solid band, a clear step up from the darker
+   footer below it, in both themes. */
 [data-tone="brand"] {
   color-scheme: dark;
   --area: #0d2a56;
@@ -305,10 +306,6 @@ html.dark [data-tone="blue"] {
   :where(.section-area:not([data-tone])) + &:not([data-tone]) {
     padding-top: 0;
   }
-
-  &[data-tone="brand"] {
-    background: linear-gradient(var(--area), #0a1633);
-  }
 }
 
 /* One navy footer in both themes. */
@@ -330,7 +327,12 @@ html.dark [data-tone="blue"] {
     margin-top: -1px;
   }
 
-  /* That section already leads into the footer. Other pages get a line. */
+  /* In dark it sits back with the header, so the band above stands apart. */
+  html.dark & {
+    --background: var(--chrome);
+  }
+
+  /* That section already ends in a clear edge. Other pages get a line. */
   html.dark :where(:not(.landing-page)) + & {
     border-block-start-color: var(--border);
   }
