@@ -26,7 +26,8 @@
     "closeMenu": "Navigation schließen",
     "updates": "Neuigkeiten",
     "how": "So funktioniert’s",
-    "schedules": "Programme"
+    "schedules": "Programme",
+    "download": "Herunterladen"
   },
   "appearance": {
     "label": "Erscheinungsbild",
@@ -123,22 +124,42 @@
       "Conventions in einer App"
     ]
   },
-  "steps": {
-    "title": "So planst du dein Wochenende",
-    "items": [
+  "how": {
+    "title": "Wie ConPaws funktioniert",
+    "blurb": "Plane dein Wochenende auf dem Handy, auch ohne Empfang.",
+    "steps": [
       {
-        "title": "Herunterladen",
-        "body": "Zum Start kostenlos für iOS und Android."
+        "title": "Programm in die App holen",
+        "body": "Importiere einen Sched-Link oder eine .ics-Datei oder öffne eine Convention aus dem veröffentlichten Katalog."
       },
       {
-        "title": "Convention wählen",
-        "body": "Importiere ihren Zeitplan oder fange bei null an."
+        "title": "Favoriten mit Stern markieren",
+        "body": "Sterne und Erinnerungen bleiben auf deinem Handy. Importierst du später noch einmal, bleiben die Sterne, wo sie sind."
       },
       {
-        "title": "Wochenende zusammenstellen",
-        "body": "Markiere die Events, zu denen du willst, mit einem Stern und stelle Erinnerungen vor dem Start ein."
+        "title": "Pünktlich da sein",
+        "body": "Wähle bei jeder Erinnerung, wie lange vorher sie kommt. Erinnerungen kommen auch, wenn das WLAN ausfällt."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Organisiert ihr eine Convention?",
+      "body": "Euer Programm kann in ConPaws stehen, und euer eigenes Team hält es aktuell.",
+      "steps": [
+        {
+          "title": "Wir richten alles ein",
+          "body": "ConPaws-Staff legen eure Convention an und laden eure Leitung ein. Die Leitung lädt den Rest des Teams ein."
+        },
+        {
+          "title": "Privat bearbeiten",
+          "body": "Events, Zeiten, Räume und der Eintrag können sich ändern, ohne dass jemand außen das sieht."
+        },
+        {
+          "title": "Veröffentlichen, sobald es fertig ist",
+          "body": "Besucher sehen euer zuletzt veröffentlichtes Programm. Entwürfe bleiben privat."
+        }
+      ],
+      "link": "Kontakt aufnehmen"
+    }
   },
   "faq": {
     "title": "Fragen und Antworten",
@@ -162,7 +183,7 @@
       {
         "id": "launch-timing",
         "q": "Wann erscheint es?",
-        "a": "Die Beta öffnet zuerst für die Warteliste, iOS und Android gemeinsam. Trag dich oben ein und du bekommst eine E-Mail, sobald deine Einladung bereit ist."
+        "a": "Die Beta öffnet zuerst für die Warteliste, iOS und Android gemeinsam. Trag dich oben ein und wir schreiben dir per E-Mail, sobald deine Einladung bereit ist."
       },
       {
         "q": "Wer macht das?",
@@ -172,7 +193,7 @@
   },
   "cta": {
     "title": "Nimm dein Con-Wochenende mit",
-    "body": "Trag dich in die Warteliste ein und bestätige deine E-Mail-Adresse. Zum Start der Beta bekommst du eine einzige E-Mail mit deiner Einladung."
+    "body": "Trag dich in die Warteliste ein und bestätige deine E-Mail-Adresse. Zum Start der Beta schicken wir dir deine Einladung. Vorher melden wir uns nur selten."
   },
   "footer": {
     "copyright": "© {year} ConPaws von",
@@ -217,10 +238,10 @@
     "cards": [
       {
         "title": "Jetzt ist nichts zu tun",
-        "body": "Dein Platz ist reserviert. Wir schreiben dir erst wieder, wenn die Beta wirklich offen ist."
+        "body": "Dein Platz ist reserviert. Wir schreiben dir per E-Mail, sobald die Beta öffnet. Vorher melden wir uns nur selten."
       },
       {
-        "title": "Eine E-Mail mit deiner Einladung",
+        "title": "Deine Einladung per E-Mail",
         "body": "Wenn TestFlight und der Play-Test starten, bekommst du den Link — iOS und Android gemeinsam."
       },
       {
@@ -296,97 +317,6 @@
     "title": "Noch in Arbeit",
     "body": "Die Beta startet über die Warteliste. Lagepläne, ein Dealers Den und ConPaws+ sind noch nicht in der App.",
     "link": "Neuigkeiten lesen"
-  },
-  "roles": {
-    "title": "Wer macht was",
-    "blurb": "Besucher haben ihren Plan auf dem Handy. Con-Teams, Katalog-Admins und alle, die veröffentlichen, entscheiden, was im öffentlichen Programm steht.",
-    "hubTitle": "Wie ConPaws funktioniert",
-    "hubBody": "Wähl die Aufgabe, die du hast. Die Handy-App und der Katalog haben keinen gemeinsamen Login, weil Besucher nie ein Konto brauchen.",
-    "back": "Alle Rollen",
-    "related": "Die anderen Aufgaben",
-    "waitlistCta": "Auf die Warteliste",
-    "items": [
-      {
-        "title": "Besucher",
-        "summary": "Plane dein Wochenende auf dem Handy, auch ohne Empfang.",
-        "lede": "Du brauchst kein Konto. Importiere ein Programm und markiere mit einem Stern, was du sehen willst. Die Erinnerungen kommen auch, wenn das WLAN ausfällt.",
-        "steps": [
-          {
-            "title": "Programm in die App holen",
-            "body": "Importiere einen Sched-Link oder eine .ics-Datei oder öffne eine Convention aus dem veröffentlichten Katalog."
-          },
-          {
-            "title": "Favoriten mit Stern markieren",
-            "body": "Sterne und Erinnerungen bleiben auf deinem Handy. Importierst du später noch einmal, bleiben die Sterne, wo sie sind."
-          },
-          {
-            "title": "Kurz draufschauen und los",
-            "body": "Home-Bildschirm, Sperrbildschirm und Apple Watch greifen auf dasselbe gespeicherte Programm zu."
-          }
-        ],
-        "limit": "Lagepläne, ein Dealers Den und ConPaws+ gibt es noch nicht. Du brauchst ConPaws nicht, um dabei zu sein. Es verkauft keine Tickets und ersetzt weder die eigene Seite der Convention noch das Conbook."
-      },
-      {
-        "title": "Con-Teams",
-        "summary": "Euer Team pflegt eure Convention. Ihr seid kein ConPaws-Staff.",
-        "lede": "ConPaws-Staff legen eine Organisation an, hängen eure Convention an und laden eure Leitung ein. Die Leitung lädt den Rest des Teams ein. Diese Leute sehen nur eure Organisation.",
-        "steps": [
-          {
-            "title": "Eingeladen werden",
-            "body": "Es gibt keine öffentliche Anmeldung. Eure Leitung bekommt eine Einladung und lädt dann die Owner und Editoren im Team ein."
-          },
-          {
-            "title": "Eure Convention bearbeiten",
-            "body": "Organisations-Owner und -Editoren ändern den Eintrag und das Programm der Conventions, die bei ihnen hängen."
-          },
-          {
-            "title": "In der eigenen Organisation bleiben",
-            "body": "Ihr seht keine anderen Organisationen, keine Plattform-Rollen und keine fremden Conventions."
-          }
-        ],
-        "limit": "Slugs sind im ganzen Katalog eindeutig, darum kann ein Con-Team einen Slug nicht ändern. Das macht ConPaws-Staff."
-      },
-      {
-        "title": "Veröffentlichung",
-        "summary": "Besucher sehen dein zuletzt veröffentlichtes Programm. Entwürfe bleiben privat.",
-        "lede": "App und Website lesen nur veröffentlichte Stände. Ein Entwurf bleibt in der Konsole, bis jemand mit Zugang zu dieser Convention veröffentlicht.",
-        "steps": [
-          {
-            "title": "Privat bearbeiten",
-            "body": "Events, Zeiten, Räume und der Eintrag können sich ändern, ohne dass jemand außen das sieht."
-          },
-          {
-            "title": "Einen Stand veröffentlichen",
-            "body": "Veröffentlichen schreibt eine öffentliche Kopie, die sich danach nicht mehr ändert."
-          },
-          {
-            "title": "Zum Aktualisieren erneut veröffentlichen",
-            "body": "Die App behält den vorigen öffentlichen Stand, bis ein neuerer da ist. Eine fehlgeschlagene Veröffentlichung zeigt den Entwurf nicht."
-          }
-        ],
-        "limit": "Die öffentliche Zeile, „Von ConPaws-Mitarbeitenden bereitgestellt“ oder „Vom Veranstalter der Con eingetragen“, wechselt bei der nächsten Veröffentlichung, nicht solange ein Entwurf offen ist."
-      },
-      {
-        "title": "Katalog-Admins",
-        "summary": "Plattform-Owner und -Editoren führen den Katalog. Außenstehende Hosts werden hier kein Staff.",
-        "lede": "Staff legen Organisationen an, hängen eine Convention an und laden deren Leitung ein. Ein Plattform-Member hat keine Rechte über den ganzen Katalog.",
-        "steps": [
-          {
-            "title": "Im ganzen Katalog arbeiten",
-            "body": "Owner und Editoren können das. Ein Member-Konto nicht."
-          },
-          {
-            "title": "Eine Convention ans Con-Team übergeben",
-            "body": "Leg die Organisation an, häng die Convention an und lad die Leitung als Organisations-Owner ein. Sie laden ihre eigenen Editoren ein."
-          },
-          {
-            "title": "Hosts nicht zu Staff machen",
-            "body": "Ein externes Orga-Team tritt als Organisations-Owner oder -Editor bei, nicht als Plattform-Owner oder -Editor."
-          }
-        ],
-        "limit": "Diese Seite erklärt die Aufgabe. Sie ist kein Zugang. Einladungen, Codes und die Konsolen-Adresse stehen hier nicht."
-      }
-    ]
   },
   "catalog": {
     "indexTitle": "Veröffentlichte Programme",

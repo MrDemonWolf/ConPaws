@@ -253,7 +253,7 @@ html.dark [data-tone="blue"] {
     hyphens: auto;
   }
 
-  .landing-page :is(h1, h2, h3) {
+  .landing-page :is(h1, h2, h3, h4) {
     /* Keep headline words intact; overflow-wrap still handles long locale
        strings. */
     hyphens: none;

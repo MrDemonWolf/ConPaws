@@ -26,7 +26,8 @@
     "closeMenu": "Stäng navigering",
     "updates": "Nyheter",
     "how": "Så funkar det",
-    "schedules": "Program"
+    "schedules": "Program",
+    "download": "Ladda ner"
   },
   "appearance": {
     "label": "Utseende",
@@ -123,22 +124,42 @@
       "konvent i en enda app"
     ]
   },
-  "steps": {
-    "title": "Så planerar du helgen",
-    "items": [
+  "how": {
+    "title": "Så fungerar ConPaws",
+    "blurb": "Planera helgen i mobilen, även utan täckning.",
+    "steps": [
       {
-        "title": "Ladda ner",
-        "body": "Gratis på iOS och Android vid lanseringen."
+        "title": "Hämta in ett schema",
+        "body": "Importera en Sched-länk eller en .ics-fil, eller öppna ett konvent från den publicerade katalogen."
       },
       {
-        "title": "Välj ditt konvent",
-        "body": "Importera schemat eller skapa ett eget från grunden."
+        "title": "Stjärnmärk det du vill gå på",
+        "body": "Stjärnor och påminnelser stannar i mobilen. Importera igen senare, så sitter stjärnorna kvar."
       },
       {
-        "title": "Bygg din helg",
-        "body": "Stjärnmärk det du vill gå på och ställ in påminnelser före start."
+        "title": "Kom i tid",
+        "body": "Välj hur långt i förväg varje påminnelse ska komma. Påminnelserna fungerar även när wifi ligger nere."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Arrangerar ni ett konvent?",
+      "body": "Ert program kan finnas i ConPaws, och ert eget team håller det uppdaterat.",
+      "steps": [
+        {
+          "title": "Vi hjälper er igång",
+          "body": "ConPaws-personal lägger till ert konvent och bjuder in er lead. Er lead bjuder in resten av teamet."
+        },
+        {
+          "title": "Redigera privat",
+          "body": "Händelser, tider, rum och beskrivning kan ändras utan att någon utanför ser det."
+        },
+        {
+          "title": "Publicera när allt är klart",
+          "body": "Besökare ser ert senast publicerade program. Utkast förblir privata."
+        }
+      ],
+      "link": "Kontakta oss"
+    }
   },
   "faq": {
     "title": "Frågor och svar",
@@ -162,7 +183,7 @@
       {
         "id": "launch-timing",
         "q": "När släpps den?",
-        "a": "Betan öppnar först för väntelistan, iOS och Android samtidigt. Anmäl dig ovan så får du ett mejl när din inbjudan är klar."
+        "a": "Betan öppnar först för väntelistan, iOS och Android samtidigt. Anmäl dig ovan så mejlar vi dig när din inbjudan är klar."
       },
       {
         "q": "Vem gör den?",
@@ -172,7 +193,7 @@
   },
   "cta": {
     "title": "Ta med dig konventshelgen",
-    "body": "Ställ dig på väntelistan och bekräfta din e-postadress. När betan öppnar skickar vi ett enda mejl med din inbjudan."
+    "body": "Ställ dig på väntelistan och bekräfta din e-postadress. När betan öppnar skickar vi din inbjudan. Innan dess hör vi sällan av oss."
   },
   "footer": {
     "copyright": "© {year} ConPaws av",
@@ -217,10 +238,10 @@
     "cards": [
       {
         "title": "Inget att göra nu",
-        "body": "Din plats är reserverad. Vi mejlar inte igen förrän betan verkligen är öppen."
+        "body": "Din plats är reserverad. Vi mejlar dig när betan öppnar. Innan dess hör vi sällan av oss."
       },
       {
-        "title": "Ett mejl med din inbjudan",
+        "title": "Din inbjudan via mejl",
         "body": "När TestFlight och Play-testningen drar igång får du länken — iOS och Android samtidigt."
       },
       {
@@ -296,97 +317,6 @@
     "title": "Fortfarande under utveckling",
     "body": "Betan öppnar via väntelistan. Kartor, en Dealers Den och ConPaws+ finns inte i appen än.",
     "link": "Läs nyheter"
-  },
-  "roles": {
-    "title": "Vem gör vad",
-    "blurb": "Besökare har sin plan i mobilen. Con-team, katalogadmins och de som publicerar bestämmer vad som står i det offentliga programmet.",
-    "hubTitle": "Så fungerar ConPaws",
-    "hubBody": "Välj jobbet du har. Mobilappen och katalogen delar inte inloggning, eftersom en besökare aldrig behöver ett konto.",
-    "back": "Alla roller",
-    "related": "De andra jobben",
-    "waitlistCta": "Ställ dig på väntelistan",
-    "items": [
-      {
-        "title": "Besökare",
-        "summary": "Planera helgen i mobilen, även utan täckning.",
-        "lede": "Du behöver inget konto. Importera ett schema, stjärnmärk det du vill gå på och behåll påminnelserna även när wifi ligger nere.",
-        "steps": [
-          {
-            "title": "Hämta in ett schema",
-            "body": "Importera en Sched-länk eller en .ics-fil, eller öppna ett konvent från den publicerade katalogen."
-          },
-          {
-            "title": "Stjärnmärk det du vill gå på",
-            "body": "Stjärnor och påminnelser stannar i mobilen. Importera igen senare, så sitter stjärnorna kvar."
-          },
-          {
-            "title": "Kika snabbt och gå vidare",
-            "body": "Hemskärmen, låsskärmen och Apple Watch använder samma sparade schema."
-          }
-        ],
-        "limit": "Kartor, en Dealers Den och ConPaws+ finns inte än. Du behöver inte ConPaws för att gå på konventet. Den säljer inte biljetter och ersätter inte konventets egen sida eller conbook."
-      },
-      {
-        "title": "Con-team",
-        "summary": "Ert team redigerar ert konvent. Ni är inte ConPaws-personal.",
-        "lede": "ConPaws-personal skapar en organisation, kopplar ert konvent och bjuder in er lead. Den personen bjuder in resten av teamet. De ser bara er organisation.",
-        "steps": [
-          {
-            "title": "Bli inbjuden",
-            "body": "Det finns ingen offentlig anmälan. Er lead får en inbjudan och bjuder sedan in teamets owners och editors."
-          },
-          {
-            "title": "Redigera ert konvent",
-            "body": "Organisations-owners och -editors uppdaterar beskrivningen och programmet för de konvent som är kopplade till dem."
-          },
-          {
-            "title": "Stanna i er organisation",
-            "body": "Ni ser inte andra organisationer, plattformsroller eller konvent som inte är era."
-          }
-        ],
-        "limit": "Sluggar är unika i hela katalogen, så ett team kan inte ändra en. ConPaws-personal gör det."
-      },
-      {
-        "title": "Publicering",
-        "summary": "Besökare ser ditt senast publicerade program. Utkast förblir privata.",
-        "lede": "Appen och den här sidan läser bara publicerade kopior. Ett utkast stannar i konsolen tills någon med åtkomst till det konventet publicerar det.",
-        "steps": [
-          {
-            "title": "Redigera privat",
-            "body": "Händelser, tider, rum och beskrivning kan ändras utan att någon utanför ser det."
-          },
-          {
-            "title": "Publicera en kopia",
-            "body": "Att publicera skriver en offentlig kopia som inte ändras efteråt."
-          },
-          {
-            "title": "Publicera igen för att uppdatera",
-            "body": "Appen behåller den förra offentliga kopian tills en nyare finns. En misslyckad publicering visar inte utkastet."
-          }
-        ],
-        "limit": "Den offentliga raden, ”Tillhandahållet av ConPaws personal” eller ”Inlagt av konventets arrangörer”, ändras vid nästa publicering, inte medan ett utkast är öppet."
-      },
-      {
-        "title": "Katalogadmins",
-        "summary": "Plattforms-owners och -editors sköter katalogen. Externa värdar blir inte personal här.",
-        "lede": "Personal skapar organisationer, kopplar ett konvent och bjuder in dess lead. En plattforms-member har ingen makt över hela katalogen.",
-        "steps": [
-          {
-            "title": "Jobba i hela katalogen",
-            "body": "Owners och editors kan. Ett member-konto kan inte."
-          },
-          {
-            "title": "Lämna ett konvent till teamet",
-            "body": "Skapa organisationen, koppla konventet och bjud in leaden som organisations-owner. Den personen bjuder in sina egna editors."
-          },
-          {
-            "title": "Gör inte värdar till personal",
-            "body": "En extern arrangör går med som organisations-owner eller -editor, inte som plattforms-owner eller -editor."
-          }
-        ],
-        "limit": "Den här sidan förklarar jobbet. Den är inte en ingång. Inbjudningar, koder och konsoladressen publiceras inte här."
-      }
-    ]
   },
   "catalog": {
     "indexTitle": "Publicerade program",

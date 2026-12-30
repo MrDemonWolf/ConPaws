@@ -26,7 +26,8 @@
     "closeMenu": "Zavřít navigaci",
     "updates": "Novinky",
     "how": "Jak to funguje",
-    "schedules": "Programy"
+    "schedules": "Programy",
+    "download": "Stáhni si aplikaci"
   },
   "appearance": {
     "label": "Vzhled",
@@ -123,22 +124,42 @@
       "conů v jedné aplikaci"
     ]
   },
-  "steps": {
-    "title": "Jak si naplánovat víkend",
-    "items": [
+  "how": {
+    "title": "Jak ConPaws funguje",
+    "blurb": "Naplánuj si víkend v telefonu, i když zrovna není signál.",
+    "steps": [
       {
-        "title": "Stáhni si aplikaci",
-        "body": "Zdarma na iOS i Androidu při spuštění."
+        "title": "Načti program conu",
+        "body": "Importuj odkaz na Sched nebo soubor .ics, případně otevři con ze zveřejněného katalogu."
       },
       {
-        "title": "Vyber si con",
-        "body": "Naimportuj jeho program, nebo si založ vlastní od nuly."
+        "title": "Označ hvězdičkou, co chceš vidět",
+        "body": "Hvězdičky a připomínky zůstávají v telefonu. I když později importuješ znovu, hvězdičky nezmizí."
       },
       {
-        "title": "Sestav si víkend",
-        "body": "Označ si akce hvězdičkou a nastav si připomínky před začátkem."
+        "title": "Přijď včas",
+        "body": "Vyber si, s jakým předstihem má každá připomínka přijít. Připomínky fungují, i když spadne Wi-Fi."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Pořádáš con?",
+      "body": "ConPaws může zobrazovat program tvého conu a tvůj vlastní tým ho bude udržovat aktuální.",
+      "steps": [
+        {
+          "title": "Pomůžeme ti začít",
+          "body": "Lidé z ConPaws přidají tvůj con a pozvou vedoucího. Ten pozve zbytek týmu."
+        },
+        {
+          "title": "Upravovat soukromě",
+          "body": "Události, časy, sály a popis se mohou měnit tak, že to nikdo venku nevidí."
+        },
+        {
+          "title": "Publikovat, až bude hotovo",
+          "body": "Návštěvníci vidí poslední publikovaný program. Koncepty zůstávají soukromé."
+        }
+      ],
+      "link": "Napiš nám"
+    }
   },
   "faq": {
     "title": "Otázky a odpovědi",
@@ -162,7 +183,7 @@
       {
         "id": "launch-timing",
         "q": "Kdy to vyjde?",
-        "a": "Beta se otevře nejdřív čekací listině, iOS a Android zároveň. Přihlas se výše a dostaneš jeden e-mail, až bude tvá pozvánka připravená."
+        "a": "Beta se otevře nejdřív čekací listině, iOS a Android zároveň. Přihlas se výše a dáme ti vědět e-mailem, až bude tvá pozvánka připravená."
       },
       {
         "q": "Kdo to dělá?",
@@ -172,7 +193,7 @@
   },
   "cta": {
     "title": "Vezmi si conový víkend s sebou",
-    "body": "Přidej se na čekací listinu a potvrď svou e-mailovou adresu. Až beta začne, pošleme ti jeden e-mail s pozvánkou."
+    "body": "Přidej se na čekací listinu a potvrď svou e-mailovou adresu. Až beta začne, pošleme ti pozvánku. Novinky do té doby posíláme jen zřídka."
   },
   "footer": {
     "copyright": "© {year} ConPaws od",
@@ -217,10 +238,10 @@
     "cards": [
       {
         "title": "Teď není co dělat",
-        "body": "Tvoje místo je držené. Znovu se ozveme, až bude beta opravdu otevřená."
+        "body": "Tvoje místo je držené. Až se beta otevře, dáme ti vědět e-mailem. Novinky do té doby posíláme jen zřídka."
       },
       {
-        "title": "Jeden e-mail s pozvánkou",
+        "title": "E-mail s tvou pozvánkou",
         "body": "Až se spustí testování na TestFlightu a Play, dostaneš odkaz — iOS a Android zároveň."
       },
       {
@@ -296,97 +317,6 @@
     "title": "Stále ve vývoji",
     "body": "Beta se otevře lidem z čekací listiny. Mapy, Dealers Den ani ConPaws+ v aplikaci zatím nejsou.",
     "link": "Číst novinky"
-  },
-  "roles": {
-    "title": "Kdo co dělá",
-    "blurb": "Návštěvníci mají svůj plán v telefonu. O tom, co stojí ve veřejném programu, rozhodují pořadatelé, lidé, kteří ho publikují, a správci katalogu.",
-    "hubTitle": "Jak ConPaws funguje",
-    "hubBody": "Vyber svou roli. Aplikace v telefonu nesdílí přihlášení s katalogem, protože návštěvník nikdy nepotřebuje účet.",
-    "back": "Všechny role",
-    "related": "Ostatní role",
-    "waitlistCta": "Přidat se na čekací listinu",
-    "items": [
-      {
-        "title": "Návštěvníci",
-        "summary": "Naplánuj si víkend v telefonu, i když zrovna není signál.",
-        "lede": "Účet nepotřebuješ. Importuj program, označ si hvězdičkou, co chceš vidět, a připomínky ti zůstanou, i když spadne Wi-Fi.",
-        "steps": [
-          {
-            "title": "Načti program conu",
-            "body": "Importuj odkaz na Sched nebo soubor .ics, případně otevři con ze zveřejněného katalogu."
-          },
-          {
-            "title": "Označ hvězdičkou, co chceš vidět",
-            "body": "Hvězdičky a připomínky zůstávají v telefonu. I když později importuješ znovu, hvězdičky nezmizí."
-          },
-          {
-            "title": "Mrkni a běž",
-            "body": "Plocha, uzamčená obrazovka i Apple Watch čtou tentýž uložený program."
-          }
-        ],
-        "limit": "Mapy, Dealers Den a ConPaws+ ještě nejsou. ConPaws nepotřebuješ, abys na con jel. Neprodává vstupenky a nenahrazuje vlastní web conu ani conbook."
-      },
-      {
-        "title": "Pořadatelé",
-        "summary": "Tvůj tým upravuje tvůj con. Nejsou to lidé z ConPaws.",
-        "lede": "Lidé z ConPaws založí organizaci, připojí tvůj con a pozvou vedoucího. Ten pozve zbytek týmu. Vidí jen tvou organizaci.",
-        "steps": [
-          {
-            "title": "Dostat pozvánku",
-            "body": "Veřejná registrace není. Vedoucí dostane pozvánku a pak pozve ownery a editory týmu."
-          },
-          {
-            "title": "Upravit svůj con",
-            "body": "Owneři a editoři organizace aktualizují popis a program conů, které k nim patří."
-          },
-          {
-            "title": "Zůstat ve své organizaci",
-            "body": "Nevidíš jiné organizace, role platformy ani cony, které nejsou tvoje."
-          }
-        ],
-        "limit": "Slug je v celém katalogu jedinečný, takže tým ho nemůže změnit. Udělají to lidé z ConPaws."
-      },
-      {
-        "title": "Publikace",
-        "summary": "Návštěvníci vidí poslední publikovaný program. Koncepty zůstávají soukromé.",
-        "lede": "Aplikace a tento web čtou jen publikované kopie. Koncept zůstane v konzoli, dokud ho někdo s přístupem k tomu conu nepublikuje.",
-        "steps": [
-          {
-            "title": "Upravovat soukromě",
-            "body": "Události, časy, sály a popis se mohou měnit tak, že to nikdo venku nevidí."
-          },
-          {
-            "title": "Publikovat kopii",
-            "body": "Publikace zapíše veřejnou kopii, která se potom nemění."
-          },
-          {
-            "title": "Publikovat znovu",
-            "body": "Aplikace drží předchozí veřejnou kopii, dokud není novější. Neúspěšná publikace koncept neukáže."
-          }
-        ],
-        "limit": "Veřejný řádek „Poskytli pracovníci ConPaws“ nebo „Přidali pořadatelé conu“ se změní při příští publikaci, ne dokud je koncept otevřený."
-      },
-      {
-        "title": "Správci katalogu",
-        "summary": "Owneři a editoři platformy vedou katalog. Vnější pořadatelé se tady nestávají lidmi z ConPaws.",
-        "lede": "Lidé z ConPaws zakládají organizace, připojují con a zvou jeho vedoucího. Member platformy nemá pravomoc nad celým katalogem.",
-        "steps": [
-          {
-            "title": "Pracovat v celém katalogu",
-            "body": "Owneři a editoři můžou. Účet member ne."
-          },
-          {
-            "title": "Předat con týmu",
-            "body": "Založ organizaci, připoj con a pozvi vedoucího jako ownera organizace. Ten pozve vlastní editory."
-          },
-          {
-            "title": "Nedělat z pořadatelů lidi z ConPaws",
-            "body": "Vnější pořadatel vstupuje jako owner nebo editor organizace, ne jako owner nebo editor platformy."
-          }
-        ],
-        "limit": "Tahle stránka práci vysvětluje. Není to vstup. Pozvánky, kódy a adresa konzole se tady nezveřejňují."
-      }
-    ]
   },
   "catalog": {
     "indexTitle": "Zveřejněné programy",

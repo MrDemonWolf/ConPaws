@@ -126,12 +126,6 @@ export function getMessages(
       title: messages.waitlist.title,
       body: messages.waitlist.body,
     },
-    steps: {
-      ...messages.steps,
-      items: messages.steps.items.map((item, index) =>
-        index === 0 ? { ...item, body: "App Store · Google Play" } : item,
-      ),
-    },
   };
 }
 

@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 
 import { UPDATES_LABEL } from "@/content/changelog";
 import { pausedMode } from "@/content/launch";
-import { ROLE_SLUGS } from "@/content/roles";
 import type { Messages } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 import { localeHref } from "@/i18n/routing";
@@ -61,9 +60,9 @@ export function SiteFooter({
           </p>
         </div>
         {!pausedMode && (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-x-6 gap-y-8 lg:grid-cols-[repeat(3,auto)] lg:gap-x-16">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-x-6 gap-y-8 lg:grid-cols-[repeat(2,auto)] lg:gap-x-16">
             <FooterColumn title={messages.footer.product}>
-              <a className={columnLink} href={page("/how")}>
+              <a className={columnLink} href={anchor("how")}>
                 {messages.nav.how}
               </a>
               <a className={columnLink} href={page("/c")}>
@@ -79,27 +78,15 @@ export function SiteFooter({
                 {messages.nav.faq}
               </a>
             </FooterColumn>
-            <FooterColumn title={messages.roles.title}>
-              {ROLE_SLUGS.map((slug, index) => {
-                const copy = messages.roles.items[index];
-                if (!copy) return null;
-                return (
-                  <a
-                    key={slug}
-                    className={columnLink}
-                    href={page(`/how/${slug}`)}
-                  >
-                    {copy.title}
-                  </a>
-                );
-              })}
-            </FooterColumn>
             <FooterColumn title={messages.footer.organization}>
               <a className={columnLink} href="/updates">
                 {UPDATES_LABEL[locale]}
               </a>
               <a className={columnLink} href="/support">
                 {messages.footer.support}
+              </a>
+              <a className={columnLink} href={anchor("organizers")}>
+                {messages.how.hosts.title}
               </a>
               <Link className={columnLink} href="/brand">
                 {messages.footer.brandKit}
