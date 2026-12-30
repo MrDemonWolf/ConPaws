@@ -133,8 +133,8 @@ html.dark [data-tone="blue"] {
 
 /* ---------------------------------------------------------------------------
  * Theme
- * Montserrat for headings, body and badge. Roboto Mono for technical labels,
- * times and badge numbers.
+ * Montserrat for headings, body and badge. Roboto Mono for technical labels
+ * and times.
  * ------------------------------------------------------------------------- */
 
 @theme {
@@ -359,24 +359,24 @@ html.dark [data-tone="blue"] {
   }
 }
 
-/* The badge keeps its own navy in both themes. */
+/* The badge is a printed card, so it looks the same in both themes: Deep Blue
+   art and strip around a white panel for the name. */
 @utility badge-stage {
-  color-scheme: dark;
-  --background: #0a1633;
-  --foreground: #e2e8f0;
-  --card: #0d2a56;
-  --card-foreground: #e2e8f0;
+  color-scheme: light;
+  --background: #0d4d8c;
   --secondary: #0d2a56;
-  --secondary-foreground: #e2e8f0;
-  --muted: #0d2a56;
-  --muted-foreground: #bcc8da;
-  --border: #24487c;
-  /* Frost, so the 8px to 10px labels stay at AAA on the badge. */
-  --primary: #90ddfc;
+  --foreground: #eff7ff;
   --brand: #90ddfc;
-  --primary-foreground: #041824;
+  --card: #ffffff;
+  --card-foreground: #0a1633;
+  --muted-foreground: #435066;
   /* The variables above do not repaint inherited text on their own. */
   color: var(--foreground);
+
+  /* White paper glares on a dark page. */
+  html.dark & {
+    --card: #e8f0f8;
+  }
 }
 
 /* ---------------------------------------------------------------------------

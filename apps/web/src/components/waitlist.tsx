@@ -2,6 +2,7 @@
 
 import { env } from "@conpaws/env/web";
 import { CompassPaw } from "@conpaws/ui/components/compass-paw";
+import { cn } from "@conpaws/ui/lib/utils";
 import Script from "next/script";
 import { useEffect, useId, useRef, useState } from "react";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
@@ -143,7 +144,7 @@ export function Waitlist({
   return (
     // On mobile, put the signup form directly after the promise so the action
     // appears before the decorative badge. Desktop keeps the badge beside it.
-    <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(304px,36%)] lg:gap-x-16">
+    <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,480px)_minmax(304px,1fr)] md:grid-rows-[auto_1fr] lg:gap-x-16">
       <div className="relative z-content pt-10 md:col-start-1 md:row-start-1 md:pt-14">
         {/*
           The accent word is highlighted by splitting the headline on it rather
@@ -168,14 +169,14 @@ export function Waitlist({
           })()}
         </Heading>
 
-        <p className="mt-4 max-w-[42ch] text-base text-muted-foreground leading-relaxed sm:text-lg">
+        <p className="mt-4 max-w-[42ch] text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
           {messages.body}
         </p>
       </div>
 
       <div className="relative z-content md:col-start-1 md:row-start-2">
         {launch.mode === "live" ? (
-          <div className="grid max-w-[440px] gap-4 sm:grid-cols-2">
+          <div className="grid max-w-[480px] gap-4 sm:grid-cols-2">
             {[
               ["App Store", launch.appStoreUrl],
               ["Google Play", launch.googlePlayUrl],
@@ -215,7 +216,7 @@ export function Waitlist({
             ref={feedbackRef}
             role="status"
             tabIndex={-1}
-            className="max-w-[440px] rounded-2xl border border-ring bg-card p-6"
+            className="max-w-[480px] rounded-2xl border border-ring bg-card p-6"
           >
             <p className="font-bold text-xl">{messages.doneTitle}</p>
             <p className="mt-2 text-base text-muted-foreground leading-relaxed">
@@ -226,16 +227,29 @@ export function Waitlist({
           <form
             onSubmit={onSubmit}
             aria-busy={status === "submitting"}
-            className="max-w-[440px]"
+            className="max-w-[480px]"
           >
-            <div className="grid gap-4">
+            <div className="grid gap-5">
               <div>
-                <label
-                  htmlFor={nameId}
-                  className="mb-2 block font-semibold text-foreground text-sm"
-                >
-                  {messages.nameLabel}
-                </label>
+                <div className="mb-2 flex items-baseline justify-between gap-4">
+                  <label
+                    htmlFor={nameId}
+                    className="font-semibold text-foreground text-sm"
+                  >
+                    {messages.nameLabel}
+                  </label>
+                  {/* Appears near the limit. The field still describes itself
+                      with it while it is hidden. */}
+                  <p
+                    id={nameCountId}
+                    className={cn(
+                      "shrink-0 text-muted-foreground text-sm tabular-nums",
+                      name.length < BADGE_NAME_MAX_LENGTH - 8 && "invisible",
+                    )}
+                  >
+                    {name.length} / {BADGE_NAME_MAX_LENGTH}
+                  </p>
+                </div>
                 {/* The badge fills in as you type, even before signup opens. */}
                 <input
                   id={nameId}
@@ -275,12 +289,6 @@ export function Waitlist({
                   maxLength={BADGE_NAME_MAX_LENGTH}
                   className={INPUT_CLASS}
                 />
-                <p
-                  id={nameCountId}
-                  className="mt-1.5 text-right font-tech text-muted-foreground text-xs tabular-nums"
-                >
-                  {name.length} / {BADGE_NAME_MAX_LENGTH}
-                </p>
               </div>
 
               <div>
@@ -429,7 +437,11 @@ export function Waitlist({
             <p className="mt-4 text-muted-foreground">iOS · Android</p>
           </div>
         ) : (
-          <Badge name={name} hint={messages.badgeHint} />
+          <Badge
+            name={name}
+            sampleName={messages.namePlaceholder}
+            hint={messages.badgeHint}
+          />
         )}
       </div>
     </div>

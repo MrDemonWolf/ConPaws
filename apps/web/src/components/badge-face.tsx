@@ -1,106 +1,67 @@
 import { CompassPaw } from "@conpaws/ui/components/compass-paw";
+import { cn } from "@conpaws/ui/lib/utils";
 import { limitBadgeName } from "./badge-name";
+
+/** Montserrat is wide, so longer names step down to stay on the card. */
+function nameSize(length: number) {
+  if (length <= 9) return "text-[42px]";
+  if (length <= 14) return "text-[34px]";
+  if (length <= 21) return "text-[28px]";
+  return "text-[22px]";
+}
 
 /**
  * The badge card face. Pure presentation, no handlers.
- * Portrait 3:4 proportions, 288 × 384 CSS pixels at the preferred size.
- * This is an on-screen reference size, not a physically calibrated print.
+ * Laid out like a printed con badge: art, the name, then a strip with the
+ * badge type and number. Portrait 3:4, 320 × 427 CSS pixels at full size.
  *
- * `badgeNumber` arrives padded to four characters. badge-card fetches the count.
+ * `sampleName` fills the card until someone types. `badgeNumber` arrives padded
+ * to four characters. badge-card fetches the count.
  */
 export function BadgeFace({
   name,
+  sampleName,
   badgeNumber = "0001",
 }: {
   name: string;
+  sampleName: string;
   badgeNumber?: string;
 }) {
-  const badgeName = limitBadgeName(name);
-  const filled = badgeName.trim().length > 0;
+  const typed = limitBadgeName(name).trim();
+  const badgeName = typed || sampleName;
 
   return (
-    <div className="relative aspect-[3/4] w-full max-w-[288px] overflow-hidden rounded-[20px] border border-border bg-gradient-to-b from-secondary via-card to-background shadow-[0_24px_40px_-24px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.07)]">
-      {/* punched slot the ring passes through */}
-      <div className="-translate-x-1/2 absolute top-[12px] left-1/2 h-[10px] w-[76px] rounded-full bg-background shadow-[inset_0_2px_4px_rgb(0_0_0/0.9),0_1px_0_rgb(255_255_255/0.06)]" />
+    <div className="relative flex aspect-[3/4] w-full flex-col overflow-hidden rounded-[22px] bg-background text-center font-display shadow-[0_28px_48px_-24px_rgb(0_0_0/0.55),0_2px_6px_rgb(0_0_0/0.2)]">
+      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden bg-gradient-to-b from-background to-secondary pt-7 text-foreground">
+        {/* The punched slot shows the section behind the card. */}
+        <div className="-translate-x-1/2 absolute top-[12px] left-1/2 h-[10px] w-[76px] rounded-full bg-[var(--area)] shadow-[inset_0_2px_3px_rgb(0_0_0/0.45)]" />
+        <CompassPaw className="h-[124px] w-[124px] text-brand" />
+        <p className="font-bold text-[22px] leading-none tracking-[-0.01em]">
+          ConPaws
+        </p>
+        {/* Shine sweep on hover. `group-[:hover]`, not `group-hover`, so a tap
+            plays it on a touch screen too. */}
+        <div className="pointer-events-none absolute inset-0 after:absolute after:inset-y-[-20%] after:left-0 after:w-[45%] after:bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.16),transparent)] after:transform-[translateX(-130%)_skewX(-18deg)] motion-safe:group-[:hover]/badge:after:animate-badge-shine" />
+      </div>
 
-      {/* Shine sweep on hover. `group-[:hover]`, not `group-hover`, so a tap
-          plays it on a touch screen too. */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] after:absolute after:inset-y-[-20%] after:w-[45%] after:bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.09),rgb(15_172_237/0.14),transparent)] after:transform-[translateX(-130%)_skewX(-18deg)] motion-safe:group-[:hover]/badge:after:animate-badge-shine" />
+      {/* `wrap-anywhere` because the name is free text and may have no spaces. */}
+      <div className="flex min-h-[116px] items-center justify-center bg-card px-5 py-4">
+        <p
+          className={cn(
+            "wrap-anywhere text-balance leading-[1.12] tracking-[-0.02em]",
+            nameSize(badgeName.length),
+            typed
+              ? "font-bold text-card-foreground"
+              : "font-medium text-muted-foreground",
+          )}
+        >
+          {badgeName}
+        </p>
+      </div>
 
-      <div className="relative flex h-full flex-col px-5 pt-9 pb-5">
-        {/* header */}
-        <div className="flex items-center justify-between">
-          <span className="flex items-center gap-2">
-            <CompassPaw className="h-6 w-6 text-primary" />
-            <span className="font-display font-bold text-[15px] tracking-tight">
-              ConPaws
-            </span>
-          </span>
-          <span className="rounded-[6px] border border-primary/40 bg-primary/10 px-2 py-0.5 font-tech font-medium text-[9.5px] text-primary uppercase tracking-[0.14em]">
-            Beta
-          </span>
-        </div>
-
-        {/* holographic foil strip */}
-        <div
-          className="mt-4 h-[7px] rounded-full opacity-80"
-          style={{
-            background: "linear-gradient(110deg,#0faced,#9be3fb,#0faced)",
-          }}
-        />
-
-        {/* name zone */}
-        <div className="mt-5 min-h-[92px] flex-1">
-          <p className="font-tech font-medium text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
-            Attendee · Fursona
-          </p>
-          {/* Printed, not handwritten. This was Caveat at 42px, which is what
-              a real badge's write-in line looks like and also what an unfamiliar
-              name is hardest to read in — and the whole point of the field is
-              that you recognise your own name in it. The dashed rule below
-              still carries the write-on-a-badge idea. `break-words` because the
-              name is free text from the form and Montserrat is far wider than
-              Caveat was, so it runs out of card sooner. */}
-          <p
-            className={`mt-1 break-words border-border border-b-2 border-dashed pb-2 font-display font-semibold leading-[1.15] tracking-[-0.01em] ${badgeName.length > 21 ? "text-[24px]" : "text-[30px]"} ${
-              filled ? "text-primary" : "text-muted-foreground"
-            }`}
-          >
-            {filled ? badgeName : "your name here"}
-          </p>
-        </div>
-
-        {/* membership mark */}
-        <div className="mt-4 rounded-[8px] border border-primary/20 bg-primary/8 px-3.5 py-2.5">
-          <div className="border-primary border-l-2 pl-3">
-            <p className="font-display font-bold text-[12px] text-foreground uppercase tracking-[0.12em]">
-              Beta Tester
-            </p>
-            <p className="mt-0.5 font-tech font-medium text-[9px] text-primary uppercase tracking-[0.12em]">
-              Founding Pack
-            </p>
-          </div>
-        </div>
-
-        {/* footer: real brand mark and readable badge number */}
-        <div className="mt-4 flex items-end justify-between border-border border-t pt-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="grid h-10 w-10 place-items-center rounded-[9px] border border-primary/20 bg-primary/8">
-              <CompassPaw className="h-6 w-6 text-primary" />
-            </div>
-            <p className="font-tech font-medium text-[9px] text-muted-foreground uppercase tracking-[0.1em]">
-              Offline ready
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="font-tech font-medium text-[8px] text-muted-foreground uppercase tracking-[0.16em]">
-              Badge no.
-            </p>
-            <p className="mt-1 font-tech font-semibold text-[22px] text-primary leading-none tracking-[0.04em] tabular-nums">
-              {badgeNumber}
-            </p>
-          </div>
-        </div>
+      <div className="flex items-center justify-between px-5 py-3 font-semibold text-foreground text-sm">
+        <span>Beta tester</span>
+        <span className="tabular-nums">No. {badgeNumber}</span>
       </div>
     </div>
   );

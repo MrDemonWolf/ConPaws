@@ -390,14 +390,18 @@ describe.each(["light", "dark"] as const)("homepage %s sections", (theme) => {
         expectBrandBlue(color(block(selector), name), `${selector} ${name}`);
   });
 
-  it("keeps the badge readable down to its smallest print", () => {
+  it("keeps every line on the badge readable", () => {
     const badge = block("@utility badge-stage");
-    for (const surface of ["background", "card", "secondary"])
-      for (const text of ["foreground", "muted-foreground", "primary"])
-        expect(
-          contrast(color(badge, text), color(badge, surface)),
-          `${text} on ${surface}`,
-        ).toBeGreaterThanOrEqual(TEXT);
+    for (const [text, surface] of [
+      ["foreground", "background"],
+      ["foreground", "secondary"],
+      ["card-foreground", "card"],
+      ["muted-foreground", "card"],
+    ] as const)
+      expect(
+        contrast(color(badge, text), color(badge, surface)),
+        `${text} on ${surface}`,
+      ).toBeGreaterThanOrEqual(TEXT);
   });
 
   it("keeps header links readable as sections scroll under the dark bar", () => {
