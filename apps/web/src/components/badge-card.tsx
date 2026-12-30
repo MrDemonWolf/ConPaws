@@ -149,8 +149,8 @@ export function BadgeCard({
 
           {/* Metal ring + clip where the straps meet.
               The clip hangs BELOW the container so its jaw covers the punched
-              slot on the card face (which sits at top-[12px], 10px tall). The
-              ring stays above the card; only the clip crosses onto it, which
+              slot in the holder (which sits at top-[12px], 10px tall). The
+              ring stays above the holder; only the clip crosses onto it, which
               is what sells "threaded through the slot" rather than "resting
               on top of". */}
           <div className="-translate-x-1/2 absolute bottom-[-18px] left-1/2 flex flex-col items-center">

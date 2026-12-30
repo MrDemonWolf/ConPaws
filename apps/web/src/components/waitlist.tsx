@@ -144,8 +144,8 @@ export function Waitlist({
   return (
     // On mobile, put the signup form directly after the promise so the action
     // appears before the decorative badge. Desktop keeps the badge beside it.
-    <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,480px)_minmax(304px,1fr)] md:grid-rows-[auto_1fr] lg:gap-x-16">
-      <div className="relative z-content pt-10 md:col-start-1 md:row-start-1 md:pt-14">
+    <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,480px)_minmax(304px,1fr)] md:grid-rows-[1fr_auto_auto_1fr] md:gap-y-0 lg:gap-x-16">
+      <div className="relative z-content pt-10 md:col-start-1 md:row-start-2 md:pt-0">
         {/*
           The accent word is highlighted by splitting the headline on it rather
           than by hardcoding line breaks around it, which is what this used to
@@ -174,7 +174,7 @@ export function Waitlist({
         </p>
       </div>
 
-      <div className="relative z-content md:col-start-1 md:row-start-2">
+      <div className="relative z-content md:col-start-1 md:row-start-3 md:mt-8">
         {launch.mode === "live" ? (
           <div className="grid max-w-[480px] gap-4 sm:grid-cols-2">
             {[
@@ -429,7 +429,7 @@ export function Waitlist({
       </div>
       {/* The lanyard sits behind the nav stacking layer; the language menu
           raises the header further while open. */}
-      <div className="relative z-badge hidden md:col-start-2 md:row-span-2 md:row-start-1 md:block md:pt-2">
+      <div className="relative z-badge hidden md:col-start-2 md:row-span-4 md:row-start-1 md:block md:pt-2">
         {launch.mode === "live" ? (
           <div className="landing-block rounded-3xl border border-border p-8 text-center">
             <CompassPaw className="mx-auto h-48 w-48 text-brand" />

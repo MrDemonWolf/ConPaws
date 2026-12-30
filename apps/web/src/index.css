@@ -361,23 +361,27 @@ html.dark [data-tone="blue"] {
   }
 }
 
-/* The badge is a printed card, so it looks the same in both themes: Deep Blue
-   art and strip around a white panel for the name. */
+/* The badge is a printed card in a clear holder, so the card looks the same in
+   both themes: Deep Blue around a white panel for the name. */
 @utility badge-stage {
   color-scheme: light;
   --background: #0d4d8c;
-  --secondary: #0d2a56;
+  --secondary: #0a1633;
   --foreground: #eff7ff;
   --brand: #90ddfc;
   --card: #ffffff;
   --card-foreground: #0a1633;
   --muted-foreground: #435066;
+  --holder: rgb(13 77 140 / 0.12);
+  --holder-edge: rgb(13 77 140 / 0.35);
   /* The variables above do not repaint inherited text on their own. */
   color: var(--foreground);
 
-  /* White paper glares on a dark page. */
+  /* White paper glares on a dark page, and clear plastic catches light. */
   html.dark & {
     --card: #e8f0f8;
+    --holder: rgb(255 255 255 / 0.14);
+    --holder-edge: rgb(255 255 255 / 0.34);
   }
 }
 

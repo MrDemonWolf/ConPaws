@@ -397,6 +397,7 @@ describe.each(["light", "dark"] as const)("homepage %s sections", (theme) => {
       ["foreground", "secondary"],
       ["card-foreground", "card"],
       ["muted-foreground", "card"],
+      ["card-foreground", "brand"],
     ] as const)
       expect(
         contrast(color(badge, text), color(badge, surface)),
