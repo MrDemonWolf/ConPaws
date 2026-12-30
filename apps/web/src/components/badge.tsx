@@ -15,11 +15,19 @@ import { BadgeCard } from "./badge-card";
  * accessible control. The name is a visual echo of form state, never its
  * source.
  */
-export function Badge({ name, hint }: { name: string; hint: string }) {
+export function Badge({
+  name,
+  sampleName,
+  hint,
+}: {
+  name: string;
+  sampleName: string;
+  hint: string;
+}) {
   return (
     <div aria-hidden="true">
       <div className="badge-stage">
-        <BadgeCard name={name} />
+        <BadgeCard name={name} sampleName={sampleName} />
       </div>
       <p className="mt-6 text-center text-muted-foreground text-sm">{hint}</p>
     </div>

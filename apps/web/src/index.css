@@ -111,7 +111,8 @@ html.dark [data-tone="blue"] {
   --border: #24487c;
 }
 
-/* The page ends in navy and runs into the footer, in both themes. */
+/* The closing call to action is one solid band, a clear step up from the darker
+   footer below it, in both themes. */
 [data-tone="brand"] {
   color-scheme: dark;
   --area: #0d2a56;
@@ -133,8 +134,8 @@ html.dark [data-tone="blue"] {
 
 /* ---------------------------------------------------------------------------
  * Theme
- * Montserrat for headings, body and badge. Roboto Mono for technical labels,
- * times and badge numbers.
+ * Montserrat for headings, body and badge. Roboto Mono for technical labels
+ * and times.
  * ------------------------------------------------------------------------- */
 
 @theme {
@@ -305,10 +306,6 @@ html.dark [data-tone="blue"] {
   :where(.section-area:not([data-tone])) + &:not([data-tone]) {
     padding-top: 0;
   }
-
-  &[data-tone="brand"] {
-    background: linear-gradient(var(--area), #0a1633);
-  }
 }
 
 /* One navy footer in both themes. */
@@ -330,7 +327,12 @@ html.dark [data-tone="blue"] {
     margin-top: -1px;
   }
 
-  /* That section already leads into the footer. Other pages get a line. */
+  /* In dark it sits back with the header, so the band above stands apart. */
+  html.dark & {
+    --background: var(--chrome);
+  }
+
+  /* That section already ends in a clear edge. Other pages get a line. */
   html.dark :where(:not(.landing-page)) + & {
     border-block-start-color: var(--border);
   }
@@ -359,24 +361,28 @@ html.dark [data-tone="blue"] {
   }
 }
 
-/* The badge keeps its own navy in both themes. */
+/* The badge is a printed card in a clear holder, so the card looks the same in
+   both themes: Deep Blue around a white panel for the name. */
 @utility badge-stage {
-  color-scheme: dark;
-  --background: #0a1633;
-  --foreground: #e2e8f0;
-  --card: #0d2a56;
-  --card-foreground: #e2e8f0;
-  --secondary: #0d2a56;
-  --secondary-foreground: #e2e8f0;
-  --muted: #0d2a56;
-  --muted-foreground: #bcc8da;
-  --border: #24487c;
-  /* Frost, so the 8px to 10px labels stay at AAA on the badge. */
-  --primary: #90ddfc;
+  color-scheme: light;
+  --background: #0d4d8c;
+  --secondary: #0a1633;
+  --foreground: #eff7ff;
   --brand: #90ddfc;
-  --primary-foreground: #041824;
+  --card: #ffffff;
+  --card-foreground: #0a1633;
+  --muted-foreground: #435066;
+  --holder: rgb(13 77 140 / 0.12);
+  --holder-edge: rgb(13 77 140 / 0.35);
   /* The variables above do not repaint inherited text on their own. */
   color: var(--foreground);
+
+  /* White paper glares on a dark page, and clear plastic catches light. */
+  html.dark & {
+    --card: #e8f0f8;
+    --holder: rgb(255 255 255 / 0.14);
+    --holder-edge: rgb(255 255 255 / 0.34);
+  }
 }
 
 /* ---------------------------------------------------------------------------

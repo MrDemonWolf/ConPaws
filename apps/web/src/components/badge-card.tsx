@@ -22,9 +22,15 @@ const BADGE_DIGITS = 4;
  * the shared pivot work: the bottom edge stays put and only the top swings out.
  */
 const STRAP =
-  "absolute bottom-[16px] left-1/2 flex h-[560px] w-[26px] origin-bottom -translate-x-1/2 items-center justify-center overflow-hidden rounded-[3px] bg-[repeating-linear-gradient(90deg,rgb(255_255_255/0.06)_0px,rgb(255_255_255/0.06)_1px,transparent_1px,transparent_3px)] bg-card [box-shadow:inset_0_0_0_1px_rgb(0_0_0/0.45),0_2px_8px_rgb(0_0_0/0.45)]";
-const STRAP_PRINT =
-  "whitespace-nowrap font-tech text-[7px] text-primary/85 uppercase tracking-[0.35em] [writing-mode:vertical-rl]";
+  "absolute bottom-[16px] left-1/2 flex h-[560px] w-[26px] origin-bottom -translate-x-1/2 items-end justify-center overflow-hidden pb-[64px] rounded-[3px] bg-[repeating-linear-gradient(90deg,rgb(255_255_255/0.06)_0px,rgb(255_255_255/0.06)_1px,transparent_1px,transparent_3px)] bg-background [box-shadow:inset_0_0_0_1px_rgb(0_0_0/0.25),0_2px_8px_rgb(0_0_0/0.35)]";
+const STRAP_PRINT = (
+  <span className="flex gap-7 whitespace-nowrap font-display font-bold text-[11px] text-foreground tracking-[0.04em] [writing-mode:vertical-rl]">
+    {Array.from({ length: 7 }, (_, index) => (
+      // biome-ignore lint/suspicious/noArrayIndexKey: identical, fixed prints
+      <span key={index}>ConPaws</span>
+    ))}
+  </span>
+);
 
 /**
  * Static badge assembly: fabric straps, metal clip, one swing on arrival and a
@@ -33,7 +39,13 @@ const STRAP_PRINT =
  * Entirely decorative — `aria-hidden` is applied by the <Badge> wrapper. The
  * name is a visual echo of form state, never its source.
  */
-export function BadgeCard({ name }: { name: string }) {
+export function BadgeCard({
+  name,
+  sampleName,
+}: {
+  name: string;
+  sampleName: string;
+}) {
   const cardRef = useRef<HTMLDivElement>(null);
   const frame = useRef<number>(0);
   const [motionOk, setMotionOk] = useState(false);
@@ -108,14 +120,14 @@ export function BadgeCard({ name }: { name: string }) {
 
   return (
     <div
-      className="group/badge mx-auto flex w-full max-w-[288px] select-none flex-col items-center"
+      className="group/badge mx-auto flex w-full max-w-[320px] select-none flex-col items-center"
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
     >
       {/* Everything below swings together, hinged where the clip sits. */}
       <div
         ref={lanyardRef}
-        className={`flex w-full max-w-[288px] origin-[50%_-30px] flex-col items-center ${arrived ? "motion-safe:animate-swing" : ""}`}
+        className={`flex w-full max-w-[320px] origin-[50%_-30px] flex-col items-center ${arrived ? "motion-safe:animate-swing" : ""}`}
       >
         {/* ---- lanyard straps ----
             Anchored at the BOTTOM and much taller than their visible area, so
@@ -132,27 +144,17 @@ export function BadgeCard({ name }: { name: string }) {
             The mobile mask softens their start; its larger area keeps the
             ring and clip visible below this container. */}
         <div className="pointer-events-none relative z-10 h-[110px] w-full max-w-[300px] [mask-image:linear-gradient(to_bottom,transparent_0,black_60px)] [mask-repeat:no-repeat] [mask-size:100%_240%] md:h-[150px] md:[mask-image:none]">
-          <div className={`-rotate-[13deg] ${STRAP}`}>
-            <span className={STRAP_PRINT}>
-              CONPAWS ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS ✦
-              CONPAWS ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS
-            </span>
-          </div>
-          <div className={`rotate-[13deg] ${STRAP}`}>
-            <span className={STRAP_PRINT}>
-              ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS ✦
-              CONPAWS ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS ✦ CONPAWS ✦
-            </span>
-          </div>
+          <div className={`-rotate-[13deg] ${STRAP}`}>{STRAP_PRINT}</div>
+          <div className={`rotate-[13deg] ${STRAP}`}>{STRAP_PRINT}</div>
 
           {/* Metal ring + clip where the straps meet.
               The clip hangs BELOW the container so its jaw covers the punched
-              slot on the card face (which sits at top-[12px], 10px tall). The
-              ring stays above the card; only the clip crosses onto it, which
+              slot in the holder (which sits at top-[12px], 10px tall). The
+              ring stays above the holder; only the clip crosses onto it, which
               is what sells "threaded through the slot" rather than "resting
               on top of". */}
           <div className="-translate-x-1/2 absolute bottom-[-18px] left-1/2 flex flex-col items-center">
-            <div className="h-[16px] w-[16px] rounded-full border-[2.5px] border-slate-400/80 bg-transparent shadow-[0_1px_3px_rgb(0_0_0/0.5)]" />
+            <div className="h-[16px] w-[16px] rounded-full border-[2.5px] border-slate-300 bg-transparent shadow-[0_1px_3px_rgb(0_0_0/0.5)]" />
             <div className="-mt-[2px] h-[34px] w-[30px] rounded-[4px] border border-slate-500/60 bg-gradient-to-b from-slate-300 via-slate-400 to-slate-500 shadow-[inset_0_1px_1px_rgb(255_255_255/0.5),0_3px_6px_rgb(0_0_0/0.55)]">
               <div className="mx-auto mt-[8px] h-[3px] w-[14px] rounded-full bg-slate-600/70" />
             </div>
@@ -160,12 +162,16 @@ export function BadgeCard({ name }: { name: string }) {
         </div>
 
         {/* ---- the card, with pointer tilt ---- */}
-        <div className="w-full max-w-[288px] [perspective:1100px]">
+        <div className="w-full max-w-[320px] [perspective:1100px]">
           <div
             ref={cardRef}
             className="transform-3d transition-[transform] duration-500 ease-out-soft will-change-transform"
           >
-            <BadgeFace name={name} badgeNumber={badgeNumber} />
+            <BadgeFace
+              name={name}
+              sampleName={sampleName}
+              badgeNumber={badgeNumber}
+            />
           </div>
         </div>
       </div>
