@@ -40,7 +40,9 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate, UNUserNotificatio
     [.banner, .list, .sound]
   }
 
-  nonisolated func userNotificationCenter(
+  /// On the main actor, unlike `willPresent`: watchOS runs its own UI work as
+  /// this returns, and stops the app if that happens on another thread.
+  func userNotificationCenter(
     _ center: UNUserNotificationCenter,
     didReceive response: UNNotificationResponse
   ) async {
@@ -48,13 +50,12 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate, UNUserNotificatio
     // category that asks for it, and reminders carry no buttons.
     guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
     let content = response.notification.request.content
-    // Read here, off the main actor, so only the Sendable link crosses.
     guard
       let link = ConPawsReminderNotification.link(
         categoryIdentifier: content.categoryIdentifier,
         userInfo: content.userInfo
       )
     else { return }
-    await reminders.open(link)
+    reminders.open(link)
   }
 }
