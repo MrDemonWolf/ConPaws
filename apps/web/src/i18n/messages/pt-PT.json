@@ -26,7 +26,8 @@
     "closeMenu": "Fechar navegação",
     "updates": "Novidades",
     "how": "Como funciona",
-    "schedules": "Programas"
+    "schedules": "Programas",
+    "download": "Descarrega"
   },
   "appearance": {
     "label": "Aspeto",
@@ -123,22 +124,42 @@
       "convenções numa só app"
     ]
   },
-  "steps": {
-    "title": "Como planear o teu fim de semana",
-    "items": [
+  "how": {
+    "title": "Como o ConPaws funciona",
+    "blurb": "Planeia o fim de semana no telemóvel, mesmo sem rede.",
+    "steps": [
       {
-        "title": "Descarrega",
-        "body": "Grátis em iOS e Android no lançamento."
+        "title": "Adicionar um programa",
+        "body": "Importa um link do Sched ou um ficheiro .ics, ou abre uma convenção do catálogo publicado."
       },
       {
-        "title": "Escolhe a tua convenção",
-        "body": "Importa o programa dela, ou começa do zero."
+        "title": "Marcar o que quiseres com uma estrela",
+        "body": "As estrelas e os lembretes ficam no teu telemóvel. Se voltares a importar mais tarde, as estrelas continuam no sítio."
       },
       {
-        "title": "Monta o teu fim de semana",
-        "body": "Marca os eventos que te interessam com uma estrela e define lembretes antes do início."
+        "title": "Chegar a horas",
+        "body": "Escolhe com que antecedência chega cada lembrete. Os lembretes funcionam mesmo quando o Wi-Fi vai abaixo."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Organizas uma convenção?",
+      "body": "O ConPaws pode mostrar o teu programa, e a tua própria equipa mantém-no atualizado.",
+      "steps": [
+        {
+          "title": "Preparamos o teu acesso",
+          "body": "O staff do ConPaws adiciona a tua convenção e convida quem lidera a equipa. Essa pessoa convida os restantes."
+        },
+        {
+          "title": "Editar em privado",
+          "body": "Eventos, horas, salas e a ficha podem mudar sem que ninguém de fora veja."
+        },
+        {
+          "title": "Publicar quando estiver pronto",
+          "body": "Quem participa vê o último programa que publicaste. Os rascunhos continuam privados."
+        }
+      ],
+      "link": "Contacta-nos"
+    }
   },
   "faq": {
     "title": "Perguntas frequentes",
@@ -162,7 +183,7 @@
       {
         "id": "launch-timing",
         "q": "Quando é o lançamento?",
-        "a": "A beta abre primeiro para a lista de espera, iOS e Android em conjunto. Inscreve-te acima e recebes um e-mail quando o teu convite estiver pronto."
+        "a": "A beta abre primeiro para a lista de espera, iOS e Android em conjunto. Inscreve-te acima e avisamos-te por e-mail quando o teu convite estiver pronto."
       },
       {
         "q": "Quem a faz?",
@@ -172,7 +193,7 @@
   },
   "cta": {
     "title": "Leva o fim de semana da con contigo",
-    "body": "Entra na lista de espera e confirma o teu endereço de e-mail. Quando a beta começar, enviamos-te um único e-mail com o convite."
+    "body": "Entra na lista de espera e confirma o teu endereço de e-mail. Enviamos-te o convite quando a beta abrir. Até lá, raramente te vamos escrever."
   },
   "footer": {
     "copyright": "© {year} ConPaws por",
@@ -217,10 +238,10 @@
     "cards": [
       {
         "title": "Nada a fazer por agora",
-        "body": "O teu lugar está guardado. Não voltamos a escrever até a beta estar mesmo aberta."
+        "body": "O teu lugar está guardado. Avisamos-te por e-mail quando a beta abrir. Até lá, raramente te vamos escrever."
       },
       {
-        "title": "Um e-mail com o teu convite",
+        "title": "O teu e-mail de convite",
         "body": "Quando os testes no TestFlight e no Play arrancarem, recebes o link — iOS e Android em conjunto."
       },
       {
@@ -296,97 +317,6 @@
     "title": "Ainda em desenvolvimento",
     "body": "A entrada na beta faz-se pela lista de espera. Mapas, um Dealers Den e o ConPaws+ ainda não estão na app.",
     "link": "Ler novidades"
-  },
-  "roles": {
-    "title": "Quem faz o quê",
-    "blurb": "Quem participa guarda o seu plano no telemóvel. As equipas da con, quem publica e os admins do catálogo decidem o que diz o programa público.",
-    "hubTitle": "Como o ConPaws funciona",
-    "hubBody": "Escolhe o teu papel. A app do telemóvel não partilha o início de sessão com o catálogo, porque quem participa nunca precisa de conta.",
-    "back": "Todos os papéis",
-    "related": "Os outros trabalhos",
-    "waitlistCta": "Entra na lista de espera",
-    "items": [
-      {
-        "title": "Quem participa",
-        "summary": "Planeia o fim de semana no telemóvel, mesmo sem rede.",
-        "lede": "Não precisas de conta. Importa um programa, marca com uma estrela o que quiseres e mantém os lembretes mesmo quando o Wi-Fi vai abaixo.",
-        "steps": [
-          {
-            "title": "Adicionar um programa",
-            "body": "Importa um link do Sched ou um ficheiro .ics, ou abre uma convenção do catálogo publicado."
-          },
-          {
-            "title": "Marcar o que quiseres com uma estrela",
-            "body": "As estrelas e os lembretes ficam no teu telemóvel. Se voltares a importar mais tarde, as estrelas continuam no sítio."
-          },
-          {
-            "title": "Espreitar e seguir",
-            "body": "O ecrã principal, o ecrã bloqueado e o Apple Watch usam esse mesmo programa guardado."
-          }
-        ],
-        "limit": "Mapas, um Dealers Den e o ConPaws+ ainda não estão disponíveis. Não precisas do ConPaws para participar. Não vende bilhetes e não substitui o site da convenção nem o conbook."
-      },
-      {
-        "title": "Equipas da con",
-        "summary": "A vossa equipa edita a vossa convenção. Não são staff do ConPaws.",
-        "lede": "O staff do ConPaws cria uma organização, anexa a convenção e convida quem a lidera. Essa pessoa convida o resto da equipa. Só veem a vossa organização.",
-        "steps": [
-          {
-            "title": "Ser convidado",
-            "body": "Não há um registo público. Quem lidera recebe um convite e depois convida os owners e editores da equipa."
-          },
-          {
-            "title": "Editar a convenção",
-            "body": "Owners e editores da organização atualizam a ficha e o programa das convenções que lhes estão anexadas."
-          },
-          {
-            "title": "Ficar na própria organização",
-            "body": "Não veem outras organizações, papéis de plataforma nem convenções que não são vossas."
-          }
-        ],
-        "limit": "Os slugs são únicos em todo o catálogo, por isso uma equipa não pode mudar o seu. O staff do ConPaws trata disso."
-      },
-      {
-        "title": "Quem publica",
-        "summary": "Quem participa vê o último programa que publicaste. Os rascunhos continuam privados.",
-        "lede": "A app e este site só leem snapshots publicados. Um rascunho fica na consola até alguém com acesso a essa convenção o publicar.",
-        "steps": [
-          {
-            "title": "Editar em privado",
-            "body": "Eventos, horas, salas e a ficha podem mudar sem que ninguém de fora veja."
-          },
-          {
-            "title": "Publicar um snapshot",
-            "body": "Publicar grava uma cópia pública que depois não muda."
-          },
-          {
-            "title": "Publicar outra vez para atualizar",
-            "body": "A app fica com o snapshot público anterior até existir um mais recente. Uma publicação falhada não revela o rascunho."
-          }
-        ],
-        "limit": "A linha pública, “Fornecido pela equipa do ConPaws” ou “Registo criado pela organização da convenção”, muda na publicação seguinte, não enquanto o rascunho está aberto."
-      },
-      {
-        "title": "Admins do catálogo",
-        "summary": "Owners e editores da plataforma tratam do catálogo. Quem organiza de fora não se torna staff aqui.",
-        "lede": "O staff cria organizações, anexa uma convenção e convida quem a lidera. Um member da plataforma não tem poderes sobre o catálogo inteiro.",
-        "steps": [
-          {
-            "title": "Trabalhar no catálogo todo",
-            "body": "Owners e editores podem. Uma conta member, não."
-          },
-          {
-            "title": "Entregar uma convenção à equipa",
-            "body": "Cria a organização, anexa a convenção e convida quem lidera como owner da organização. Essa pessoa convida os próprios editores."
-          },
-          {
-            "title": "Não transformar hosts em staff",
-            "body": "Quem organiza de fora entra como owner ou editor da organização, não como owner ou editor da plataforma."
-          }
-        ],
-        "limit": "Esta página explica o trabalho. Não é uma entrada. Convites, códigos e o endereço da consola não são publicados aqui."
-      }
-    ]
   },
   "catalog": {
     "indexTitle": "Programas publicados",

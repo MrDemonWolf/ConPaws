@@ -36,7 +36,6 @@ export function conventionCardPath(
 
 export function socialImagePath(path: string): string {
   if (path === "/" || path === "") return "/og/home.png";
-  if (path === "/how" || path.startsWith("/how/")) return "/og/how.png";
   if (path === "/c") return "/og/schedules.png";
   const convention = /^\/c\/([^/]+)$/.exec(path);
   const slug = convention?.[1];
@@ -51,13 +50,11 @@ function socialImage(url: string, alt: string) {
 
 /** What the picture says. Several pages share one card, so not their titles. */
 function socialImageAlt(locale: Locale, imagePath: string, title: string) {
-  const { hero, roles, catalog } = getMessages(locale);
+  const { hero, catalog } = getMessages(locale);
   switch (imagePath) {
     case "/og/home.png":
     case OG_IMAGE_PATH:
       return `ConPaws. ${hero.title} ${hero.titleAccent}`;
-    case "/og/how.png":
-      return roles.hubTitle;
     case "/og/schedules.png":
       return `ConPaws. ${catalog.indexTitle}`;
     case "/og/company.png":

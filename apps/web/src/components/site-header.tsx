@@ -51,7 +51,7 @@ export function SiteHeader({
   const home = localeHref(locale);
   const anchor = (id: string) => `${homePage ? "" : home}#${id}`;
   const links = [
-    { href: localeHref(locale, "/how"), label: messages.nav.how },
+    { href: anchor("how"), label: messages.nav.how },
     { href: localeHref(locale, "/c"), label: messages.nav.schedules },
     { href: anchor("pocket"), label: messages.nav.inside },
     { href: anchor("features"), label: messages.nav.features },

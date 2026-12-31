@@ -2,7 +2,7 @@ import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import type { ReactNode } from "react";
 import type { AppPreviewScreen } from "@/components/app-preview";
 import { FaqSection } from "@/components/faq";
-import { RoleBoard } from "@/components/how-guide";
+import { HowSection } from "@/components/how-section";
 import { JsonLd } from "@/components/json-ld";
 import { LandingHero } from "@/components/landing-hero";
 import { SkipLink, textLink } from "@/components/page-shell";
@@ -10,7 +10,7 @@ import { PocketSection } from "@/components/pocket-section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Waitlist } from "@/components/waitlist";
-import { LINEUP, STEPS } from "@/content/landing";
+import { LINEUP } from "@/content/landing";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
 import type { Messages } from "@/i18n";
 import type { Locale } from "@/i18n/config";
@@ -30,7 +30,7 @@ import {
  *
  * Copy comes from the locale catalog (`src/i18n/messages/*.json`). What stays
  * in `content/landing.ts` is the part that is structure rather than language:
- * the decorative programme times, the `tag` union and the step numbers. Those are zipped with the
+ * the decorative programme times and the `tag` union. Those are zipped with the
  * translated titles and bodies by index, so the two files must keep the same
  * number of entries — a mismatch is a missing row, not a crash.
  */
@@ -86,9 +86,7 @@ export function Landing({
   launch?: LaunchConfig;
 }) {
   const live = launch.mode === "live";
-  const action = live
-    ? (messages.steps.items[0]?.title ?? messages.waitlist.title)
-    : messages.nav.joinWaitlist;
+  const action = live ? messages.nav.download : messages.nav.joinWaitlist;
   const screens: AppPreviewScreen[] = [
     {
       id: "browse",
@@ -194,28 +192,17 @@ export function Landing({
           </SectionArea>
 
           {/* ---- how it works ---- */}
-          <SectionArea>
-            <SectionHeading title={messages.steps.title} />
-            <div className="mt-8 border-t border-border">
-              {STEPS.map((step, i) => {
-                const copy = messages.steps.items[i];
-                if (!copy) return null;
-                return (
-                  <div
-                    key={step.n}
-                    className="grid grid-cols-[minmax(2rem,max-content)_minmax(0,1fr)] items-baseline gap-x-4 border-b border-border py-6"
-                  >
-                    <span className="font-semibold font-tech text-brand-ink text-xl">
-                      {step.n}
-                    </span>
-                    <div>
-                      <h3 className={ITEM_TITLE}>{copy.title}</h3>
-                      <p className={`max-w-[62ch] ${ITEM_BODY}`}>{copy.body}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+          <SectionArea id="how">
+            <HowSection
+              copy={messages.how}
+              note={messages.showcase.note}
+              heading={
+                <SectionHeading
+                  title={messages.how.title}
+                  blurb={messages.how.blurb}
+                />
+              }
+            />
           </SectionArea>
 
           <SectionArea>
@@ -226,14 +213,6 @@ export function Landing({
             <a href="/updates" className={`mt-6 ${textLink}`}>
               {messages.improving.link}
             </a>
-          </SectionArea>
-
-          <SectionArea id="roles">
-            <SectionHeading
-              title={messages.roles.title}
-              blurb={messages.roles.blurb}
-            />
-            <RoleBoard locale={locale} messages={messages} />
           </SectionArea>
 
           {/* The lanyard hangs from the top edge, so the section clips it.

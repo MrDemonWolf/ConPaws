@@ -65,18 +65,18 @@ describe("sitemap hreflang alternates", () => {
 
   it("repeats the same hreflang map on every translation of a route", () => {
     const entries = sitemap();
-    const english = entries.find((entry) => entry.url === absoluteUrl("/how"));
+    const english = entries.find((entry) => entry.url === absoluteUrl("/c"));
     const japanese = entries.find(
-      (entry) => entry.url === absoluteUrl("/ja/how"),
+      (entry) => entry.url === absoluteUrl("/ja/c"),
     );
     expect(english?.alternates?.languages).toEqual(
       japanese?.alternates?.languages,
     );
-    expect(english?.alternates?.languages?.en).toBe(absoluteUrl("/how"));
-    expect(english?.alternates?.languages?.ja).toBe(absoluteUrl("/ja/how"));
+    expect(english?.alternates?.languages?.en).toBe(absoluteUrl("/c"));
+    expect(english?.alternates?.languages?.ja).toBe(absoluteUrl("/ja/c"));
     expect(english?.alternates?.languages).toMatchObject({
-      es: absoluteUrl("/es-419/how"),
-      "es-ES": absoluteUrl("/es-ES/how"),
+      es: absoluteUrl("/es-419/c"),
+      "es-ES": absoluteUrl("/es-ES/c"),
     });
     expect(english?.alternates?.languages).not.toHaveProperty("es-419");
   });
@@ -155,7 +155,7 @@ describe("published conventions in the sitemap", () => {
       expect(result.status).toBe(200);
       expect(result.headers.get("cache-control")).toBe("no-store");
       expect(body.match(/<loc>/g)).toHaveLength(sitemap().length);
-      expect(body).toContain(`<loc>${absoluteUrl("/how")}</loc>`);
+      expect(body).toContain(`<loc>${absoluteUrl("/c")}</loc>`);
     },
   );
 });

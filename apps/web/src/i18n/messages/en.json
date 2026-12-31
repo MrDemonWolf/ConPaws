@@ -26,7 +26,8 @@
     "closeMenu": "Close navigation",
     "updates": "Updates",
     "how": "How it works",
-    "schedules": "Schedules"
+    "schedules": "Schedules",
+    "download": "Download"
   },
   "appearance": {
     "label": "Appearance",
@@ -123,22 +124,42 @@
       "conventions in one app"
     ]
   },
-  "steps": {
-    "title": "How to plan your weekend",
-    "items": [
+  "how": {
+    "title": "How ConPaws works",
+    "blurb": "Plan the weekend on your phone, even with no signal.",
+    "steps": [
       {
-        "title": "Download",
-        "body": "Free on iOS and Android at launch."
+        "title": "Bring in a schedule",
+        "body": "Import a Sched link or an .ics file, or open a convention from the published catalog."
       },
       {
-        "title": "Pick your convention",
-        "body": "Import its schedule, or start one from scratch."
+        "title": "Star what you want",
+        "body": "Stars and reminders stay on your phone. Import again later and the stars stay put."
       },
       {
-        "title": "Build your weekend",
-        "body": "Star the events you want to attend and set reminders before they start."
+        "title": "Get there on time",
+        "body": "Choose how early each reminder comes. Reminders still work when the Wi-Fi drops."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Running a convention?",
+      "body": "ConPaws can carry your schedule, and your own team keeps it up to date.",
+      "steps": [
+        {
+          "title": "We set you up",
+          "body": "ConPaws staff add your convention and invite your lead. Your lead invites the rest of the team."
+        },
+        {
+          "title": "Edit in private",
+          "body": "Events, times, rooms, and the listing can change without anyone outside seeing it."
+        },
+        {
+          "title": "Publish when it’s ready",
+          "body": "Attendees see your last published schedule. Drafts stay private."
+        }
+      ],
+      "link": "Get in touch"
+    }
   },
   "faq": {
     "title": "Questions, answered",
@@ -162,7 +183,7 @@
       {
         "id": "launch-timing",
         "q": "When does it launch?",
-        "a": "The beta opens to the waitlist first, iOS and Android together. Join above and you'll get one email when your invite is ready."
+        "a": "The beta opens to the waitlist first, iOS and Android together. Join above and we’ll email you when your invite is ready."
       },
       {
         "q": "Who makes it?",
@@ -172,7 +193,7 @@
   },
   "cta": {
     "title": "Take your con weekend with you",
-    "body": "Join the waitlist and confirm your email address. When the beta opens, we’ll send you one invitation email."
+    "body": "Join the waitlist and confirm your email address. We’ll send your invitation when the beta opens. Updates before then are rare."
   },
   "footer": {
     "copyright": "© {year} ConPaws by",
@@ -217,10 +238,10 @@
     "cards": [
       {
         "title": "Nothing to do now",
-        "body": "Your spot is held. We won't email you again until the beta is actually open."
+        "body": "Your spot is held. We’ll email you when the beta opens. Updates before then are rare."
       },
       {
-        "title": "One invitation email",
+        "title": "Your invitation email",
         "body": "When TestFlight and Play testing go live, you get the link — iOS and Android together."
       },
       {
@@ -296,97 +317,6 @@
     "title": "Still being built",
     "body": "The beta opens from the waitlist. Maps, a Dealers Den, and ConPaws+ are not in the app yet.",
     "link": "Read updates"
-  },
-  "roles": {
-    "title": "Who does what",
-    "blurb": "Attendees keep a plan on their phone. Organizers, publishers, and catalog staff decide what the public schedule says.",
-    "hubTitle": "How ConPaws works",
-    "hubBody": "Pick the job you have. The phone app does not share a login with the catalog, because an attendee never needs an account.",
-    "back": "All roles",
-    "related": "The other jobs",
-    "waitlistCta": "Join the waitlist",
-    "items": [
-      {
-        "title": "Attendees",
-        "summary": "Plan the weekend on your phone, even with no signal.",
-        "lede": "You do not need an account. Import a schedule, star what you want, and keep the reminders when the Wi-Fi drops.",
-        "steps": [
-          {
-            "title": "Bring in a schedule",
-            "body": "Import a Sched link or an .ics file, or open a convention from the published catalog."
-          },
-          {
-            "title": "Star what you want",
-            "body": "Stars and reminders stay on your phone. Import again later and the stars stay put."
-          },
-          {
-            "title": "Glance and go",
-            "body": "Home Screen, Lock Screen, and Apple Watch read that same saved schedule."
-          }
-        ],
-        "limit": "Maps, a Dealers Den, and ConPaws+ are not available yet. You do not need ConPaws to attend. It does not sell tickets, and it does not replace the convention’s own site or conbook."
-      },
-      {
-        "title": "Organizers",
-        "summary": "Your team edits your convention. They are not ConPaws staff.",
-        "lede": "ConPaws staff create an organization, attach your convention, and invite your lead. Your lead invites the rest of the team. Those people only see your organization.",
-        "steps": [
-          {
-            "title": "Get invited",
-            "body": "There is no public signup. Your lead receives an invite, then invites the owners and editors on your team."
-          },
-          {
-            "title": "Edit your convention",
-            "body": "Organization owners and editors update the listing and the schedule for the conventions attached to them."
-          },
-          {
-            "title": "Stay in your organization",
-            "body": "You do not see other organizations, platform roles, or conventions that are not yours."
-          }
-        ],
-        "limit": "Slugs are unique across the catalog, so a convention team cannot change one. ConPaws staff handle that."
-      },
-      {
-        "title": "Publishers",
-        "summary": "Attendees see your last published schedule. Drafts stay private.",
-        "lede": "The app and this website read published snapshots only. A draft stays in the console until someone with access to that convention publishes it.",
-        "steps": [
-          {
-            "title": "Edit in private",
-            "body": "Events, times, rooms, and the listing can change without anyone outside seeing it."
-          },
-          {
-            "title": "Publish a snapshot",
-            "body": "Publishing writes a public copy that does not change afterward."
-          },
-          {
-            "title": "Publish again to update",
-            "body": "The app keeps the previous public snapshot until a newer one exists. A failed publish does not reveal the draft."
-          }
-        ],
-        "limit": "The public line, “Provided by ConPaws staff” or “Listed by the convention,” changes on the next publish, not while a draft is open."
-      },
-      {
-        "title": "Catalog staff",
-        "summary": "Platform owners and editors run the catalog. Outside hosts do not become staff here.",
-        "lede": "Staff create organizations, attach a convention, and invite that convention’s lead. A platform member has no catalog-wide powers.",
-        "steps": [
-          {
-            "title": "Work across the catalog",
-            "body": "Owners and editors can. A member account cannot."
-          },
-          {
-            "title": "Hand a convention to its organizers",
-            "body": "Create the organization, attach the convention, and invite the lead as an organization owner. They invite their own editors."
-          },
-          {
-            "title": "Keep hosts off the staff list",
-            "body": "An outside organizer joins as an organization owner or editor, not as a platform owner or editor."
-          }
-        ],
-        "limit": "This page explains the job. It is not a way in. Invites, codes, and the console address are not published here."
-      }
-    ]
   },
   "catalog": {
     "indexTitle": "Published schedules",

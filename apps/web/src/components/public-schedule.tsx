@@ -1,5 +1,6 @@
+import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
-import { CARD_GRID, LinkCard } from "@/components/how-guide";
+import type { ReactNode } from "react";
 import {
   PageLead,
   PageShell,
@@ -104,6 +105,44 @@ export async function PublishedConvention({
   );
 }
 
+/** One convention in the list. The whole card is the link. */
+function LinkCard({
+  href,
+  title,
+  children,
+}: {
+  href: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <li>
+      {/* In dark, landing-block lights the top edge, so the hover color needs
+          the second class to win. The focus ring is wider than the site's
+          unlayered default, which only an important utility can beat. */}
+      <a
+        href={href}
+        className="landing-block flex h-full flex-col gap-[8px] rounded-2xl border border-border p-[24px] hover:border-brand-ink focus-visible:outline-3! focus-visible:outline-offset-4! dark:hover:border-brand-ink"
+      >
+        <div className="flex items-center justify-between gap-[16px]">
+          {/* Titles sit in narrow cards, so a long compound gets a real
+              hyphen. */}
+          <h2 className="min-w-0 hyphens-auto font-bold text-xl leading-tight">
+            {title}
+          </h2>
+          <ArrowRight
+            aria-hidden="true"
+            className="size-4 shrink-0 text-brand-ink"
+          />
+        </div>
+        <p className="max-w-[62ch] text-muted-foreground leading-[1.45]">
+          {children}
+        </p>
+      </a>
+    </li>
+  );
+}
+
 export function ScheduleIndex({
   locale,
   messages,
@@ -131,7 +170,7 @@ export function ScheduleIndex({
         ) : conventions.length === 0 ? (
           <p className="mt-8 text-lg">{messages.catalog.empty}</p>
         ) : (
-          <ul className={CARD_GRID}>
+          <ul className="mt-8 grid gap-3 min-[720px]:grid-cols-2">
             {conventions.map((convention) => (
               <LinkCard
                 key={convention.slug}

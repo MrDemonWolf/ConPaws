@@ -50,15 +50,3 @@ export const LINEUP: readonly LineupItem[] = [
   { time: "16:00", tag: "Safety" },
   { time: "23:59", tag: "Core" },
 ] as const;
-
-/** Step numbers. Titles and bodies come from `messages.steps.items[i]`. */
-export interface Step {
-  /** Zero-padded, and rendered as-is — it is a label, not a computed index. */
-  n: string;
-}
-
-export const STEPS: readonly Step[] = [
-  { n: "01" },
-  { n: "02" },
-  { n: "03" },
-] as const;

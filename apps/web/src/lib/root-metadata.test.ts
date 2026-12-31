@@ -5,8 +5,6 @@ import { generateMetadata as generateEnglishMetadata } from "@/app/(marketing)/p
 import { metadata as updatesMetadata } from "@/app/(marketing)/updates/page";
 import { generateMetadata as generateConventionMetadata } from "@/app/[locale]/c/[slug]/page";
 import { generateMetadata as generateLocaleMetadata } from "@/app/[locale]/page";
-import { howHubMetadata, howRoleMetadata } from "@/components/how-guide";
-import { ROLE_SLUGS } from "@/content/roles";
 import { getMessages } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 import { localeHref, prefixedLocales } from "@/i18n/routing";
@@ -21,7 +19,6 @@ import {
 
 /** The alt text names what the card shows. */
 const ALT: Record<string, string> = {
-  "/og/how.png": "How ConPaws works",
   "/og/schedules.png": "ConPaws. Published schedules",
   "/og/company.png":
     "ConPaws. Support, Privacy Policy, Terms of Service, App updates",
@@ -128,35 +125,6 @@ describe("section social cards", () => {
       images: card("/og.png"),
     });
     expect(metadata.alternates).toEqual({ canonical: "/brand" });
-  });
-
-  it("uses the how card for the hub and every role page", () => {
-    const hub = howHubMetadata("en");
-    expect(hub.alternates).toMatchObject({
-      canonical: "/how",
-      languages: { en: "/how", "x-default": "/how" },
-    });
-    expect(hub.openGraph).toMatchObject({
-      url: "/how",
-      images: card("/og/how.png"),
-    });
-    expect(hub.twitter).toMatchObject({ images: card("/og/how.png") });
-    for (const slug of ROLE_SLUGS) {
-      const page = howRoleMetadata("en", slug);
-      expect(page.alternates?.canonical).toBe(`/how/${slug}`);
-      expect(page.openGraph).toMatchObject({ images: card("/og/how.png") });
-      expect(page.twitter).toMatchObject({ images: card("/og/how.png") });
-    }
-
-    const role = howRoleMetadata("ja", "goers");
-    expect(role.alternates).toMatchObject({
-      canonical: "/ja/how/goers",
-      languages: { ja: "/ja/how/goers", en: "/how/goers" },
-    });
-    expect(role.openGraph).toMatchObject({
-      url: "/ja/how/goers",
-      images: card("/og/how.png", getMessages("ja").roles.hubTitle),
-    });
   });
 
   it("uses the schedules card for the index and a per-slug card for a convention", () => {

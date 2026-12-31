@@ -86,6 +86,19 @@ const nextConfig: NextConfig = {
       { source: "/design-system", destination: "/brand", permanent: true },
       // English has no prefix. The query stays, so campaign links keep counting.
       { source: "/en", destination: "/", permanent: true },
+      // The guide and its four role pages are one homepage section now.
+      ...["", "/:locale"].flatMap((prefix) => [
+        ...["/how", "/how/goers"].map((path) => ({
+          source: `${prefix}${path}`,
+          destination: `${prefix || "/"}#how`,
+          permanent: true,
+        })),
+        {
+          source: `${prefix}/how/:role(runners|publishers|admins)`,
+          destination: `${prefix || "/"}#organizers`,
+          permanent: true,
+        },
+      ]),
     ];
   },
 

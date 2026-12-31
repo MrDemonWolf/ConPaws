@@ -26,7 +26,8 @@
     "closeMenu": "Navigáció bezárása",
     "updates": "Frissítések",
     "how": "Hogyan működik",
-    "schedules": "Programok"
+    "schedules": "Programok",
+    "download": "Töltsd le"
   },
   "appearance": {
     "label": "Megjelenés",
@@ -123,22 +124,42 @@
       "convent egyetlen alkalmazásban"
     ]
   },
-  "steps": {
-    "title": "Így tervezd meg a hétvégédet",
-    "items": [
+  "how": {
+    "title": "Hogyan működik a ConPaws",
+    "blurb": "Tervezd meg a hétvégét a telefonodon, akár térerő nélkül is.",
+    "steps": [
       {
-        "title": "Töltsd le",
-        "body": "Induláskor ingyenes iOS-en és Androidon."
+        "title": "Töltsd be a programot",
+        "body": "Importálj egy Sched-linket vagy .ics fájlt, vagy nyiss meg egy cont a közzétett katalógusból."
       },
       {
-        "title": "Válaszd ki a rendezvényt",
-        "body": "Importáld a programját, vagy kezdj egyet a nulláról."
+        "title": "Csillagozd meg, ami érdekel",
+        "body": "A csillagok és az emlékeztetők a telefonodon maradnak. Ha később újra importálsz, a csillagok akkor is a helyükön maradnak."
       },
       {
-        "title": "Állítsd össze a hétvégéd",
-        "body": "Csillagozd meg, ami érdekel, és állíts be emlékeztetőt a kezdés előtti időpontra."
+        "title": "Érj oda időben",
+        "body": "Állítsd be, mennyivel a kezdés előtt jöjjön egy-egy emlékeztető. Az emlékeztetők akkor is működnek, ha elmegy a wifi."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Cont szerveztek?",
+      "body": "A ConPaws meg tudja jeleníteni a conotok programját, és a saját csapatotok tartja naprakészen.",
+      "steps": [
+        {
+          "title": "Segítünk elindulni",
+          "body": "A ConPaws munkatársai hozzáadják a conotokat, és meghívják a vezetőt. Ő hívja meg a csapat többi tagját."
+        },
+        {
+          "title": "Szerkesztés privátban",
+          "body": "Események, idők, termek és a leírás úgy változhat, hogy kívülről senki nem látja."
+        },
+        {
+          "title": "Publikálás, ha kész",
+          "body": "A látogatók az utoljára publikált programot látják. A piszkozatok privátak maradnak."
+        }
+      ],
+      "link": "Írjatok nekünk"
+    }
   },
   "faq": {
     "title": "Gyakori kérdések",
@@ -162,7 +183,7 @@
       {
         "id": "launch-timing",
         "q": "Mikor jelenik meg?",
-        "a": "A béta először a várólistának nyílik meg, iOS-en és Androidon egyszerre. Iratkozz fel fent, és kapsz egy e-mailt, amint a meghívód elkészül."
+        "a": "A béta először a várólistának nyílik meg, iOS-en és Androidon egyszerre. Iratkozz fel fent, és e-mailben értesítünk, amint a meghívód elkészül."
       },
       {
         "q": "Ki készíti?",
@@ -172,7 +193,7 @@
   },
   "cta": {
     "title": "Vidd magaddal a conos hétvégédet",
-    "body": "Iratkozz fel a várólistára, majd erősítsd meg az e-mail-címedet. A bétateszt indulásakor egyetlen e-mailben küldjük el a meghívódat."
+    "body": "Iratkozz fel a várólistára, majd erősítsd meg az e-mail-címedet. A bétateszt indulásakor elküldjük a meghívódat. Addig csak ritkán küldünk híreket."
   },
   "footer": {
     "copyright": "© {year} ConPaws —",
@@ -217,10 +238,10 @@
     "cards": [
       {
         "title": "Most nincs teendőd",
-        "body": "A helyed foglalt. Addig nem írunk újra, amíg a béta ténylegesen meg nem nyílik."
+        "body": "A helyed foglalt. E-mailben értesítünk, amikor a béta megnyílik. Addig csak ritkán küldünk híreket."
       },
       {
-        "title": "Egyetlen meghívó e-mailben",
+        "title": "A meghívód e-mailben",
         "body": "Amikor a TestFlight és a Play tesztelés elindul, megkapod a linket — iOS és Android egyszerre."
       },
       {
@@ -296,97 +317,6 @@
     "title": "Még készül",
     "body": "A bétába a várólistáról lehet bekerülni. Térkép, Dealers Den és ConPaws+ még nincs az appban.",
     "link": "Olvasd el a frissítéseket"
-  },
-  "roles": {
-    "title": "Ki mit csinál",
-    "blurb": "A látogatók a telefonjukon tartják a tervüket. Hogy mi szerepel a nyilvános programban, arról a szervezők, a publikálók és a katalógusadminok döntenek.",
-    "hubTitle": "Hogyan működik a ConPaws",
-    "hubBody": "Válaszd ki a szereped. A telefonos appnak nincs közös bejelentkezése a katalógussal, mert a látogatónak soha nincs szüksége fiókra.",
-    "back": "Minden szerep",
-    "related": "A többi szerep",
-    "waitlistCta": "Feliratkozás a várólistára",
-    "items": [
-      {
-        "title": "Látogatók",
-        "summary": "Tervezd meg a hétvégét a telefonodon, akár térerő nélkül is.",
-        "lede": "Nem kell fiók. Importálj egy programot, csillagozd meg, ami érdekel, és az emlékeztetők akkor is megmaradnak, ha elmegy a wifi.",
-        "steps": [
-          {
-            "title": "Töltsd be a programot",
-            "body": "Importálj egy Sched-linket vagy .ics fájlt, vagy nyiss meg egy cont a közzétett katalógusból."
-          },
-          {
-            "title": "Csillagozd meg, ami érdekel",
-            "body": "A csillagok és az emlékeztetők a telefonodon maradnak. Ha később újra importálsz, a csillagok akkor is a helyükön maradnak."
-          },
-          {
-            "title": "Egy pillantás, és mehetsz",
-            "body": "A Főképernyő, a Zárolási képernyő és az Apple Watch ugyanazt a mentett programot olvassa."
-          }
-        ],
-        "limit": "Térkép, Dealers Den és ConPaws+ még nincs. A ConPaws nélkül is ott lehetsz. Nem árul jegyeket, és nem helyettesíti a con saját oldalát vagy a conbookot."
-      },
-      {
-        "title": "Szervezők",
-        "summary": "A csapatotok a saját cont szerkeszti. Nem vagytok ConPaws-munkatársak.",
-        "lede": "A ConPaws munkatársai szervezetet hoznak létre, hozzákötik a cont, és meghívják a vezetőt. Ő hívja meg a csapat többi tagját. Csak a saját szervezetüket látják.",
-        "steps": [
-          {
-            "title": "Meghívót kapni",
-            "body": "Nincs nyilvános jelentkezés. A vezető kap egy meghívót, aztán meghívja a csapat ownereit és editorait."
-          },
-          {
-            "title": "A con szerkesztése",
-            "body": "A szervezet ownerei és editorai frissítik a leírást és a programot a hozzájuk kötött conoknál."
-          },
-          {
-            "title": "A saját szervezetben maradni",
-            "body": "Nem láttok más szervezeteket, platformszerepeket vagy idegen conokat."
-          }
-        ],
-        "limit": "A slug az egész katalógusban egyedi, ezért egy csapat nem változtathatja meg. Ezt a ConPaws munkatársai intézik."
-      },
-      {
-        "title": "Publikálás",
-        "summary": "A látogatók az utoljára publikált programot látják. A piszkozatok privátak maradnak.",
-        "lede": "Az app és ez az oldal csak publikált másolatokat olvas. A piszkozat a konzolon marad, amíg valaki, akinek van hozzáférése ahhoz a conhoz, nem publikálja.",
-        "steps": [
-          {
-            "title": "Szerkesztés privátban",
-            "body": "Események, idők, termek és a leírás úgy változhat, hogy kívülről senki nem látja."
-          },
-          {
-            "title": "Másolat publikálása",
-            "body": "A publikálás olyan nyilvános másolatot ír, ami utána nem változik."
-          },
-          {
-            "title": "Újra publikálni",
-            "body": "Az app az előző nyilvános másolatot tartja, amíg nincs újabb. A sikertelen publikálás nem mutatja meg a piszkozatot."
-          }
-        ],
-        "limit": "A nyilvános sor, „A ConPaws munkatársai adták meg” vagy „A rendezvény szervezői adták hozzá”, a következő publikáláskor változik, nem amíg a piszkozat nyitva van."
-      },
-      {
-        "title": "Katalógusadminok",
-        "summary": "A platform ownerei és editorai viszik a katalógust. A külső házigazdák itt nem lesznek munkatársak.",
-        "lede": "A munkatársak szervezeteket hoznak létre, cont kötnek hozzá, és meghívják annak a vezetőjét. Egy platform membernek nincs joga az egész katalógusra.",
-        "steps": [
-          {
-            "title": "Dolgozni az egész katalóguson",
-            "body": "Az ownerek és editorok tudják. Egy member-fiók nem."
-          },
-          {
-            "title": "Átadni a cont a csapatnak",
-            "body": "Hozd létre a szervezetet, kösd hozzá a cont, és hívd meg a vezetőt a szervezet ownerének. Ő hívja meg a saját editorait."
-          },
-          {
-            "title": "Ne csinálj a házigazdákból munkatársat",
-            "body": "Egy külső szervező a szervezet ownereként vagy editoraként lép be, nem a platform ownereként vagy editoraként."
-          }
-        ],
-        "limit": "Ez az oldal a munkát magyarázza. Nem bejárat. Meghívók, kódok és a konzol címe itt nem jelenik meg."
-      }
-    ]
   },
   "catalog": {
     "indexTitle": "Közzétett programok",

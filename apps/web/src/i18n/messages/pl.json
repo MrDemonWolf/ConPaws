@@ -26,7 +26,8 @@
     "closeMenu": "Zamknij nawigację",
     "updates": "Aktualności",
     "how": "Jak to działa",
-    "schedules": "Programy"
+    "schedules": "Programy",
+    "download": "Pobierz"
   },
   "appearance": {
     "label": "Wygląd",
@@ -123,22 +124,42 @@
       "konwentów w jednej aplikacji"
     ]
   },
-  "steps": {
-    "title": "Jak zaplanować weekend",
-    "items": [
+  "how": {
+    "title": "Jak działa ConPaws",
+    "blurb": "Zaplanuj weekend w telefonie, nawet bez zasięgu.",
+    "steps": [
       {
-        "title": "Pobierz",
-        "body": "Za darmo na iOS i Androida w dniu premiery."
+        "title": "Wczytaj program konwentu",
+        "body": "Zaimportuj link do Sched lub plik .ics albo otwórz konwent z opublikowanego katalogu."
       },
       {
-        "title": "Wybierz konwent",
-        "body": "Zaimportuj jego plan albo zacznij od zera."
+        "title": "Oznacz gwiazdką, co cię interesuje",
+        "body": "Gwiazdki i przypomnienia zostają w telefonie. Gdy później zaimportujesz program ponownie, gwiazdki nie znikną."
       },
       {
-        "title": "Ułóż swój weekend",
-        "body": "Oznacz gwiazdką interesujące cię wydarzenia i ustaw przypomnienia przed ich rozpoczęciem."
+        "title": "Bądź na czas",
+        "body": "Wybierz, z jakim wyprzedzeniem ma przyjść każde przypomnienie. Przypomnienia działają nawet wtedy, gdy padnie Wi-Fi."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Organizujecie konwent?",
+      "body": "ConPaws może pokazywać wasz program, a o jego aktualność dba wasza własna ekipa.",
+      "steps": [
+        {
+          "title": "Pomożemy wam zacząć",
+          "body": "Staff ConPaws dodaje wasz konwent i zaprasza osobę prowadzącą. Ta osoba zaprasza resztę ekipy."
+        },
+        {
+          "title": "Edytować prywatnie",
+          "body": "Wydarzenia, godziny, sale i opis mogą się zmieniać tak, że nikt z zewnątrz tego nie widzi."
+        },
+        {
+          "title": "Opublikować, gdy wszystko gotowe",
+          "body": "Uczestnicy widzą ostatni opublikowany program. Szkice pozostają prywatne."
+        }
+      ],
+      "link": "Napiszcie do nas"
+    }
   },
   "faq": {
     "title": "Pytania i odpowiedzi",
@@ -162,7 +183,7 @@
       {
         "id": "launch-timing",
         "q": "Kiedy premiera?",
-        "a": "Beta otwiera się najpierw dla listy oczekujących, iOS i Android razem. Zapisz się powyżej, a dostaniesz jednego maila, gdy twoje zaproszenie będzie gotowe."
+        "a": "Beta otwiera się najpierw dla listy oczekujących, iOS i Android razem. Zapisz się powyżej, a damy ci znać e-mailem, gdy twoje zaproszenie będzie gotowe."
       },
       {
         "q": "Kto to robi?",
@@ -172,7 +193,7 @@
   },
   "cta": {
     "title": "Zabierz konwentowy weekend ze sobą",
-    "body": "Dołącz do listy oczekujących i potwierdź adres e-mail. Gdy ruszy beta, wyślemy ci jedną wiadomość z zaproszeniem."
+    "body": "Dołącz do listy oczekujących i potwierdź adres e-mail. Gdy ruszy beta, wyślemy ci zaproszenie. Do tego czasu rzadko wysyłamy aktualności."
   },
   "footer": {
     "copyright": "© {year} ConPaws od",
@@ -217,10 +238,10 @@
     "cards": [
       {
         "title": "Teraz nic nie musisz robić",
-        "body": "Twoje miejsce jest zarezerwowane. Nie napiszemy ponownie, dopóki beta naprawdę się nie otworzy."
+        "body": "Twoje miejsce jest zarezerwowane. Damy ci znać e-mailem, gdy ruszy beta. Do tego czasu rzadko wysyłamy aktualności."
       },
       {
-        "title": "Jeden e-mail z zaproszeniem",
+        "title": "E-mail z twoim zaproszeniem",
         "body": "Gdy ruszą testy na TestFlight i Play, dostaniesz link — iOS i Android razem."
       },
       {
@@ -296,97 +317,6 @@
     "title": "Wciąż w budowie",
     "body": "Beta rusza dla osób z listy oczekujących. Map, Dealers Den i ConPaws+ nie ma jeszcze w aplikacji.",
     "link": "Czytaj aktualności"
-  },
-  "roles": {
-    "title": "Kto co robi",
-    "blurb": "Uczestnicy mają swój plan w telefonie. O tym, co pokazuje publiczny program, decydują organizatorzy, osoby publikujące i admini katalogu.",
-    "hubTitle": "Jak działa ConPaws",
-    "hubBody": "Wybierz swoją rolę. Aplikacja na telefon nie ma wspólnego logowania z katalogiem, bo uczestnik nigdy nie potrzebuje konta.",
-    "back": "Wszystkie role",
-    "related": "Pozostałe role",
-    "waitlistCta": "Dołącz do listy oczekujących",
-    "items": [
-      {
-        "title": "Uczestnicy",
-        "summary": "Zaplanuj weekend w telefonie, nawet bez zasięgu.",
-        "lede": "Nie potrzebujesz konta. Zaimportuj program, oznacz gwiazdką to, co cię interesuje, a przypomnienia zostaną z tobą, nawet gdy padnie Wi-Fi.",
-        "steps": [
-          {
-            "title": "Wczytaj program konwentu",
-            "body": "Zaimportuj link do Sched lub plik .ics albo otwórz konwent z opublikowanego katalogu."
-          },
-          {
-            "title": "Oznacz gwiazdką, co cię interesuje",
-            "body": "Gwiazdki i przypomnienia zostają w telefonie. Gdy później zaimportujesz program ponownie, gwiazdki nie znikną."
-          },
-          {
-            "title": "Rzuć okiem i ruszaj",
-            "body": "Ekran główny, ekran blokady i Apple Watch korzystają z tego samego zapisanego programu."
-          }
-        ],
-        "limit": "Map, Dealers Den i ConPaws+ jeszcze nie ma. Nie potrzebujesz ConPaws, żeby być na konwencie. Aplikacja nie sprzedaje biletów i nie zastępuje strony konwentu ani conbooka."
-      },
-      {
-        "title": "Organizatorzy",
-        "summary": "Wasza ekipa edytuje wasz konwent. Nie jesteście staffem ConPaws.",
-        "lede": "Staff ConPaws tworzy organizację, podpina konwent i zaprasza osobę prowadzącą. Ta osoba zaprasza resztę ekipy. Widzą tylko waszą organizację.",
-        "steps": [
-          {
-            "title": "Dostać zaproszenie",
-            "body": "Nie ma publicznego zapisu. Osoba prowadząca dostaje zaproszenie, a potem zaprasza ownerów i edytorów ekipy."
-          },
-          {
-            "title": "Edytować swój konwent",
-            "body": "Ownerzy i edytorzy organizacji aktualizują opis i program konwentów, które są do nich podpięte."
-          },
-          {
-            "title": "Zostać w swojej organizacji",
-            "body": "Nie widzicie innych organizacji, ról platformy ani cudzych konwentów."
-          }
-        ],
-        "limit": "Slug jest unikalny w całym katalogu, więc ekipa nie może go zmienić. Robi to staff ConPaws."
-      },
-      {
-        "title": "Publikacja",
-        "summary": "Uczestnicy widzą ostatni opublikowany program. Szkice pozostają prywatne.",
-        "lede": "Aplikacja i ta strona czytają tylko opublikowane kopie. Szkic zostaje w konsoli, aż ktoś z dostępem do tego konwentu go opublikuje.",
-        "steps": [
-          {
-            "title": "Edytować prywatnie",
-            "body": "Wydarzenia, godziny, sale i opis mogą się zmieniać tak, że nikt z zewnątrz tego nie widzi."
-          },
-          {
-            "title": "Opublikować kopię",
-            "body": "Publikacja zapisuje publiczną kopię, która potem się nie zmienia."
-          },
-          {
-            "title": "Opublikować ponownie",
-            "body": "Aplikacja trzyma poprzednią publiczną kopię, aż pojawi się nowsza. Nieudana publikacja nie ujawnia szkicu."
-          }
-        ],
-        "limit": "Publiczna linia, „Dodane przez zespół ConPaws” albo „Dodane przez organizatorów konwentu”, zmienia się przy następnej publikacji, nie wtedy, gdy szkic jest otwarty."
-      },
-      {
-        "title": "Admini katalogu",
-        "summary": "Ownerzy i edytorzy platformy prowadzą katalog. Zewnętrzni gospodarze nie stają się tu staffem.",
-        "lede": "Staff tworzy organizacje, podpina konwent i zaprasza osobę prowadzącą. Member platformy nie ma uprawnień do całego katalogu.",
-        "steps": [
-          {
-            "title": "Pracować w całym katalogu",
-            "body": "Ownerzy i edytorzy mogą. Konto member nie."
-          },
-          {
-            "title": "Oddać konwent ekipie",
-            "body": "Utwórz organizację, podpnij konwent i zaproś osobę prowadzącą jako ownera organizacji. Ta osoba zaprasza własnych edytorów."
-          },
-          {
-            "title": "Nie robić z gospodarzy staffu",
-            "body": "Zewnętrzny organizator dołącza jako owner albo edytor organizacji, nie jako owner albo edytor platformy."
-          }
-        ],
-        "limit": "Ta strona wyjaśnia rolę. To nie jest wejście. Zaproszeń, kodów i adresu konsoli tu nie publikujemy."
-      }
-    ]
   },
   "catalog": {
     "indexTitle": "Opublikowane programy",

@@ -18,7 +18,6 @@ describe("static Open Graph cards", () => {
 
   it("uses the exact English page copy", () => {
     const home = cards.find((card) => card.file === "home.png");
-    const how = cards.find((card) => card.file === "how.png");
     const schedules = cards.find((card) => card.file === "schedules.png");
     const company = cards.find((card) => card.file === "company.png");
     expect(home).toMatchObject({
@@ -30,13 +29,6 @@ describe("static Open Graph cards", () => {
       caption: en.showcase.note,
       preview: "lock-screen.webp",
     });
-    expect(how).toMatchObject({
-      title: en.roles.hubTitle,
-      body: "Pick the job you have.",
-      preview: "plan.webp",
-      items: [],
-    });
-    expect(en.roles.hubBody.startsWith("Pick the job you have.")).toBe(true);
     expect(schedules).toMatchObject({
       title: en.catalog.indexTitle,
       body: en.catalog.indexBody,

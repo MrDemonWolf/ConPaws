@@ -26,7 +26,8 @@
     "closeMenu": "Sulje navigointi",
     "updates": "Päivitykset",
     "how": "Näin se toimii",
-    "schedules": "Ohjelmat"
+    "schedules": "Ohjelmat",
+    "download": "Lataa"
   },
   "appearance": {
     "label": "Ulkoasu",
@@ -123,22 +124,42 @@
       "tapahtumaa yhdessä sovelluksessa"
     ]
   },
-  "steps": {
-    "title": "Näin suunnittelet viikonloppusi",
-    "items": [
+  "how": {
+    "title": "Miten ConPaws toimii",
+    "blurb": "Suunnittele viikonloppu puhelimellasi, vaikka kenttää ei olisi.",
+    "steps": [
       {
-        "title": "Lataa",
-        "body": "Ilmainen iOS:lle ja Androidille julkaisussa."
+        "title": "Tuo ohjelma",
+        "body": "Tuo Sched-linkki tai .ics-tiedosto tai avaa con julkaistusta luettelosta."
       },
       {
-        "title": "Valitse tapahtumasi",
-        "body": "Tuo sen ohjelma tai aloita tyhjästä."
+        "title": "Merkitse suosikkisi tähdellä",
+        "body": "Tähdet ja muistutukset pysyvät puhelimessasi. Kun tuot ohjelman myöhemmin uudelleen, tähdet pysyvät paikoillaan."
       },
       {
-        "title": "Kokoa viikonloppusi",
-        "body": "Merkitse kiinnostavat ohjelmanumerot tähdellä ja aseta muistutukset ennen niiden alkua."
+        "title": "Ehdi ajoissa paikalle",
+        "body": "Valitse, kuinka paljon ennen alkua kukin muistutus tulee. Muistutukset toimivat, vaikka Wi-Fi katkeaisi."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Järjestättekö conia?",
+      "body": "Ohjelmanne voi olla ConPawsissa, ja oma tiiminne pitää sen ajan tasalla.",
+      "steps": [
+        {
+          "title": "Autamme teidät alkuun",
+          "body": "ConPawsin henkilökunta lisää coninne ja kutsuu vetäjänne. Vetäjä kutsuu muun tiimin."
+        },
+        {
+          "title": "Muokkaa yksityisesti",
+          "body": "Tapahtumat, ajat, salit ja kuvaus voivat muuttua niin, ettei kukaan ulkopuolinen näe sitä."
+        },
+        {
+          "title": "Julkaise, kun ohjelma on valmis",
+          "body": "Kävijät näkevät viimeksi julkaisemanne ohjelman. Luonnokset pysyvät yksityisinä."
+        }
+      ],
+      "link": "Ota yhteyttä"
+    }
   },
   "faq": {
     "title": "Kysymyksiä ja vastauksia",
@@ -162,7 +183,7 @@
       {
         "id": "launch-timing",
         "q": "Milloin se julkaistaan?",
-        "a": "Beta avautuu ensin jonotuslistalle, iOS ja Android yhtä aikaa. Liity yllä, niin saat yhden sähköpostin kun kutsusi on valmis."
+        "a": "Beta avautuu ensin jonotuslistalle, iOS ja Android yhtä aikaa. Liity yllä, niin lähetämme sinulle sähköpostia, kun kutsusi on valmis."
       },
       {
         "q": "Kuka sen tekee?",
@@ -172,7 +193,7 @@
   },
   "cta": {
     "title": "Ota con-viikonloppu mukaasi",
-    "body": "Liity jonotuslistalle ja vahvista sähköpostiosoitteesi. Kun beta alkaa, lähetämme sinulle yhden kutsuviestin sähköpostitse."
+    "body": "Liity jonotuslistalle ja vahvista sähköpostiosoitteesi. Kun beta avautuu, lähetämme sinulle kutsun. Sitä ennen kuulet meistä vain harvoin."
   },
   "footer": {
     "copyright": "© {year} ConPaws –",
@@ -217,10 +238,10 @@
     "cards": [
       {
         "title": "Nyt ei tarvitse tehdä mitään",
-        "body": "Paikkasi on varattu. Emme lähetä sähköpostia uudelleen ennen kuin beta on oikeasti auki."
+        "body": "Paikkasi on varattu. Lähetämme sinulle sähköpostia, kun beta avautuu. Sitä ennen kuulet meistä vain harvoin."
       },
       {
-        "title": "Yksi kutsuviesti",
+        "title": "Kutsuviestisi",
         "body": "Kun TestFlight- ja Play-testaus alkaa, saat linkin — iOS ja Android yhtä aikaa."
       },
       {
@@ -296,97 +317,6 @@
     "title": "Vielä kehitteillä",
     "body": "Beta avautuu jonotuslistan kautta. Karttoja, Dealers Deniä ja ConPaws+:aa ei vielä ole sovelluksessa.",
     "link": "Lue päivitykset"
-  },
-  "roles": {
-    "title": "Kuka tekee mitä",
-    "blurb": "Kävijät pitävät suunnitelmansa puhelimessa. Con-tiimit, julkaisijat ja luettelon ylläpitäjät päättävät, mitä julkisessa ohjelmassa lukee.",
-    "hubTitle": "Miten ConPaws toimii",
-    "hubBody": "Valitse oma tehtäväsi. Puhelinsovelluksella ja luettelolla ei ole yhteistä kirjautumista, koska kävijä ei koskaan tarvitse tiliä.",
-    "back": "Kaikki roolit",
-    "related": "Muut työt",
-    "waitlistCta": "Liity jonotuslistalle",
-    "items": [
-      {
-        "title": "Kävijät",
-        "summary": "Suunnittele viikonloppu puhelimellasi, vaikka kenttää ei olisi.",
-        "lede": "Et tarvitse tiliä. Tuo ohjelma ja merkitse tähdellä, mitä haluat nähdä. Muistutukset toimivat, vaikka Wi-Fi katkeaisi.",
-        "steps": [
-          {
-            "title": "Tuo ohjelma",
-            "body": "Tuo Sched-linkki tai .ics-tiedosto tai avaa con julkaistusta luettelosta."
-          },
-          {
-            "title": "Merkitse suosikkisi tähdellä",
-            "body": "Tähdet ja muistutukset pysyvät puhelimessasi. Kun tuot ohjelman myöhemmin uudelleen, tähdet pysyvät paikoillaan."
-          },
-          {
-            "title": "Vilkaise ja jatka matkaa",
-            "body": "Koti-valikko, lukittu näyttö ja Apple Watch käyttävät samaa tallennettua ohjelmaa."
-          }
-        ],
-        "limit": "Karttoja, Dealers Deniä ja ConPaws+:aa ei vielä ole. ConPawsia ei tarvita osallistumiseen. Se ei myy lippuja eikä korvaa conin omaa sivua tai conbookia."
-      },
-      {
-        "title": "Con-tiimit",
-        "summary": "Tiiminne muokkaa omaa conianne. Ette ole ConPawsin henkilökuntaa.",
-        "lede": "ConPawsin henkilökunta luo organisaation, liittää conin ja kutsuu vetäjän. Hän kutsuu muun tiimin. He näkevät vain oman organisaationsa.",
-        "steps": [
-          {
-            "title": "Saa kutsu",
-            "body": "Julkista ilmoittautumista ei ole. Vetäjä saa kutsun ja kutsuu sitten tiimin ownerit ja editorit."
-          },
-          {
-            "title": "Muokkaa omaa conianne",
-            "body": "Organisaation ownerit ja editorit päivittävät kuvauksen ja ohjelman niihin coneihin, jotka on liitetty heihin."
-          },
-          {
-            "title": "Pysy omassa organisaatiossa",
-            "body": "Ette näe muita organisaatioita, alustarooleja ettekä coneja, jotka eivät ole teidän."
-          }
-        ],
-        "limit": "Slugit ovat ainutkertaisia koko luettelossa, joten tiimi ei voi vaihtaa omaansa. ConPawsin henkilökunta tekee sen."
-      },
-      {
-        "title": "Julkaisu",
-        "summary": "Kävijät näkevät viimeksi julkaisemasi ohjelman. Luonnokset pysyvät yksityisinä.",
-        "lede": "Sovellus ja tämä sivusto lukevat vain julkaistuja kopioita. Luonnos pysyy konsolissa, kunnes joku, jolla on pääsy siihen coniin, julkaisee sen.",
-        "steps": [
-          {
-            "title": "Muokkaa yksityisesti",
-            "body": "Tapahtumat, ajat, salit ja kuvaus voivat muuttua niin, ettei kukaan ulkopuolinen näe sitä."
-          },
-          {
-            "title": "Julkaise kopio",
-            "body": "Julkaisu kirjoittaa julkisen kopion, joka ei sen jälkeen muutu."
-          },
-          {
-            "title": "Päivitä julkaisemalla uudelleen",
-            "body": "Sovellus pitää edellisen julkisen kopion, kunnes uudempi on olemassa. Epäonnistunut julkaisu ei paljasta luonnosta."
-          }
-        ],
-        "limit": "Julkinen rivi, ”ConPawsin henkilökunnan lisäämä” tai ”Conin järjestäjien lisäämä”, vaihtuu seuraavassa julkaisussa, ei silloin kun luonnos on auki."
-      },
-      {
-        "title": "Luettelon ylläpitäjät",
-        "summary": "Alustan ownerit ja editorit hoitavat luettelon. Ulkopuolisista järjestäjistä ei tule tässä henkilökuntaa.",
-        "lede": "Henkilökunta luo organisaatioita, liittää conin ja kutsuu sen vetäjän. Alustan memberillä ei ole valtaa koko luetteloon.",
-        "steps": [
-          {
-            "title": "Työskentele koko luettelossa",
-            "body": "Ownerit ja editorit voivat. Member-tili ei voi."
-          },
-          {
-            "title": "Anna con tiimille",
-            "body": "Luo organisaatio, liitä con ja kutsu vetäjä organisaation owneriksi. Hän kutsuu omat editorinsa."
-          },
-          {
-            "title": "Älä tee järjestäjistä henkilökuntaa",
-            "body": "Ulkopuolinen järjestäjä liittyy organisaation ownerina tai editorina, ei alustan ownerina tai editorina."
-          }
-        ],
-        "limit": "Tämä sivu selittää työn. Se ei ole sisäänkäynti. Kutsuja, koodeja ja konsolin osoitetta ei julkaista tässä."
-      }
-    ]
   },
   "catalog": {
     "indexTitle": "Julkaistut ohjelmat",

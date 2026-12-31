@@ -59,6 +59,11 @@ assert(missingHtml.includes('rel="stylesheet"'), "404 styles");
 for (const [from, to] of [
   ["/en?utm_source=flyer", "/?utm_source=flyer"],
   ["/design-system", "/brand"],
+  ["/how", "/#how"],
+  ["/how/goers?utm_source=flyer", "/?utm_source=flyer#how"],
+  ["/how/runners", "/#organizers"],
+  ["/ja/how", "/ja#how"],
+  ["/es-419/how/admins", "/es-419#organizers"],
 ] as const) {
   const response = await fetch(new URL(from, origin), { redirect: "manual" });
   assert.equal(response.status, 308, from);

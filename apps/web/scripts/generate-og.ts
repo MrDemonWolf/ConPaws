@@ -5,7 +5,7 @@
 //   bun apps/web/scripts/generate-og.ts --conventions published.json
 //   bun apps/web/scripts/generate-og.ts --conventions -   # JSON list on stdin
 //
-// Writes public/og/home.png, how.png, schedules.png, and company.png, and
+// Writes public/og/home.png, schedules.png, and company.png, and
 // copies the home card to public/og.png so older shares keep resolving.
 // A conventions file is a JSON list of {slug, name, city, dates} and adds
 // public/og/c/{slug}.png. Slugs use the public catalog pattern.
@@ -156,20 +156,6 @@ export function staticCards(): OgCard[] {
       preview: "lock-screen.webp",
     },
     {
-      file: "how.png",
-      title: en.roles.hubTitle,
-      accent: null,
-      // The first sentence only. The role summaries stay on the page; a
-      // share preview is too small for four paragraphs.
-      body: firstSentence(en.roles.hubBody),
-      lines: [],
-      items: [],
-      action: null,
-      footnote: null,
-      caption: en.showcase.note,
-      preview: "plan.webp",
-    },
-    {
       file: "schedules.png",
       title: en.catalog.indexTitle,
       accent: null,
@@ -209,11 +195,6 @@ export function conventionCard(convention: PublishedConvention): OgCard {
     caption: null,
     preview: null,
   };
-}
-
-function firstSentence(value: string): string {
-  const end = value.indexOf(". ");
-  return end === -1 ? value : value.slice(0, end + 1);
 }
 
 function titleClass(card: OgCard): string {

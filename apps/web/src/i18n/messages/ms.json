@@ -26,7 +26,8 @@
     "closeMenu": "Tutup navigasi",
     "updates": "Kemas kini",
     "how": "Cara ia berfungsi",
-    "schedules": "Jadual"
+    "schedules": "Jadual",
+    "download": "Muat turun"
   },
   "appearance": {
     "label": "Rupa",
@@ -123,22 +124,42 @@
       "konvensyen dalam satu apl"
     ]
   },
-  "steps": {
-    "title": "Cara merancang hujung minggu anda",
-    "items": [
+  "how": {
+    "title": "Cara ConPaws berfungsi",
+    "blurb": "Rancang hujung minggu di telefon anda, walaupun tiada isyarat.",
+    "steps": [
       {
-        "title": "Muat turun",
-        "body": "Percuma di iOS dan Android ketika pelancaran."
+        "title": "Bawa masuk jadual",
+        "body": "Import pautan Sched atau fail .ics, atau buka konvensyen daripada katalog yang diterbitkan."
       },
       {
-        "title": "Pilih konvensyen anda",
-        "body": "Import jadualnya, atau mulakan satu dari kosong."
+        "title": "Bintangkan acara pilihan",
+        "body": "Bintang dan peringatan kekal di telefon anda. Import semula kemudian dan bintang anda tetap ada."
       },
       {
-        "title": "Bina hujung minggu anda",
-        "body": "Tandakan acara pilihan anda dengan bintang dan tetapkan peringatan sebelum acara bermula."
+        "title": "Tiba tepat pada masanya",
+        "body": "Pilih berapa awal anda mahu menerima setiap peringatan. Peringatan tetap berfungsi walaupun Wi-Fi terputus."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Menganjurkan konvensyen?",
+      "body": "ConPaws boleh memaparkan jadual anda, dan pasukan anda sendiri memastikannya sentiasa terkini.",
+      "steps": [
+        {
+          "title": "Kami bantu anda bermula",
+          "body": "Kakitangan ConPaws menambah konvensyen anda dan menjemput ketua pasukan anda. Ketua itu menjemput ahli pasukan yang lain."
+        },
+        {
+          "title": "Sunting secara peribadi",
+          "body": "Acara, masa, bilik, dan penyenaraian boleh berubah tanpa sesiapa di luar melihatnya."
+        },
+        {
+          "title": "Terbitkan apabila sedia",
+          "body": "Pengunjung melihat jadual terakhir yang anda terbitkan. Draf kekal peribadi."
+        }
+      ],
+      "link": "Hubungi kami"
+    }
   },
   "faq": {
     "title": "Soalan lazim",
@@ -162,7 +183,7 @@
       {
         "id": "launch-timing",
         "q": "Bila ia dilancarkan?",
-        "a": "Beta dibuka kepada senarai menunggu dahulu, iOS dan Android serentak. Daftar di atas dan anda akan terima satu e-mel apabila jemputan anda sedia."
+        "a": "Beta dibuka kepada senarai menunggu dahulu, iOS dan Android serentak. Daftar di atas dan kami akan menghantar e-mel apabila jemputan anda sedia."
       },
       {
         "q": "Siapa yang membinanya?",
@@ -172,7 +193,7 @@
   },
   "cta": {
     "title": "Bawa hujung minggu con bersama anda",
-    "body": "Sertai senarai menunggu dan sahkan alamat e-mel anda. Apabila beta dibuka, kami akan menghantar satu e-mel jemputan."
+    "body": "Sertai senarai menunggu dan sahkan alamat e-mel anda. Kami akan menghantar jemputan anda apabila beta dibuka. Sebelum itu, kami jarang menghantar kemas kini."
   },
   "footer": {
     "copyright": "© {year} ConPaws oleh",
@@ -217,10 +238,10 @@
     "cards": [
       {
         "title": "Tiada apa perlu dibuat sekarang",
-        "body": "Tempat anda dikekalkan. Kami tidak akan e-mel lagi sehingga beta benar-benar dibuka."
+        "body": "Tempat anda dikekalkan. Kami akan menghantar e-mel apabila beta dibuka. Sebelum itu, kami jarang menghantar kemas kini."
       },
       {
-        "title": "Satu e-mel jemputan",
+        "title": "E-mel jemputan anda",
         "body": "Apabila ujian TestFlight dan Play bermula, anda dapat pautannya — iOS dan Android serentak."
       },
       {
@@ -296,97 +317,6 @@
     "title": "Masih dalam pembangunan",
     "body": "Beta dibuka melalui senarai menunggu. Peta, Dealers Den dan ConPaws+ belum ada dalam aplikasi.",
     "link": "Baca kemas kini"
-  },
-  "roles": {
-    "title": "Siapa buat apa",
-    "blurb": "Pengunjung menyimpan rancangan mereka di telefon. Pasukan con, penerbit dan pentadbir katalog menentukan kandungan jadual awam.",
-    "hubTitle": "Cara ConPaws berfungsi",
-    "hubBody": "Pilih peranan anda. Aplikasi telefon tidak berkongsi log masuk dengan katalog, kerana pengunjung memang tidak memerlukan akaun.",
-    "back": "Semua peranan",
-    "related": "Kerja yang lain",
-    "waitlistCta": "Sertai senarai menunggu",
-    "items": [
-      {
-        "title": "Pengunjung",
-        "summary": "Rancang hujung minggu di telefon anda, walaupun tiada isyarat.",
-        "lede": "Anda tidak memerlukan akaun. Import jadual, tandakan acara pilihan anda dengan bintang, dan peringatan anda kekal walaupun Wi-Fi terputus.",
-        "steps": [
-          {
-            "title": "Bawa masuk jadual",
-            "body": "Import pautan Sched atau fail .ics, atau buka konvensyen daripada katalog yang diterbitkan."
-          },
-          {
-            "title": "Bintangkan acara pilihan",
-            "body": "Bintang dan peringatan kekal di telefon anda. Import semula kemudian dan bintang anda tetap ada."
-          },
-          {
-            "title": "Lihat sekilas, terus jalan",
-            "body": "Skrin Utama, Skrin Kunci dan Apple Watch membaca jadual tersimpan yang sama."
-          }
-        ],
-        "limit": "Peta, Dealers Den, dan ConPaws+ belum ada. Anda tidak perlukan ConPaws untuk hadir. Ia tidak menjual tiket dan tidak menggantikan tapak konvensyen atau conbook."
-      },
-      {
-        "title": "Pasukan con",
-        "summary": "Pasukan anda menyunting konvensyen anda. Anda bukan kakitangan ConPaws.",
-        "lede": "Kakitangan ConPaws mencipta organisasi, melampirkan konvensyen, dan menjemput ketua anda. Ketua itu menjemput seluruh pasukan. Mereka hanya melihat organisasi anda.",
-        "steps": [
-          {
-            "title": "Dapat jemputan",
-            "body": "Tiada pendaftaran awam. Ketua menerima jemputan, kemudian menjemput owner dan editor pasukan."
-          },
-          {
-            "title": "Sunting konvensyen anda",
-            "body": "Owner dan editor organisasi mengemas kini penyenaraian dan jadual konvensyen yang dilampirkan kepada mereka."
-          },
-          {
-            "title": "Kekal dalam organisasi anda",
-            "body": "Anda tidak melihat organisasi lain, peranan platform, atau konvensyen yang bukan milik anda."
-          }
-        ],
-        "limit": "Slug unik di seluruh katalog, jadi pasukan konvensyen tidak boleh menukarnya. Kakitangan ConPaws yang menguruskannya."
-      },
-      {
-        "title": "Penerbit",
-        "summary": "Pengunjung melihat jadual terakhir yang anda terbitkan. Draf kekal peribadi.",
-        "lede": "Aplikasi dan tapak ini hanya membaca petikan yang diterbitkan. Draf kekal di konsol sehingga seseorang yang mempunyai akses kepada konvensyen itu menerbitkannya.",
-        "steps": [
-          {
-            "title": "Sunting secara peribadi",
-            "body": "Acara, masa, bilik, dan penyenaraian boleh berubah tanpa sesiapa di luar melihatnya."
-          },
-          {
-            "title": "Terbitkan petikan",
-            "body": "Penerbitan menulis salinan awam yang tidak berubah selepas itu."
-          },
-          {
-            "title": "Terbitkan semula untuk mengemas kini",
-            "body": "Aplikasi mengekalkan petikan awam sebelumnya sehingga ada yang lebih baharu. Penerbitan yang gagal tidak mendedahkan draf."
-          }
-        ],
-        "limit": "Baris awam, “Disediakan oleh kakitangan ConPaws” atau “Disenaraikan oleh penganjur konvensyen”, berubah pada penerbitan seterusnya, bukan semasa draf masih terbuka."
-      },
-      {
-        "title": "Pentadbir katalog",
-        "summary": "Owner dan editor platform mengurus katalog. Hos luar tidak menjadi kakitangan di sini.",
-        "lede": "Kakitangan mencipta organisasi, melampirkan konvensyen, dan menjemput ketua konvensyen itu. Member platform tidak mempunyai kuasa ke atas seluruh katalog.",
-        "steps": [
-          {
-            "title": "Bekerja merentas katalog",
-            "body": "Owner dan editor boleh. Akaun member tidak boleh."
-          },
-          {
-            "title": "Serahkan konvensyen kepada pasukannya",
-            "body": "Cipta organisasi, lampirkan konvensyen, dan jemput ketua sebagai owner organisasi. Mereka menjemput editor mereka sendiri."
-          },
-          {
-            "title": "Jangan jadikan hos sebagai kakitangan",
-            "body": "Penganjur luar menyertai sebagai owner atau editor organisasi, bukan sebagai owner atau editor platform."
-          }
-        ],
-        "limit": "Halaman ini menerangkan kerja itu. Ia bukan pintu masuk. Jemputan, kod, dan alamat konsol tidak diterbitkan di sini."
-      }
-    ]
   },
   "catalog": {
     "indexTitle": "Jadual yang diterbitkan",
