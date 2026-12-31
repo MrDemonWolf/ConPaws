@@ -1,3 +1,11 @@
+//
+//  ConPawsReminderNotification.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 
 /// A panel reminder the phone filed, read back on the Watch when it is tapped.
