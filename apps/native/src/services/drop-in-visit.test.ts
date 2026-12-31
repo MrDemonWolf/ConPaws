@@ -10,6 +10,9 @@ const { update, schedule, cancel, getById, permission } = vi.hoisted(() => ({
   permission: vi.fn(),
 }));
 vi.mock("@/db/repositories/events", () => ({ update, getById }));
+vi.mock("@/db/repositories/conventions", () => ({
+  getById: async () => ({ archivedAt: null }),
+}));
 vi.mock("./notifications", () => ({
   scheduleEventReminder: schedule,
   cancelEventReminder: cancel,

@@ -489,7 +489,9 @@ async function buildAndPublishSnapshot(): Promise<boolean> {
 async function buildSnapshotAndPublish(
   nativeWidgetModule: NativeWidgetModule,
 ): Promise<boolean> {
-  const conventions = await conventionsRepo.getAll();
+  const conventions = (await conventionsRepo.getAll()).filter(
+    (convention) => !convention.archivedAt,
+  );
   const eventEntries = await Promise.all(
     conventions.map(
       async (convention) =>

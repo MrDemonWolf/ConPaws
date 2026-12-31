@@ -11,7 +11,7 @@ import {
   conventions,
 } from "@/db/schema";
 import { MAX_BACKUP_BYTES, MAX_BACKUP_ROWS } from "@/lib/backup-limits";
-import { catalogProvidedBy } from "@/lib/catalog/types";
+import { catalogProvidedBy, isDateKey } from "@/lib/catalog/types";
 import { isValidTimeZone } from "@/lib/convention-time";
 import { setScheduleAllCategories } from "@/lib/schedule-refresh-storage";
 import { resolveScheduleUrl } from "@/lib/schedule-url";
@@ -282,7 +282,13 @@ export function validateConventionRow(
   const startDate = requiredString(row, "startDate");
   const endDate = requiredString(row, "endDate");
   if (!startDate || !endDate) return { reason: "malformed" };
-  if (!isUsableInstant(startDate) || !isUsableInstant(endDate)) {
+  if (
+    !isDateKey(startDate) ||
+    !isDateKey(endDate) ||
+    !isUsableInstant(startDate) ||
+    !isUsableInstant(endDate) ||
+    endDate < startDate
+  ) {
     return { reason: "invalid-date" };
   }
 
@@ -898,7 +904,11 @@ export async function pickBackupFile(): Promise<BackupPickOutcome> {
 
     return validateImportFile(parsed);
   } finally {
-    cachedFile.delete();
+    try {
+      cachedFile.delete();
+    } catch (error) {
+      reportError(error, { scope: "data-import.cleanup" });
+    }
   }
 }
 
@@ -940,7 +950,16 @@ export function useImportData({ confirm, onOutcome }: UseImportDataOptions) {
     },
     onSuccess: (outcome) => {
       if (outcome.ok) {
-        queryClient.invalidateQueries({ queryKey: ["conventions"] });
+        // A catalog restore can merge saved panels into an already open plan.
+        for (const key of [
+          "conventions",
+          "convention",
+          "events",
+          "schedule",
+          "conventionByCatalogSlug",
+        ]) {
+          void queryClient.invalidateQueries({ queryKey: [key] });
+        }
       }
       onOutcome(outcome);
     },

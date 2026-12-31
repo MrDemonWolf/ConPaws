@@ -375,12 +375,13 @@ async function reconcileEventRemindersNow(): Promise<ReminderReconciliationResul
         staleIdentifiers.push(identifier);
       }
     }
-    await Promise.all(
+    // A late cancel must not outlive the lock and erase a newly armed request.
+    const results = await Promise.allSettled(
       staleIdentifiers.map((identifier) =>
         ExpoNotifications.cancelScheduledNotificationAsync(identifier),
       ),
     );
-    staleCancelled = staleIdentifiers.length;
+    staleCancelled = results.filter((r) => r.status === "fulfilled").length;
   } catch {
     // A later launch retries cleanup if the OS notification store is unavailable.
   }

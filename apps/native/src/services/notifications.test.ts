@@ -139,6 +139,27 @@ describe("startup reminder reconciliation", () => {
     ).toHaveBeenCalledWith("reminder-legacy");
   });
 
+  it("keeps the lock until every stale cancellation settles after a failure", async () => {
+    notificationMocks.getAllScheduledNotificationsAsync.mockResolvedValue([
+      { identifier: "reminder-failed" },
+      { identifier: "reminder-slow" },
+    ]);
+    notificationMocks.cancelScheduledNotificationAsync
+      .mockRejectedValueOnce(new Error("unavailable"))
+      .mockImplementationOnce(
+        () => new Promise<void>((resolve) => setTimeout(resolve, 10)),
+      );
+    const reconcile = reconcileEventReminders();
+    const next = vi.fn(async () => {});
+    const queued = withReminderLock(next);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(next).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(10);
+    expect((await reconcile).staleCancelled).toBe(1);
+    await queued;
+    expect(next).toHaveBeenCalledOnce();
+  });
+
   it("reschedules future reminders and removes stale identifiers without prompting", async () => {
     eventRepoMocks.getAllWithReminders.mockResolvedValue([reminderEvent()]);
     notificationMocks.getAllScheduledNotificationsAsync.mockResolvedValue([

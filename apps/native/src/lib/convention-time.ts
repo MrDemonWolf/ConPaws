@@ -118,31 +118,24 @@ export function overlappingEventIds(
 ): Set<string> {
   const conflicting = new Set<string>();
 
-  // ponytail: personal schedules are small; replace with a sweep line if that changes.
-  for (let index = 0; index < events.length; index++) {
-    const event = events[index];
-    if (!event?.endTime) continue;
+  const intervals: { id: string; start: number; end: number }[] = [];
+  for (const event of events) {
+    if (!event.endTime) continue;
     const start = Date.parse(event.startTime);
     const end = Date.parse(event.endTime);
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start)
       continue;
-
-    for (let otherIndex = index + 1; otherIndex < events.length; otherIndex++) {
-      const other = events[otherIndex];
-      if (!other?.endTime) continue;
-      const otherStart = Date.parse(other.startTime);
-      const otherEnd = Date.parse(other.endTime);
-      if (
-        Number.isFinite(otherStart) &&
-        Number.isFinite(otherEnd) &&
-        otherEnd > otherStart &&
-        start < otherEnd &&
-        otherStart < end
-      ) {
-        conflicting.add(event.id);
-        conflicting.add(other.id);
-      }
+    intervals.push({ id: event.id, start, end });
+  }
+  intervals.sort((a, b) => a.start - b.start);
+  // Earlier intervals still running beside the longest one are already marked.
+  let latest: (typeof intervals)[number] | undefined;
+  for (const interval of intervals) {
+    if (latest && interval.start < latest.end) {
+      conflicting.add(latest.id);
+      conflicting.add(interval.id);
     }
+    if (!latest || interval.end > latest.end) latest = interval;
   }
 
   return conflicting;
