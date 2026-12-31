@@ -105,12 +105,71 @@ describe("api.conpaws.com", () => {
       "/v1/editions/demo-id/schedule/9007199254740993",
       "/v1/editions/demo-id/schedule/%32",
       "/v1/editions/%64emo-id/schedule/2",
+      "/v1/editions/demo,id/schedule/2",
+      `/v1/editions/${"a".repeat(1025)}/schedule/2`,
       "/v1/conventions/demo%2Dcon",
       "/v1/conventions/demo%2Dcon/schedule",
     ])
       expect((await app.request(path, {}, bindings)).status).toBe(404);
     expect(calls).toHaveLength(0);
   });
+
+  it("accepts the largest taggable edition ID and safe revision", async () => {
+    const { database, calls } = fakeD1([]);
+    const id = "a".repeat(1024);
+    const response = await app.request(
+      `/v1/editions/${id}/schedule/${Number.MAX_SAFE_INTEGER}`,
+      {},
+      env({ CATALOG_DB: database as unknown as D1Database }),
+    );
+    expect(calls[0]?.values).toEqual([id, Number.MAX_SAFE_INTEGER]);
+    expect(response.headers.get("cache-tag")).toBe(id);
+  });
+
+  it("keeps an empty catalog distinct from a completely unreadable one", async () => {
+    const request = (rows: { snapshot_json: string }[]) =>
+      app.request(
+        "/v1/conventions",
+        {},
+        env({
+          CATALOG_DB: fakeD1(rows).database as unknown as D1Database,
+        }),
+      );
+    const empty = await request([]);
+    expect(empty.status).toBe(200);
+    expect(await empty.json()).toEqual({ version: 1, conventions: [] });
+    const unavailable = await request([
+      { snapshot_json: JSON.stringify({ ...snapshot, timezone: "Not/AZone" }) },
+    ]);
+    expect(unavailable.status).toBe(503);
+    expect(unavailable.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it.each(["missing results", "query failure"])(
+    "does not cache %s as an empty catalog",
+    async (failure) => {
+      const database = {
+        prepare: () => ({
+          all: async () => {
+            if (failure === "query failure") throw new Error("fixture failure");
+            return {};
+          },
+        }),
+      };
+      const response = await app.request(
+        "/v1/conventions",
+        {},
+        env({
+          CATALOG_DB: database as unknown as D1Database,
+        }),
+      );
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ error: "catalog_unavailable" });
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(response.headers.get("cache-tag")).toBeNull();
+      expect(response.headers.get("access-control-allow-origin")).toBe("*");
+    },
+  );
 
   it("serves one edition and its schedule by published slug", async () => {
     const { database } = fakeD1([], {
