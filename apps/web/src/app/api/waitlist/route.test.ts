@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LAUNCH } from "@/content/launch";
+import { CONSENT_COPY } from "@/lib/consent";
 
 import { POST } from "./route";
 
@@ -124,6 +125,44 @@ describe("POST /api/waitlist", () => {
     } finally {
       LAUNCH.mode = previousMode;
     }
+  });
+
+  it("returns a retryable outage without surfacing database parameters", async () => {
+    const { waitUntil } = wireWorker();
+    createDb.mockImplementationOnce(() => {
+      throw new Error("params: private");
+    });
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        success: true,
+        hostname: "conpaws.com",
+        action: "waitlist",
+      }),
+    );
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = await POST(
+      request({
+        email: "fox@example.com",
+        elapsedMs: 3000,
+        turnstileToken: "test",
+      }),
+    );
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Retry-After")).toBe("300");
+    expect(await response.text()).not.toContain("private");
+    expect(waitUntil).not.toHaveBeenCalled();
+    expect(log).toHaveBeenCalledWith("waitlist: signup failed");
+  });
+
+  it("accepts both field limits and rejects one extra character before verification", async () => {
+    const email = `${"a".repeat(64)}@${"b".repeat(60)}.${"c".repeat(60)}.${"d".repeat(62)}.test`;
+    const name = "N".repeat(32);
+    expect(email).toHaveLength(254);
+    expect((await POST(request({ email, name }))).status).toBe(503);
+    expect((await POST(request({ email: `${email}x`, name }))).status).toBe(
+      400,
+    );
+    expect((await POST(request({ email, name: `${name}x` }))).status).toBe(400);
   });
 
   it("rejects malformed signup data", async () => {
@@ -319,6 +358,7 @@ describe("POST /api/waitlist", () => {
       email: "person@example.com",
       name: "Paws",
       source: "web",
+      consentCopy: CONSENT_COPY,
       ip: "203.0.113.7",
       ipBucket: "203.0.113.7",
       country: "US",

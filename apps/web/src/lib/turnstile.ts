@@ -32,6 +32,7 @@ export async function verifyTurnstile(
   try {
     const response = await fetch(SITEVERIFY_URL, {
       method: "POST",
+      redirect: "manual",
       body,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

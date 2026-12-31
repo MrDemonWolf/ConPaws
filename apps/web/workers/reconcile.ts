@@ -33,18 +33,15 @@ export default {
       const db = createDb(env.DB);
       try {
         await syncSubscriptionStatuses(db, config);
-      } catch (error) {
+      } catch {
         // Status-query permissions or a listmonk outage must not stall the
         // independent pending-confirmation replay.
-        console.error("waitlist reconciler: status sync failed", error);
+        console.error("waitlist reconciler: status sync failed");
       }
       result = await reconcile(db, config);
-    } catch (error) {
-      // Without this the whole run vanishes: a rejected scheduled handler logs
-      // no line of its own, so a D1 outage on the initial select would look
-      // exactly like a quiet, healthy pass.
-      console.error("waitlist reconciler: pass failed", error);
-      throw error;
+    } catch {
+      // Signal cron failure without exposing Drizzle's bound parameters.
+      throw new Error("waitlist reconciler: pass failed");
     }
 
     // A non-zero failure count is the signal that signups are being lost. It is

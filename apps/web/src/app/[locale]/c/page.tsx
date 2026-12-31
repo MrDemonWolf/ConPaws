@@ -5,7 +5,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { prefixedLocales } from "@/i18n/routing";
 import { catalogIndexMetadata } from "@/lib/catalog-metadata";
 
-export const revalidate = 30;
+export const dynamic = "force-dynamic";
 
 // English stays at /c. A prefixed /en/c would be a second copy of that page.
 export const dynamicParams = false;

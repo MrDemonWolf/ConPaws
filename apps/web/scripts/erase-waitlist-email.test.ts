@@ -32,11 +32,12 @@ const WRANGLER_RESULT = (changes: number) => `🌀 Executing on local database D
 ]
 `;
 
-function apply(email: string) {
+function apply(email: string, stored = "person@example.com") {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec(`CREATE TABLE waitlist (
     email text primary key,
     status text,
+    sync_error text default 'diagnostic containing metadata',
     confirmed_at integer,
     erased_at integer,
     name text,
@@ -57,14 +58,14 @@ function apply(email: string) {
       ) VALUES (?, 'pending', 1, 'Paws', '203.0.113.7', '203.0.113.7', 'agent',
         'US', 'https://conpaws.com', 'web', 'post', 'launch')`,
     )
-    .run("person@example.com");
+    .run(stored);
   const statement = eraseSql(email).replace(/;\s*$/, "");
   const changes = Number(sqlite.prepare(statement).run().changes);
   const row = sqlite
     .prepare(
-      "SELECT status, name, ip, erased_at, confirmed_at FROM waitlist WHERE email = 'person@example.com'",
+      "SELECT status, name, ip, erased_at, confirmed_at, sync_error FROM waitlist WHERE email = ?",
     )
-    .get();
+    .get(stored);
   return { changes, row };
 }
 
@@ -93,6 +94,7 @@ describe("erase-waitlist-email", () => {
       name: "",
       ip: null,
       confirmed_at: null,
+      sync_error: null,
     });
     expect(erased.row?.erased_at).toEqual(expect.any(Number));
 
@@ -101,6 +103,12 @@ describe("erase-waitlist-email", () => {
       status: "pending",
       name: "Paws",
     });
+  });
+
+  it("erases an apostrophe address accepted at signup and still rejects SQL fragments", () => {
+    const { email } = parseEraseArgs(["O'Fox@example.com"]);
+    expect(apply(email, "o'fox@example.com").changes).toBe(1);
+    expect(() => parseEraseArgs(["x';--@example.com"])).toThrow(/Usage/);
   });
 
   it("reads wrangler's change count and rejects a silent no-op", () => {

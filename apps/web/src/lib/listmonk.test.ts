@@ -38,7 +38,16 @@ describe("readListmonkConfig", () => {
   });
 
   it("returns null when the list id is not a positive integer", () => {
-    for (const value of ["not-a-number", "0", "-1", "9007199254740993"]) {
+    for (const value of [
+      "not-a-number",
+      "0",
+      "-1",
+      "9007199254740993",
+      "3e1",
+      "0x3",
+      "03",
+      " 3",
+    ]) {
       expect(
         readListmonkConfig({ ...COMPLETE_ENV, LISTMONK_LIST_ID: value }),
       ).toBeNull();
@@ -112,6 +121,7 @@ describe("sendDoubleOptIn", () => {
 
     const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://lists.mrdemonwolf.com/api/subscribers");
+    expect(init.redirect).toBe("manual");
     expect((init.headers as Record<string, string>).authorization).toBe(
       "token conpaws-web:token",
     );
@@ -225,6 +235,7 @@ describe("fetchConfirmedCount", () => {
 
     const [url] = fetchSpy.mock.calls[0] as [string];
     expect(url).toBe("https://lists.mrdemonwolf.com/api/lists/3");
+    expect(fetchSpy.mock.calls[0]?.[1]?.redirect).toBe("manual");
   });
 
   it("ignores subscriber_count, which counts unconfirmed and deleted rows", async () => {
@@ -281,7 +292,8 @@ describe("fetchListSubscribers", () => {
     const emails = await fetchListSubscribers(CONFIG, "unsubscribed");
     expect(emails).toHaveLength(101);
     expect(fetchSpy).toHaveBeenCalledTimes(2);
-    for (const [url] of fetchSpy.mock.calls) {
+    for (const [url, init] of fetchSpy.mock.calls) {
+      expect(init?.redirect).toBe("manual");
       const parsed = new URL(String(url));
       expect(parsed.pathname).toBe("/api/subscribers");
       expect(parsed.searchParams.get("list_id")).toBe("3");

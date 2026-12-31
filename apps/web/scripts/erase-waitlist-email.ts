@@ -6,6 +6,7 @@
  * run --remote without the owner's approval.
  */
 import { spawnSync } from "node:child_process";
+import { z } from "zod";
 
 const EMAIL = /^[^\s'";]+@[^\s'";]+\.[^\s'";]+$/;
 
@@ -13,7 +14,11 @@ export function parseEraseArgs(args: readonly string[]) {
   const remote = args.includes("--remote");
   const positional = args.filter((arg) => !arg.startsWith("--"));
   const email = positional[0]?.trim().toLowerCase();
-  if (positional.length !== 1 || !email || !EMAIL.test(email)) {
+  if (
+    positional.length !== 1 ||
+    !email ||
+    (!EMAIL.test(email) && !z.email().safeParse(email).success)
+  ) {
     throw new Error(
       "Usage: bun scripts/erase-waitlist-email.ts email@example.com [--remote]",
     );
@@ -29,7 +34,7 @@ export function parseEraseArgs(args: readonly string[]) {
 /** One UPDATE. The address is escaped for a single-quoted SQL literal. */
 export function eraseSql(email: string) {
   const escapedEmail = email.replaceAll("'", "''");
-  return `UPDATE waitlist SET status = 'unsubscribed', confirmed_at = NULL, erased_at = unixepoch() * 1000, name = '', ip = NULL, ip_bucket = NULL, user_agent = NULL, country = NULL, referer = NULL, utm_source = NULL, utm_medium = NULL, utm_campaign = NULL WHERE email = '${escapedEmail}';`;
+  return `UPDATE waitlist SET status = 'unsubscribed', confirmed_at = NULL, sync_error = NULL, erased_at = unixepoch() * 1000, name = '', ip = NULL, ip_bucket = NULL, user_agent = NULL, country = NULL, referer = NULL, utm_source = NULL, utm_medium = NULL, utm_campaign = NULL WHERE email = '${escapedEmail}';`;
 }
 
 /**

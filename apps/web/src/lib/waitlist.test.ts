@@ -37,6 +37,7 @@ type PendingRow = {
  */
 function fakeDb(pending: PendingRow[] = [], claimSucceeds = true) {
   const updates: Array<Record<string, unknown>> = [];
+  const predicates: unknown[] = [];
   let limit = 0;
   let selectWhere: unknown;
   let orderByValue: unknown;
@@ -48,7 +49,8 @@ function fakeDb(pending: PendingRow[] = [], claimSucceeds = true) {
           updates.push(values);
         };
         return {
-          where: () => {
+          where: (condition: unknown) => {
+            predicates.push(condition);
             record();
             // claimRow chains .returning(); syncRow awaits the where() itself.
             const result = Promise.resolve() as Promise<void> & {
@@ -86,6 +88,7 @@ function fakeDb(pending: PendingRow[] = [], claimSucceeds = true) {
   return {
     db: db as unknown as Db,
     updates,
+    predicates,
     limitUsed: () => limit,
     selectWhereUsed: () => selectWhere,
     orderByUsed: () => orderByValue,
@@ -136,6 +139,54 @@ afterEach(() => {
 });
 
 describe("syncRow", () => {
+  it("keeps missing-list evidence across an outage and subsequent conflict", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response("down", { status: 503 }))
+      .mockResolvedValueOnce(new Response(null, { status: 409 }));
+    const { db, updates } = fakeDb();
+    const row = {
+      id: "a",
+      email: "test@example.com",
+      name: "",
+      syncAttempts: 2,
+      syncError: "200: configured list 3 was not attached",
+    };
+    await syncRow(db, CONFIG, row);
+    expect(
+      await syncRow(db, CONFIG, {
+        ...row,
+        syncAttempts: 3,
+        syncError: String(updates[0]?.syncError),
+      }),
+    ).toBe(false);
+    expect(updates[1]?.syncError).toContain("was not attached");
+  });
+
+  it("does not log query parameters when recording a send fails", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("down", { status: 503 }),
+    );
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const db = {
+      update: () => ({
+        set: () => ({
+          where: async () => {
+            throw new Error("params: private");
+          },
+        }),
+      }),
+    } as unknown as Db;
+    expect(
+      await syncRow(db, CONFIG, {
+        id: "a",
+        email: "fox@example.com",
+        name: "",
+        syncAttempts: 1,
+      }),
+    ).toBe(false);
+    expect(log).toHaveBeenCalledWith("waitlist: D1 write failed");
+  });
+
   it("stamps synced_at and clears the error on success", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       Response.json({ data: { lists: [{ id: 3 }] } }),
@@ -256,6 +307,41 @@ describe("syncRow", () => {
 });
 
 describe("reconcile", () => {
+  it("rechecks suppression on both the claim and the late result write", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("down", { status: 503 }),
+    );
+    const { db, predicates } = fakeDb([
+      { id: "a", email: "test@example.com", name: "", syncAttempts: 1 },
+    ]);
+    await reconcile(db, CONFIG);
+    expect(predicates).toHaveLength(2);
+    for (const filter of predicates) {
+      const { columns, values } = describePredicate(filter);
+      expect(columns).toEqual(
+        expect.arrayContaining(["erased_at", "status", "sync_attempts"]),
+      );
+      expect(values).toContain("pending");
+    }
+    // The claim compares the count it read; the result write must compare the
+    // claimed count, or a successful send is never recorded and is sent again.
+    const [claim, result] = predicates.map((p) => describePredicate(p).values);
+    expect(claim).toContain(1);
+    expect(claim).not.toContain(2);
+    expect(result).toContain(2);
+    expect(result).not.toContain(1);
+  });
+  it("observes the same minimum resend delay as the signup form", async () => {
+    const { db, selectWhereUsed } = fakeDb();
+    await reconcile(db, CONFIG);
+    const cutoffs = describePredicate(selectWhereUsed()).values.filter(
+      (v): v is Date => v instanceof Date,
+    );
+    expect(Math.max(...cutoffs.map((v) => v.getTime()))).toBeLessThanOrEqual(
+      Date.now() - RESEND_COOLDOWN_MS,
+    );
+  });
+
   it("replays every pending row and reports the tally", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
@@ -381,6 +467,7 @@ describe("reconcile", () => {
     expect(writes[0]).toMatchObject({
       status: "unsubscribed",
       name: "",
+      syncError: null,
       confirmedAt: null,
       ip: null,
       ipBucket: null,

@@ -5,15 +5,17 @@ import { z } from "zod";
 /** Public read of api.conpaws.com. The website does not keep a second catalog. */
 export const PUBLIC_CATALOG_ORIGIN = "https://api.conpaws.com";
 
-const slugSchema = z.string().regex(PUBLIC_CATALOG_SLUG);
+const slugSchema = z.string().min(2).max(96).regex(PUBLIC_CATALOG_SLUG);
+
+const wallMinute = z.iso.datetime({ local: true, precision: -1 }).length(16);
 
 const sessionSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   description: z.string(),
   room: z.string(),
-  startsAt: z.string(),
-  endsAt: z.string(),
+  startsAt: wallMinute,
+  endsAt: wallMinute,
   status: z.enum(["scheduled", "cancelled"]),
 });
 
@@ -58,7 +60,8 @@ export function appFindLink(slug: string): string | null {
 async function readJson(path: string): Promise<CatalogRead<unknown>> {
   try {
     const response = await fetch(`${catalogOrigin()}${path}`, {
-      next: { revalidate: 30 },
+      // OpenNext serves a read-only build cache. The API owns the 30s cache.
+      cache: "no-store",
       // A slow API should reach the fallback, not hold the page open.
       signal: AbortSignal.timeout(5000),
     });

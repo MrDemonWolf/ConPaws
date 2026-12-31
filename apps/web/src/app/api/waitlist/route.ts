@@ -136,6 +136,16 @@ function unavailable() {
 }
 
 export async function POST(request: Request) {
+  try {
+    return await signup(request);
+  } catch {
+    // Drizzle errors can include the bound email and other consent data.
+    console.error("waitlist: signup failed");
+    return unavailable();
+  }
+}
+
+async function signup(request: Request) {
   if (LAUNCH.mode !== "waitlist") return unavailable();
 
   // Bound the read before anything parses it. Zod's field caps are applied to
