@@ -64,6 +64,10 @@ describe("reminder notification contract", () => {
     );
     expect(delegate).toContain("UNNotificationDefaultActionIdentifier");
     expect(delegate).toContain("ConPawsReminderNotification.link(");
+    // Off the main actor, watchOS can stop the app as the tap finishes.
+    expect(delegate).not.toMatch(
+      /nonisolated func userNotificationCenter\([^)]*didReceive/,
+    );
     // Without it watchOS silences a reminder while the app is frontmost.
     expect(delegate).toContain("willPresent notification: UNNotification");
     // Pushed onto the same path a complication link sets, after waiting
