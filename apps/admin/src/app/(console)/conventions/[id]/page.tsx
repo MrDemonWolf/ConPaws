@@ -228,6 +228,7 @@ export default async function ConventionWorkspacePage({
     isSessionError && query.session === eventId ? fieldError(name) : undefined;
   const pageError =
     messageForKey(errorMessages, errorKey) ?? adminErrorMessage(errorKey);
+  const summaryInvalid = errorKey === "publish-invalid";
   const showLiveRevision =
     isLive &&
     (query.published === String(currentRevision) ||
@@ -267,7 +268,11 @@ export default async function ConventionWorkspacePage({
           )
         }
       />
-      {pageError ? <Banner tone="error">{pageError}</Banner> : null}
+      {pageError ? (
+        <Banner tone="error">
+          <span id="convention-error">{pageError}</span>
+        </Banner>
+      ) : null}
       {showLiveRevision ? (
         <Banner tone="success">
           Revision v{currentRevision} is the current published revision.
@@ -337,7 +342,7 @@ export default async function ConventionWorkspacePage({
             <details
               open={
                 !convention.sourceVerifiedAt ||
-                (!isSessionError && Boolean(pageError)) ||
+                (!isSessionError && !summaryInvalid && Boolean(pageError)) ||
                 saved === "details"
               }
               className="group/details"
@@ -674,6 +679,10 @@ export default async function ConventionWorkspacePage({
                 />
                 <Field
                   name="summary"
+                  aria-invalid={summaryInvalid || undefined}
+                  aria-describedby={
+                    summaryInvalid ? "convention-error" : undefined
+                  }
                   label="Change summary"
                   placeholder="Corrected room and added two sessions"
                   required

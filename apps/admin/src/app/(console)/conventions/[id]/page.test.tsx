@@ -82,6 +82,57 @@ describe("schedule validation feedback", () => {
     endsAtTime: "00:15",
   };
 
+  it("links the invalid publication summary to its error and keeps the hint", async () => {
+    catalog.exec("UPDATE conventions SET source_verified_at = '2026-01-01'");
+    const html = await render({ error: "publish-invalid" });
+    expect(html.match(/<details[^>]*>/)?.[0]).not.toContain('open=""');
+    const field = html.match(/<input [^>]*name="summary"[^>]*>/)?.[0];
+    expect(field).toContain('aria-invalid="true"');
+    const ids = field?.match(/aria-describedby="([^"]+)"/)?.[1]?.split(" ");
+    expect(ids).toHaveLength(2);
+    for (const id of ids ?? []) expect(html).toContain(`id="${id}"`);
+  });
+
+  it("saves exact session limits and rejects each extra character without a write", async () => {
+    const limits = {
+      title: "T".repeat(140),
+      room: "R".repeat(100),
+      description: `${"A".repeat(499)}\r\n${"B".repeat(500)}`,
+    };
+    const edit = {
+      ...overnight,
+      ...limits,
+      eventId: "11",
+      eventUpdatedAt: "0",
+      conventionUpdatedAt: "0",
+    };
+    expect(await redirectOf(() => updateScheduleEvent(form(edit)))).toContain(
+      "?saved=session",
+    );
+    const saved = () =>
+      catalog.rows<{ updated_at: number }>(
+        "SELECT * FROM schedule_events WHERE id = '11'",
+      )[0];
+    const before = saved();
+    expect(before).toMatchObject({
+      ...limits,
+      description: limits.description.replace("\r\n", "\n"),
+    });
+    const updatedAt = String(before?.updated_at);
+    for (const [field, value] of Object.entries(limits)) {
+      const oversized = form({
+        ...edit,
+        eventUpdatedAt: updatedAt,
+        conventionUpdatedAt: updatedAt,
+        [field]: `${value}X`,
+      });
+      expect(await redirectOf(() => updateScheduleEvent(oversized))).toContain(
+        `?error=invalid-event&field=${field}&session=11`,
+      );
+      expect(saved()).toEqual(before);
+    }
+  });
+
   it("keeps both local dates, minutes and edit values for an overnight session", async () => {
     const pasted = {
       ...overnight,
