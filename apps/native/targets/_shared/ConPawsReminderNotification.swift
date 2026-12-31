@@ -43,7 +43,7 @@ enum ConPawsReminderNotification {
     return .event(conventionID: conventionID, eventID: eventID)
   }
 
-  /// The stack a tapped reminder pushes, while the phone's plan holds the
+  /// The stack a tapped reminder pushes, while the phone's schedule holds the
   /// panel. The phone files reminders, so this is always the phone's own
   /// screen: `.event` would look the panel up in a downloaded convention when
   /// the Watch is showing one. A panel removed on the phone, or one in a
@@ -52,8 +52,13 @@ enum ConPawsReminderNotification {
   /// complication link does.
   static func path(for link: ConPawsWatchLink, in phone: ConPawsSnapshot) -> [WatchRoute]? {
     guard case .event(let conventionID, let eventID) = link else { return nil }
-    let path = WatchRoute.pruned([.phoneEvent(conventionID: conventionID, eventID: eventID)], against: phone)
-    return path.isEmpty ? nil : path
+    // The phone also takes a reminder on a panel that was never saved. Its
+    // screen is the option's, which offers to add it.
+    let screens: [WatchRoute] = [
+      .phoneEvent(conventionID: conventionID, eventID: eventID),
+      .option(conventionID: conventionID, eventID: eventID),
+    ]
+    return screens.first { !WatchRoute.pruned([$0], against: phone).isEmpty }.map { [$0] }
   }
 }
 

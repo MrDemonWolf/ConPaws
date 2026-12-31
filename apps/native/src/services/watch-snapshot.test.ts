@@ -284,6 +284,18 @@ describe("selectWatchOptions when more qualify than are sent", () => {
     expect(WATCH_OPTIONS_PER_HOUR).toBe(5);
   });
 
+  it("always sends an unsaved panel that has a reminder", () => {
+    const last = crowded.length - 1;
+    const events = crowded.map((event, index) =>
+      index === last ? { ...event, reminderMinutes: 0 } : event,
+    );
+    const ids = (from: typeof events) =>
+      selectWatchOptions(from, NOW, "UTC").map((event) => event.id);
+    expect(ids(crowded)).not.toContain(events[last]?.id);
+    expect(ids(events)).toContain(events[last]?.id);
+    expect(ids(events)).toHaveLength(WATCH_OPTIONS_LIMIT);
+  });
+
   it("cuts the hours in the convention's zone", () => {
     // Kolkata is UTC+5:30: 15:20 UTC is 20:50 local, so the local hour
     // started at 14:30 UTC and the next one at 15:30.

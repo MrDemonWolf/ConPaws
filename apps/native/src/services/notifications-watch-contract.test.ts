@@ -69,7 +69,7 @@ describe("reminder notification contract", () => {
     // Pushed onto the same path a complication link sets, after waiting
     // for a cold launch's schedule, not presented over it. The phone's own
     // screen and plan, even while the Watch shows a downloaded convention.
-    expect(watchReader).toContain("WatchRoute.pruned([.phoneEvent(");
+    expect(watchReader).toContain(".phoneEvent(conventionID: conventionID");
     expect(content).toContain(
       "waitingReminder?.outcome(in: store.snapshot, now: .now)",
     );

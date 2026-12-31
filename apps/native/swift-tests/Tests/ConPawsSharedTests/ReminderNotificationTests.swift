@@ -100,7 +100,13 @@ struct ReminderNotificationTests {
             location: nil, room: "Hall A", reminderMinutes: 10, ageRating: nil, summary: nil
           ),
         ],
-        options: nil
+        options: [
+          ConPawsEventSnapshot(
+            id: "unsaved", title: "Craft Hour", startAtMs: 1_795_291_200_000, // Sat 14:00
+            endAtMs: 1_795_294_800_000, // 15:00
+            location: nil, room: "Hall B", reminderMinutes: nil, ageRating: nil, summary: nil
+          ),
+        ]
       ),
     ]
   )
@@ -142,6 +148,16 @@ struct ReminderNotificationTests {
     let path = try #require(
       ConPawsReminderNotification.path(for: .event(conventionID: "con", eventID: "meetup"), in: snapshot)
     )
+    #expect(WatchRoute.pruned(path, against: .empty(localeIdentifier: "en"), phone: snapshot) == path)
+  }
+
+  /// The phone sets a reminder without saving the panel, so the tap opens the
+  /// screen that offers to add it, and keeps it over a downloaded convention.
+  @Test func aReminderForAnUnsavedPanelOpensItsOptionScreen() throws {
+    let path = try #require(
+      ConPawsReminderNotification.path(for: .event(conventionID: "con", eventID: "unsaved"), in: snapshot)
+    )
+    #expect(path == [.option(conventionID: "con", eventID: "unsaved")])
     #expect(WatchRoute.pruned(path, against: .empty(localeIdentifier: "en"), phone: snapshot) == path)
   }
 

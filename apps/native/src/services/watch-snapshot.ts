@@ -175,7 +175,12 @@ export function selectWatchOptions(
     .map(({ event }) => event);
   if (candidates.length <= WATCH_OPTIONS_LIMIT) return candidates;
 
-  const chosen = new Set<ConventionEvent>();
+  // A panel with a reminder first: tapping that reminder on the Watch opens it.
+  const chosen = new Set(
+    candidates
+      .filter((event) => event.reminderMinutes !== null)
+      .slice(0, WATCH_OPTIONS_LIMIT),
+  );
   const slots = windowHourSlots(nowMs, windowEndMs, timeZone).map(
     (slotStartMs) => ({
       events: candidates.filter((event) => matchesHourSlot(event, slotStartMs)),
