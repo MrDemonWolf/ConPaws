@@ -1,0 +1,34 @@
+diff --git a/build/universal/ListItem/ListItem.ios.js b/build/universal/ListItem/ListItem.ios.js
+index efba1c4ea7510d681824d41dec88cfbc1e36b40e..c48c36023df623e65a35effa2eb8a87825d2abdb 100644
+--- a/build/universal/ListItem/ListItem.ios.js
++++ b/build/universal/ListItem/ListItem.ios.js
+@@ -17,9 +17,12 @@ function renderSupporting(node) {
+     if (typeof node === 'string' || typeof node === 'number') {
+         return /*#__PURE__*/ _jsx(Text, {
+             modifiers: [
++                // ConPaws patch: 'secondaryLabel' is not a colour Expo's converter
++                // knows, so the style was dropped and subtitles drew in the
++                // primary colour.
+                 foregroundStyle({
+-                    type: 'color',
+-                    color: 'secondaryLabel'
++                    type: 'hierarchical',
++                    style: 'secondary'
+                 })
+             ],
+             children: node
+diff --git a/src/universal/ListItem/ListItem.ios.tsx b/src/universal/ListItem/ListItem.ios.tsx
+index 1c7695de3b1da6cff1d59508de52afb295dbcc17..0addb90ef841f0765ed1651b382e299ea8ee9184 100644
+--- a/src/universal/ListItem/ListItem.ios.tsx
++++ b/src/universal/ListItem/ListItem.ios.tsx
+@@ -17,7 +17,9 @@ function wrapStrings(node: ReactNode): ReactNode {
+ function renderSupporting(node: ReactNode): ReactNode {
+   if (typeof node === 'string' || typeof node === 'number') {
+     return (
+-      <Text modifiers={[foregroundStyle({ type: 'color', color: 'secondaryLabel' })]}>{node}</Text>
++      // ConPaws patch: 'secondaryLabel' is not a colour Expo's converter knows,
++      // so the style was dropped and subtitles drew in the primary colour.
++      <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>{node}</Text>
+     );
+   }
+   return node;

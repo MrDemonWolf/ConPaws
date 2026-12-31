@@ -1,4 +1,5 @@
 import AddIcon from "@expo/material-symbols/add.xml";
+import CheckCircleIcon from "@expo/material-symbols/check_circle.xml";
 import DownloadIcon from "@expo/material-symbols/download.xml";
 import EditIcon from "@expo/material-symbols/edit.xml";
 import EventIcon from "@expo/material-symbols/event.xml";
@@ -12,6 +13,7 @@ import {
   router,
   Stack,
   useFocusEffect,
+  useIsFocused,
   useLocalSearchParams,
 } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -23,6 +25,7 @@ import {
   View,
 } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
+import { SavedListingAttribution } from "@/components/catalog/ListingAttribution";
 import {
   BlankConventionState,
   EMPTY_SCHEDULE_ICON,
@@ -53,9 +56,9 @@ import {
   SafeView,
   ScheduleSkeleton,
   Skeleton,
+  SkeletonUnderHeader,
   Text,
 } from "@/components/ui";
-import * as conventionsRepo from "@/db/repositories/conventions";
 import * as eventsRepo from "@/db/repositories/events";
 import type { ConventionEvent } from "@/db/schema";
 import { useContentWidth } from "@/hooks/useContentWidth";
@@ -63,15 +66,15 @@ import { useEventScheduleMutations } from "@/hooks/useEventScheduleMutations";
 import { useNotificationPermission } from "@/hooks/useNotificationPermission";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
 import { useScheduleRefresh } from "@/hooks/useScheduleRefresh";
-import { ageBadgeFor } from "@/lib/age-badge";
-import {
-  agendaGapLabel,
-  agendaStatusLabel,
-  eventReminderLabel,
-  feedStatusLabel,
-} from "@/lib/agenda-labels";
+import { useSectionListJump } from "@/hooks/useSectionListJump";
+import { agendaGapLabel, savedCountLabel } from "@/lib/agenda-labels";
+import { agendaRowProps } from "@/lib/agenda-row";
 import { categoryAccentColor } from "@/lib/category-color";
 import { compareCandidates } from "@/lib/compare-candidates";
+import {
+  conventionEventsQueryOptions,
+  conventionQueryOptions,
+} from "@/lib/convention-queries";
 import { conventionDayKey } from "@/lib/convention-time";
 import { resolveConventionPreviewState } from "@/lib/developer-tools";
 import { useHour12 } from "@/lib/device-clock";
@@ -79,7 +82,6 @@ import { displayTimeZone } from "@/lib/display-time-zone";
 import { hasVisit, plannedEvent } from "@/lib/drop-in-visit";
 import { shouldShowProvenance } from "@/lib/event-indicators";
 import {
-  formatClockParts,
   formatConventionDate,
   formatDayKeyLabel,
   formatDayKeyMonth,
@@ -110,6 +112,8 @@ import {
   HOUR_MS,
   hourSlotsFor,
   isDropInEvent,
+  isPublishedDropIn,
+  nextDropInDay,
   selectBrowseEvents,
 } from "@/lib/schedule-browse";
 import { ALL_DAYS, useScheduleBrowseState } from "@/lib/schedule-browse-store";
@@ -130,7 +134,11 @@ import {
   type ScheduleRow,
   type ScheduleSection,
 } from "@/lib/schedule-sections";
-import { createSectionListJump } from "@/lib/section-list-jump";
+import {
+  findSectionRow,
+  latestHighlight,
+  readHighlight,
+} from "@/lib/section-list-jump";
 import { localizedTimeZoneName } from "@/lib/time-zone-name";
 import { hapticSuccess } from "@/services/haptics";
 
@@ -141,6 +149,12 @@ const NOT_FOUND_ICON = Icon.select({
   ios: "questionmark.folder",
   android: FolderOffIcon,
 });
+// A bare SF Symbol string is not a Compose drawable. Android's Icon drops it
+// and the finished-day state rendered with no mark.
+const FINISHED_ICON = Icon.select({
+  ios: "checkmark.circle",
+  android: CheckCircleIcon,
+});
 
 /** The views, in the order the segmented control shows them. */
 const VIEW_LABEL_KEYS: Record<ScheduleView, string> = {
@@ -150,13 +164,8 @@ const VIEW_LABEL_KEYS: Record<ScheduleView, string> = {
 };
 
 export default function ConventionDetailScreen() {
-  const {
-    id,
-    previewState: requestedPreviewState,
-    highlightEventId,
-    highlightAt,
-    dropIns: requestedDropIns,
-  } = useLocalSearchParams<{
+  const isFocused = useIsFocused();
+  const params = useLocalSearchParams<{
     id: string;
     previewState?: string;
     /**
@@ -172,6 +181,12 @@ export default function ConventionDetailScreen() {
     highlightAt?: string;
     dropIns?: string;
   }>();
+  const { id, previewState: requestedPreviewState } = params;
+  const requestedHighlight = readHighlight(params);
+  const [lastHighlight, setLastHighlight] = useState(requestedHighlight);
+  const highlight = latestHighlight(lastHighlight, requestedHighlight);
+  if (highlight !== lastHighlight) setLastHighlight(highlight);
+  const { highlightEventId, highlightAt } = highlight;
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const locale = currentLocale();
@@ -194,7 +209,7 @@ export default function ConventionDetailScreen() {
   const [view, setView] = useState<ScheduleView>("all");
   const [browse, setBrowse] = useScheduleBrowseState(id ?? "");
   const [searchQuery, setSearchQuery] = useState("");
-  const [dropInsOnly, setDropInsOnly] = useState(requestedDropIns === "1");
+  const [dropInsOnly, setDropInsOnly] = useState(highlight.dropIns === "1");
   const searchBarRef = useRef<SearchBarCommands>(null);
 
   // The native field has no value prop, so resetting `searchQuery` alone left
@@ -205,14 +220,6 @@ export default function ConventionDetailScreen() {
     setSearchQuery("");
   }, []);
 
-  useEffect(() => {
-    if (requestedDropIns === "1") {
-      setDropInsOnly(true);
-      setView("all");
-      clearSearch();
-      setBrowse({ dayKey: ALL_DAYS, slotStartMs: null, category: null });
-    }
-  }, [requestedDropIns, setBrowse, clearSearch]);
   const [manualEventVisible, setManualEventVisible] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const notificationPermission = useNotificationPermission();
@@ -236,34 +243,19 @@ export default function ConventionDetailScreen() {
     }, []),
   );
 
-  const listRef = useRef<SectionList<Row, Section>>(null);
-  const listJump = useMemo(
-    () =>
-      createSectionListJump({
-        toLocation: (location) => listRef.current?.scrollToLocation(location),
-        toOffset: (y) =>
-          listRef.current
-            ?.getScrollResponder()
-            ?.scrollTo({ y, animated: false }),
-      }),
-    [],
-  );
-  useEffect(() => () => listJump.cancel(), [listJump]);
-  const [highlightedEventId, setHighlightedEventId] = useState<string | null>(
-    null,
-  );
+  const { listJump, listProps, jumpTo, highlightedKey } = useSectionListJump<
+    Row,
+    Section
+  >();
+  const listRef = listProps.ref;
   // The highlight request last handled: the event and when it was asked for,
   // so the same event asked for again is handled again.
   const scrolledToHighlight = useRef<string | null>(null);
   const highlightRequest = highlightEventId
     ? `${highlightEventId}:${highlightAt ?? ""}`
     : null;
-
-  useEffect(() => {
-    if (!highlightedEventId) return;
-    const timer = setTimeout(() => setHighlightedEventId(null), 2500);
-    return () => clearTimeout(timer);
-  }, [highlightedEventId]);
+  const highlightedEventId =
+    highlightedKey === highlightRequest ? highlightEventId : null;
 
   function openImportSchedule() {
     if (!tryAcquirePresentationLock(presentationLock)) return;
@@ -284,22 +276,14 @@ export default function ConventionDetailScreen() {
     isLoading: conventionLoading,
     isError: conventionError,
     refetch: refetchConvention,
-  } = useQuery({
-    queryKey: ["convention", id],
-    queryFn: () => conventionsRepo.getById(id ?? ""),
-    enabled: !!id,
-  });
+  } = useQuery(conventionQueryOptions(id));
 
   const {
     data: storedEvents = [],
     isLoading: eventsLoading,
     isError: eventsError,
     refetch: refetchEvents,
-  } = useQuery({
-    queryKey: ["events", id],
-    queryFn: () => eventsRepo.getByConventionId(id ?? ""),
-    enabled: !!id,
-  });
+  } = useQuery(conventionEventsQueryOptions(id));
   const events = previewState === "empty" ? [] : storedEvents;
 
   const scheduleRefresh = useScheduleRefresh(convention);
@@ -311,7 +295,10 @@ export default function ConventionDetailScreen() {
   const addManualEventMutation = useMutation({
     mutationFn: async (event: ManualEventDraft) => {
       if (!id) throw new Error("Convention is missing");
-      await eventsRepo.batchInsert([
+      // Four hours or more is a drop-in. Saving it with no visit makes the
+      // row look starred while My Plan and the Schedule tab both hide it.
+      const dropIn = isDropInEvent(event);
+      const [eventId] = await eventsRepo.batchInsert([
         {
           conventionId: id,
           title: event.title,
@@ -322,7 +309,7 @@ export default function ConventionDetailScreen() {
           room: event.room,
           category: null,
           type: null,
-          isInSchedule: true,
+          isInSchedule: !dropIn,
           reminderMinutes: null,
           sourceUid: null,
           sourceUrl: null,
@@ -330,12 +317,22 @@ export default function ConventionDetailScreen() {
           contentWarning: false,
         },
       ]);
+      return { eventId, dropIn, title: event.title };
     },
-    onSuccess: async (_, event) => {
+    onSuccess: async ({ eventId, dropIn, title }) => {
       hapticSuccess();
       await queryClient.invalidateQueries({ queryKey: ["events", id] });
+      if (dropIn && eventId && id) {
+        if (tryAcquirePresentationLock(presentationLock)) {
+          router.push({
+            pathname: "/convention/[id]/event/[eventId]/visit",
+            params: { id, eventId },
+          });
+        }
+        return;
+      }
       AccessibilityInfo.announceForAccessibility(
-        t("convention.manualEvent.savedAnnouncement", { event: event.title }),
+        t("convention.manualEvent.savedAnnouncement", { event: title }),
       );
     },
   });
@@ -387,6 +384,40 @@ export default function ConventionDetailScreen() {
   const conventionTimeZone = displayTimeZone(storedTimeZone);
   const todayKey = conventionDayKey(new Date(now), conventionTimeZone);
 
+  // A mounted convention can receive the same shortcut again after the
+  // attendee clears it. Consume each tap once, after the local rows load.
+  const handledDropIns = useRef<typeof highlight | null>(null);
+  useEffect(() => {
+    if (
+      !isFocused ||
+      !highlight.dropIns ||
+      handledDropIns.current === highlight ||
+      !convention ||
+      eventsLoading ||
+      eventsError
+    )
+      return;
+    handledDropIns.current = highlight;
+    setDropInsOnly(true);
+    setView("all");
+    clearSearch();
+    setBrowse({
+      dayKey: nextDropInDay(events, conventionTimeZone, Date.now()) ?? ALL_DAYS,
+      slotStartMs: null,
+      category: null,
+    });
+  }, [
+    highlight,
+    isFocused,
+    convention,
+    eventsLoading,
+    eventsError,
+    events,
+    conventionTimeZone,
+    clearSearch,
+    setBrowse,
+  ]);
+
   // The day strip: the convention's days plus any an event spills onto.
   const dayKeys = useMemo(
     () =>
@@ -404,17 +435,26 @@ export default function ConventionDetailScreen() {
       todayKey,
     ],
   );
+  const browsingDropIns = view === "all" && dropInsOnly;
   const counts = useMemo(
-    () => dayCounts(events, conventionTimeZone),
-    [events, conventionTimeZone],
+    () =>
+      dayCounts(
+        events,
+        conventionTimeZone,
+        browsingDropIns ? "dropIns" : "timed",
+      ),
+    [events, conventionTimeZone, browsingDropIns],
   );
   const selectedDayKey =
     browse.dayKey ?? defaultBrowseDay(dayKeys, counts, todayKey) ?? ALL_DAYS;
   const effectiveDay = selectedDayKey === ALL_DAYS ? null : selectedDayKey;
 
   const slots = useMemo(
-    () => hourSlotsFor(events, effectiveDay, conventionTimeZone),
-    [events, effectiveDay, conventionTimeZone],
+    () =>
+      browsingDropIns
+        ? []
+        : hourSlotsFor(events, effectiveDay, conventionTimeZone),
+    [events, effectiveDay, conventionTimeZone, browsingDropIns],
   );
   // An hour chosen on another day may not exist on this one.
   const slotStartMs =
@@ -442,21 +482,17 @@ export default function ConventionDetailScreen() {
       slotStartMs,
       category: activeCategory,
       query: searchQuery,
+      dropInsOnly,
     }),
-    [effectiveDay, slotStartMs, activeCategory, searchQuery],
+    [effectiveDay, slotStartMs, activeCategory, searchQuery, dropInsOnly],
   );
   const selection = useMemo(
     () => selectBrowseEvents(events, filters, conventionTimeZone),
     [events, filters, conventionTimeZone],
   );
   const browseSections = useMemo(
-    () =>
-      buildBrowseSections(
-        selection,
-        { ...filters, dropInsOnly },
-        conventionTimeZone,
-      ),
-    [selection, filters, dropInsOnly, conventionTimeZone],
+    () => buildBrowseSections(selection, filters, conventionTimeZone),
+    [selection, filters, conventionTimeZone],
   );
   const agendaSections = useMemo(
     () =>
@@ -480,8 +516,8 @@ export default function ConventionDetailScreen() {
   const contentKind =
     sections.length > 0 ? "list" : events.length === 0 ? "blank" : "empty";
   const contentContainerStyle = useMemo(
-    () => scheduleContentStyle(contentKind, listPadding),
-    [contentKind, listPadding],
+    () => scheduleContentStyle(contentKind, listPadding, fontScale),
+    [contentKind, listPadding, fontScale],
   );
 
   const hasActiveFilters =
@@ -489,7 +525,6 @@ export default function ConventionDetailScreen() {
     slotStartMs !== null ||
     searchQuery.trim().length > 0 ||
     dropInsOnly;
-  const hasClearableFilters = hasActiveFilters;
 
   const currentConventionDay = conventionDayKey(new Date(), conventionTimeZone);
   const manualEventDefaultDate =
@@ -544,25 +579,33 @@ export default function ConventionDetailScreen() {
     setBrowse({ category: null, slotStartMs: null });
   }, [setBrowse, clearSearch]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Changed filters invalidate a pending scroll target.
-  useEffect(() => {
-    listJump.cancel();
-  }, [listJump, filters, dropInsOnly, view]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: New navigation or user filters cancel the jump. Refreshed rows only move its target.
+  useEffect(
+    () => listJump.cancel,
+    [listJump, isFocused, highlightRequest, filters, view],
+  );
 
   // Scroll once per tap to the event a reminder or Schedule tab tap named,
   // then let the pulse fade. Runs after the sections exist; a stale or
   // deleted event id is silently ignored. The browse state is reset first so
   // the row is on screen whatever was filtered before the tap.
   useEffect(() => {
-    if (!highlightEventId || scrolledToHighlight.current === highlightRequest)
+    if (
+      !isFocused ||
+      !convention ||
+      !listRef.current ||
+      !highlightEventId ||
+      (scrolledToHighlight.current === highlightRequest && !listJump.pending)
+    )
       return;
     const target = events.find((event) => event.id === highlightEventId);
-    if (!target) return;
+    if (!target) return listJump.cancel();
     if (view !== "all") {
       setView("all");
       return;
     }
-    if (dropInsOnly && !isDropInEvent(target)) {
+    if (dropInsOnly && !isPublishedDropIn(target)) {
+      scrolledToHighlight.current = null;
       setDropInsOnly(false);
       return;
     }
@@ -577,27 +620,24 @@ export default function ConventionDetailScreen() {
       searchQuery !== query
     ) {
       // `query` is always "": the target's own day shows unsearched.
+      scrolledToHighlight.current = null;
       clearSearch();
       setBrowse(targetBrowse);
       return;
     }
-    for (let sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
-      const itemIndex = sections[sectionIndex].data.findIndex(
-        (row) => row.id === highlightEventId,
-      );
-      if (itemIndex >= 0) {
-        scrolledToHighlight.current = highlightRequest;
-        setHighlightedEventId(highlightEventId);
-        listJump.jump({
-          sectionIndex,
-          itemIndex,
-          animated: true,
-          viewPosition: 0.3,
-        });
-        return;
-      }
-    }
+    const row = findSectionRow(
+      sections,
+      (item) => item.id === highlightEventId,
+    );
+    if (!row) return listJump.cancel();
+    const { id, ...indices } = row;
+    const location = { ...indices, viewPosition: 0.3 };
+    if (listJump.pending) return listJump.retarget(location);
+    scrolledToHighlight.current = highlightRequest;
+    jumpTo(location, id, highlightRequest);
   }, [
+    isFocused,
+    convention,
     highlightEventId,
     highlightRequest,
     events,
@@ -611,7 +651,9 @@ export default function ConventionDetailScreen() {
     conventionTimeZone,
     setBrowse,
     clearSearch,
+    jumpTo,
     listJump,
+    listRef,
   ]);
 
   const renderItem = useCallback(
@@ -633,17 +675,7 @@ export default function ConventionDetailScreen() {
               overlapCount={overlap?.overlapCount}
               accentColor={categoryAccentColor(event.category, colorScheme)}
               savedLabel={t("convention.savedLabel")}
-              trailingAction={{
-                label: t(
-                  event.isInSchedule
-                    ? "convention.unsaveAction"
-                    : "convention.saveAction",
-                  { title: event.title },
-                ),
-                selected: event.isInSchedule,
-                onPress: () => handleStarPress(event),
-                testID: `convention-event-star-${event.id}`,
-              }}
+              onStarPress={handleStarPress}
               onSelect={openEventActions}
               onToggleSchedule={toggleSchedule}
               className={item.id === highlightedEventId ? "bg-info" : undefined}
@@ -688,52 +720,20 @@ export default function ConventionDetailScreen() {
         }
         case "agenda": {
           const event = item.event;
-          const parts = formatClockParts(
-            event.startTime,
-            conventionTimeZone,
-            locale,
-            hour12,
-          );
-          const end = formatEventEndTime(
-            event.startTime,
-            event.endTime,
-            conventionTimeZone,
-            locale,
-            hour12,
-          );
-          const ageBadge = ageBadgeFor(event.ageRating);
           return (
             <SwipeToggleRow
               removeLabel={t("common.remove")}
               onToggle={() => toggleSchedule(event)}
             >
               <AgendaRow
-                title={event.title}
-                startClock={parts.clock}
-                dayPeriod={parts.dayPeriod}
-                untilLabel={
-                  end ? t("convention.plan.until", { time: end }) : undefined
-                }
-                room={event.room ?? event.location ?? undefined}
-                accentColor={categoryAccentColor(event.category, colorScheme)}
-                status={item.status}
-                statusLabel={agendaStatusLabel(item.status, t)}
+                {...agendaRowProps(event, item.status, {
+                  timeZone: conventionTimeZone,
+                  locale,
+                  hour12,
+                  colorScheme,
+                  t,
+                })}
                 hasConflict={conflictingEventIds.has(event.id)}
-                conflictLabel={t("convention.overlapLabel")}
-                feedStatusLabel={
-                  feedStatusLabel(event.feedStatus, t) ?? undefined
-                }
-                reminderLabel={eventReminderLabel(event.reminderMinutes, t)}
-                ageBadge={
-                  ageBadge
-                    ? { variant: ageBadge.variant, label: t(ageBadge.key) }
-                    : undefined
-                }
-                contentWarningLabel={
-                  event.contentWarning
-                    ? t("convention.contentWarning")
-                    : undefined
-                }
                 accessibilityHint={t("convention.eventActionsHint")}
                 onPress={() => openEventActions(event)}
                 onLongPress={() => openEventActions(event)}
@@ -778,12 +778,7 @@ export default function ConventionDetailScreen() {
           return (
             <SectionHeader
               title={formatDayKeyLabel(heading.dayKey, locale)}
-              subtitle={t(
-                heading.count === 1
-                  ? "convention.plan.savedCountOne"
-                  : "convention.plan.savedCountMany",
-                { count: heading.count },
-              )}
+              subtitle={savedCountLabel(heading.count, t)}
             />
           );
         case "dropIns":
@@ -817,6 +812,15 @@ export default function ConventionDetailScreen() {
     (previewState !== "error" && (conventionLoading || eventsLoading));
 
   if (isLoading) {
+    const skeleton = (
+      <ScheduleSkeleton>
+        <View className="gap-4 px-4 pt-3 pb-2">
+          <Skeleton className="h-10 rounded-xl" />
+          <Skeleton className="h-14 w-4/5" />
+          <Skeleton className="h-12" />
+        </View>
+      </ScheduleSkeleton>
+    );
     return (
       <>
         <Stack.Screen
@@ -824,15 +828,11 @@ export default function ConventionDetailScreen() {
             title: convention?.name ?? t("convention.loadingTitle"),
           }}
         />
-        <SafeView>
-          <ScheduleSkeleton>
-            <View className="gap-4 px-4 pt-3 pb-2">
-              <Skeleton className="h-10 rounded-xl" />
-              <Skeleton className="h-14 w-4/5" />
-              <Skeleton className="h-12" />
-            </View>
-          </ScheduleSkeleton>
-        </SafeView>
+        {process.env.EXPO_OS === "ios" ? (
+          <SkeletonUnderHeader>{skeleton}</SkeletonUnderHeader>
+        ) : (
+          <SafeView edges={["top", "bottom"]}>{skeleton}</SafeView>
+        )}
       </>
     );
   }
@@ -867,14 +867,14 @@ export default function ConventionDetailScreen() {
     return (
       <>
         <Stack.Screen options={{ title: t("convention.detail") }} />
-        <View className="flex-1 bg-background">
+        <SafeView>
           <EmptyState
             icon={NOT_FOUND_ICON}
             title={t("convention.notFound")}
             ctaLabel={t("convention.goBack")}
             onCta={() => router.back()}
           />
-        </View>
+        </SafeView>
       </>
     );
   }
@@ -981,10 +981,12 @@ export default function ConventionDetailScreen() {
             weekday: formatDayKeyWeekday(key, locale),
             dayNumber: formatDayKeyNumber(key, locale),
             count: counts.get(key) ?? 0,
-            accessibilityLabel: t("convention.browse.dayAccessibility", {
-              day: formatDayKeyLabel(key, locale),
-              count: counts.get(key) ?? 0,
-            }),
+            accessibilityLabel: browsingDropIns
+              ? `${formatDayKeyLabel(key, locale)}, ${t("convention.browse.dropIn.filter", { count: counts.get(key) ?? 0 })}`
+              : t("convention.browse.dayAccessibility", {
+                  day: formatDayKeyLabel(key, locale),
+                  count: counts.get(key) ?? 0,
+                }),
           })),
           selectedKey: selectedDayKey,
           allKey: ALL_DAYS,
@@ -997,7 +999,7 @@ export default function ConventionDetailScreen() {
         };
 
   const timeChips: ConventionScheduleHeaderProps["timeChips"] =
-    view === "all" && events.length > 0
+    view === "all" && !dropInsOnly && slots.length > 0
       ? {
           slots: slots.map((startMs) => ({
             startMs,
@@ -1023,8 +1025,11 @@ export default function ConventionDetailScreen() {
         }
       : null;
 
-  const summaryHeading =
-    slotStartMs !== null
+  const summaryHeading = dropInsOnly
+    ? effectiveDay === null
+      ? t("convention.browse.dropIn.title")
+      : formatDayKeyLabel(effectiveDay, locale)
+    : slotStartMs !== null
       ? t(
           effectiveDay === null
             ? "convention.browse.headingSlotAllDays"
@@ -1049,41 +1054,48 @@ export default function ConventionDetailScreen() {
         : t("convention.browse.headingDay", {
             day: formatDayKeyWeekday(effectiveDay, locale),
           });
-  const browseDayCount = dropInsOnly
-    ? new Set(
-        selection.dropIns.map((event) =>
-          conventionDayKey(event.startTime, conventionTimeZone),
-        ),
-      ).size
-    : selection.dayCount;
-  const browseCount =
-    (dropInsOnly ? 0 : selection.rows.length) + selection.dropIns.length;
+  const browseCount = selection.rows.length + selection.dropIns.length;
+  // The selected drop-in chip already includes the number of matches.
+  const optionsLabel = dropInsOnly
+    ? ""
+    : t(
+        browseCount === 1
+          ? "convention.browse.optionsOne"
+          : "convention.browse.optionsMany",
+        { count: browseCount },
+      );
+  const daysLabel =
+    effectiveDay === null
+      ? t(
+          selection.dayCount === 1
+            ? "convention.browse.daysOne"
+            : "convention.browse.daysMany",
+          { count: selection.dayCount },
+        )
+      : "";
   const summary: ConventionScheduleHeaderProps["summary"] =
     view === "all" && events.length > 0
       ? {
           heading: summaryHeading,
-          countLabel:
-            effectiveDay === null
-              ? `${t(browseCount === 1 ? "convention.browse.optionsOne" : "convention.browse.optionsMany", { count: browseCount })} · ${t(browseDayCount === 1 ? "convention.browse.daysOne" : "convention.browse.daysMany", { count: browseDayCount })}`
-              : t(
-                  browseCount === 1
-                    ? "convention.browse.optionsOne"
-                    : "convention.browse.optionsMany",
-                  { count: browseCount },
-                ),
+          countLabel: [optionsLabel, daysLabel].filter(Boolean).join(" · "),
           totalLabel:
             !dropInsOnly && browseCount !== selection.total
               ? t("convention.browse.total", { count: selection.total })
               : undefined,
-          hint: activeCategory
-            ? {
-                text: t("convention.browse.filterActive", {
-                  category: activeCategory,
-                }),
-                actionLabel: t("convention.browse.clearFilters"),
-                onAction: clearFilters,
-              }
-            : { text: t("convention.browse.hint") },
+          hint:
+            activeCategory || dropInsOnly
+              ? {
+                  text: activeCategory
+                    ? t("convention.browse.filterActive", {
+                        category: activeCategory,
+                      })
+                    : t("convention.browse.dropIn.subtitle"),
+                  actionLabel: sections.length
+                    ? t("convention.browse.clearFilters")
+                    : undefined,
+                  onAction: clearFilters,
+                }
+              : { text: t("convention.browse.hint") },
         }
       : null;
 
@@ -1171,7 +1183,7 @@ export default function ConventionDetailScreen() {
           }
         : nowSelection.finishedForToday
           ? {
-              icon: "checkmark.circle",
+              icon: FINISHED_ICON,
               title: t("convention.now.finished.title"),
               subtitle: nowSelection.nextAnotherDay
                 ? t("convention.now.finished.nextDay", {
@@ -1239,13 +1251,16 @@ export default function ConventionDetailScreen() {
       dropIns={
         view === "all" && events.length > 0
           ? {
-              label: dropInsOnly
-                ? t("convention.allCategories")
-                : t("convention.browse.dropIn.filter", {
-                    count: selection.dropIns.length,
-                  }),
+              label: t("convention.browse.dropIn.filter", {
+                count: selection.dropIns.length,
+              }),
               selected: dropInsOnly,
-              onPress: () => setDropInsOnly((selected) => !selected),
+              onPress: () => {
+                // Pin the day the count describes before changing the strip's
+                // counts. The first day with rooms may differ from the first panel.
+                setBrowse({ dayKey: selectedDayKey });
+                setDropInsOnly((selected) => !selected);
+              },
             }
           : null
       }
@@ -1301,12 +1316,8 @@ export default function ConventionDetailScreen() {
           icon={EMPTY_SCHEDULE_ICON}
           title={t("convention.browse.noMatches.title")}
           subtitle={t("convention.browse.noMatches.body")}
-          ctaLabel={
-            hasClearableFilters
-              ? t("convention.browse.clearFilters")
-              : undefined
-          }
-          onCta={hasClearableFilters ? clearFilters : undefined}
+          ctaLabel={t("convention.browse.clearFilters")}
+          onCta={clearFilters}
         />
       ) : (
         <EmptyState
@@ -1352,7 +1363,10 @@ export default function ConventionDetailScreen() {
     <View className="flex-1 bg-background" collapsable={false}>
       <Stack.Screen
         options={{
-          title: convention.name,
+          title:
+            process.env.EXPO_OS === "android"
+              ? t("schedule.title")
+              : convention.name,
           headerLargeTitleEnabled: process.env.EXPO_OS === "ios",
           headerLargeTitleShadowVisible: false,
         }}
@@ -1466,13 +1480,19 @@ export default function ConventionDetailScreen() {
         ) : null}
       </Stack.Toolbar>
       <SectionList
-        ref={listRef}
-        onScrollToIndexFailed={listJump.onFailure}
-        // Bounce only when there is a schedule to show. Empty states must
-        // not rubber-band, but the iOS large title needs a scrollable list
-        // to lay itself into, so a populated list has to bounce.
-        alwaysBounceVertical={shouldBounceSchedule(sections, nowHeroOnly)}
-        scrollEnabled={canScrollSchedule(showsHeader, fontScale)}
+        // A fresh shortcut should open at the filters even if this tab was
+        // scrolled deep into the same day. Let iOS apply its own top inset.
+        key={highlight.dropIns ? (highlightAt ?? "dropIns") : "schedule"}
+        {...listProps}
+        alwaysBounceVertical={shouldBounceSchedule(
+          sections,
+          fontScale,
+          nowHeroOnly,
+        )}
+        scrollEnabled={canScrollSchedule(
+          showsHeader || process.env.EXPO_OS === "android",
+          fontScale,
+        )}
         sections={sections}
         keyExtractor={(row) => row.id}
         // Rows close over values that are not part of `sections`, and
@@ -1484,11 +1504,20 @@ export default function ConventionDetailScreen() {
         contentContainerStyle={contentContainerStyle}
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={
-          !showsHeader
-            ? undefined
-            : events.length > 0 || scheduleRefresh.summary !== null
+          <View>
+            {process.env.EXPO_OS === "android" ? (
+              <Text variant="h2" className="px-4 pt-2 pb-1">
+                {convention.name}
+              </Text>
+            ) : null}
+            {convention ? (
+              <SavedListingAttribution convention={convention} />
+            ) : null}
+            {showsHeader &&
+            (events.length > 0 || scheduleRefresh.summary !== null)
               ? listHeader
-              : undefined
+              : null}
+          </View>
         }
         renderSectionHeader={renderSectionHeader}
         renderItem={renderItem}
@@ -1509,7 +1538,9 @@ export default function ConventionDetailScreen() {
         maximumDate={convention.endDate}
         timeZone={conventionTimeZone}
         onClose={() => setManualEventVisible(false)}
-        onSave={(event) => addManualEventMutation.mutateAsync(event)}
+        onSave={async (event) => {
+          await addManualEventMutation.mutateAsync(event);
+        }}
       />
     </View>
   );

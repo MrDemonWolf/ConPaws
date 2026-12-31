@@ -97,14 +97,13 @@ struct ReminderNotificationTests {
     ]
   )
 
-  /// The same stack a complication link to the panel opens: its screen,
-  /// pushed over the home screen.
+  /// The phone's screen for the panel, pushed over the home screen.
   @Test func aTappedReminderPushesItsSavedPanel() {
     let path = ConPawsReminderNotification.path(
       for: .event(conventionID: "con", eventID: "meetup"),
       in: snapshot
     )
-    #expect(path == [.event(conventionID: "con", eventID: "meetup")])
+    #expect(path == [.phoneEvent(conventionID: "con", eventID: "meetup")])
   }
 
   /// Removed on the phone, or in a convention this Watch has not been sent:
@@ -127,6 +126,15 @@ struct ReminderNotificationTests {
     )
     #expect(WatchRoute.pruned(path, against: snapshot) == path)
     #expect(WatchRoute.pruned(path, against: .empty(localeIdentifier: "en")).isEmpty)
+  }
+
+  /// The Watch can be showing a downloaded convention that has never heard of
+  /// the panel. The reminder's screen reads the phone's plan, so it stays.
+  @Test func aReminderScreenStaysWhileTheWatchShowsADownload() throws {
+    let path = try #require(
+      ConPawsReminderNotification.path(for: .event(conventionID: "con", eventID: "meetup"), in: snapshot)
+    )
+    #expect(WatchRoute.pruned(path, against: .empty(localeIdentifier: "en"), phone: snapshot) == path)
   }
 
   // MARK: Waiting for the schedule
@@ -167,7 +175,7 @@ struct ReminderNotificationTests {
   @Test func aTapBeforeItsScheduleArrivesOpensWhenItDoes() {
     let tap = ConPawsPendingReminderTap(link: .event(conventionID: "con", eventID: "new"), tappedAt: tappedAt)
     #expect(tap.outcome(in: snapshot, now: tappedAt) == .wait)
-    #expect(tap.outcome(in: arrived, now: tappedAt + 2) == .open([.event(conventionID: "con", eventID: "new")]))
+    #expect(tap.outcome(in: arrived, now: tappedAt + 2) == .open([.phoneEvent(conventionID: "con", eventID: "new")]))
   }
 
   /// A schedule that arrives long after the tap opens nothing: a panel should
@@ -182,7 +190,7 @@ struct ReminderNotificationTests {
 
   @Test func aTapForASavedPanelOpensAtOnce() {
     let tap = ConPawsPendingReminderTap(link: .event(conventionID: "con", eventID: "meetup"), tappedAt: tappedAt)
-    #expect(tap.outcome(in: snapshot, now: tappedAt) == .open([.event(conventionID: "con", eventID: "meetup")]))
+    #expect(tap.outcome(in: snapshot, now: tappedAt) == .open([.phoneEvent(conventionID: "con", eventID: "meetup")]))
   }
 
   /// Removed on the phone, or in a convention this Watch has not been sent:

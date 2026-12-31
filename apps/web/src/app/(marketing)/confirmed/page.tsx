@@ -1,10 +1,11 @@
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-
-import { CompassPaw } from "@/components/compass-paw";
 import { PageShell } from "@/components/page-shell";
 import { getMessages } from "@/i18n";
 import { DEFAULT_LOCALE } from "@/i18n/config";
+import { actionButton } from "@/lib/action-button";
 
 /**
  * Double opt-in landing page. Currently unreachable: listmonk shows its own
@@ -39,23 +40,25 @@ const NEXT = messages.confirmed.cards.map((card, i) => ({
   ...card,
 }));
 
+const eyebrow =
+  "font-tech text-[12px] text-brand-ink uppercase tracking-[0.3em]";
+const inlineLink = "text-brand-ink underline underline-offset-2";
+
 export default function Confirmed() {
   return (
     <PageShell messages={messages}>
-      <section className="relative mt-10 overflow-hidden rounded-3xl border border-primary/40 bg-primary/10 px-6 py-14 text-center sm:px-12">
+      <section className="landing-block relative mt-10 overflow-hidden rounded-3xl border border-border px-6 py-14 text-center sm:px-12">
         <CompassPaw
           aria-hidden="true"
-          className="-left-10 -bottom-10 absolute h-[180px] w-[180px] rotate-[-15deg] text-primary opacity-[0.07]"
+          className="-left-10 -bottom-10 absolute h-[180px] w-[180px] rotate-[-15deg] text-brand opacity-[0.07]"
         />
         <CompassPaw
           aria-hidden="true"
-          className="-right-8 -top-12 absolute h-[160px] w-[160px] rotate-[20deg] text-primary opacity-[0.07]"
+          className="-right-8 -top-12 absolute h-[160px] w-[160px] rotate-[20deg] text-brand opacity-[0.07]"
         />
 
-        <p className="font-tech text-[12px] text-primary uppercase tracking-[0.3em]">
-          Badge printed
-        </p>
-        <h1 className="mx-auto mt-3 max-w-[16ch] text-balance font-bold text-[clamp(32px,5.2vw,56px)] leading-[1.02] tracking-[-0.02em]">
+        <p className={eyebrow}>Badge printed</p>
+        <h1 className="mx-auto mt-3 max-w-[16ch] text-balance font-bold text-[clamp(32px,5.2vw,56px)] leading-[1.02]">
           You&rsquo;re on the list
         </h1>
         <p className="mx-auto mt-5 max-w-[48ch] text-[16px] text-muted-foreground leading-relaxed">
@@ -65,18 +68,17 @@ export default function Confirmed() {
 
         <Link
           href="/"
-          className="mt-9 inline-block rounded-xl bg-primary px-8 py-4 font-bold text-[14px] text-primary-foreground uppercase tracking-[0.14em] transition hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] hover:brightness-110 active:scale-[0.99]"
+          className={actionButton({ size: "lg", className: "mt-8" })}
         >
-          Back to the program ←
+          <ArrowLeft aria-hidden="true" className="size-5 shrink-0" />
+          Back to the program
         </Link>
       </section>
 
       <section className="mt-20">
         <div className="max-w-[560px]">
-          <p className="font-tech text-[12px] text-primary uppercase tracking-[0.3em]">
-            What happens next
-          </p>
-          <h2 className="mt-3 text-balance font-bold text-[clamp(26px,3.6vw,36px)] leading-[1.05] tracking-[-0.02em]">
+          <p className={eyebrow}>What happens next</p>
+          <h2 className="mt-3 text-balance font-bold text-[clamp(26px,3.6vw,36px)] leading-[1.05]">
             Three things, and none of them are chores
           </h2>
         </div>
@@ -85,14 +87,12 @@ export default function Confirmed() {
           {NEXT.map((step) => (
             <li
               key={step.n}
-              className="rounded-2xl border border-border bg-card/60 p-6"
+              className="landing-block rounded-2xl border border-border p-6"
             >
-              <p className="font-tech text-[12px] text-primary tracking-[0.24em]">
+              <p className="font-tech text-[12px] text-brand-ink tracking-[0.24em]">
                 {step.n}
               </p>
-              <h3 className="mt-3 font-bold text-[17px] tracking-tight">
-                {step.title}
-              </h3>
+              <h3 className="mt-3 font-bold text-[17px]">{step.title}</h3>
               <p className="mt-2 text-[14px] text-muted-foreground leading-relaxed">
                 {step.body}
               </p>
@@ -101,17 +101,14 @@ export default function Confirmed() {
         </ol>
       </section>
 
-      <p className="mx-auto mt-14 max-w-[52ch] text-center text-[13.5px] text-muted-foreground leading-relaxed">
+      <p className="mx-auto mt-12 max-w-[52ch] pb-12 text-center text-[13.5px] text-muted-foreground leading-relaxed">
         Didn&rsquo;t mean to sign up? Use the unsubscribe link in any email from
         us, or write to{" "}
-        <a
-          href="mailto:hello@conpaws.com"
-          className="text-primary hover:underline"
-        >
+        <a href="mailto:hello@conpaws.com" className={inlineLink}>
           hello@conpaws.com
         </a>{" "}
         and we&rsquo;ll delete your record. See the{" "}
-        <a href="/privacy" className="text-primary hover:underline">
+        <a href="/privacy" className={inlineLink}>
           privacy policy
         </a>{" "}
         for what we store.

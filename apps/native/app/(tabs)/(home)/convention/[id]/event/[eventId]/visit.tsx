@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, ScrollView, View } from "react-native";
@@ -16,11 +16,13 @@ import {
   SafeView,
   Text,
 } from "@/components/ui";
-import * as conventionsRepo from "@/db/repositories/conventions";
-import * as eventsRepo from "@/db/repositories/events";
 import type { ConventionEvent } from "@/db/schema";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { compareCandidates } from "@/lib/compare-candidates";
+import {
+  conventionEventsQueryOptions,
+  conventionQueryOptions,
+} from "@/lib/convention-queries";
 import { formatInConventionTime, isValidTimeZone } from "@/lib/convention-time";
 import { useHour12 } from "@/lib/device-clock";
 import {
@@ -31,11 +33,7 @@ import {
   validateDropInVisit,
   visitReminderHasPassed,
 } from "@/lib/drop-in-visit";
-import {
-  formatEventDuration,
-  formatEventEndTime,
-  formatEventTime,
-} from "@/lib/event-time-format";
+import { formatEventDuration } from "@/lib/event-time-format";
 import { currentLocale } from "@/lib/i18n";
 import {
   manualEventDayKey,
@@ -47,6 +45,11 @@ import {
   getCachedDefaultReminderMinutes,
   REMINDER_DEFAULT_OPTIONS,
 } from "@/lib/reminder-default-storage";
+import {
+  formatVisitClock,
+  formatVisitEnd,
+  openingHoursFormatter,
+} from "@/lib/visit-format";
 import { removeDropInVisit, saveDropInVisit } from "@/services/drop-in-visit";
 import { hapticSuccess } from "@/services/haptics";
 import { publishWidgetSnapshot } from "@/services/widget-snapshot";
@@ -56,26 +59,17 @@ export default function VisitRoute() {
     id: string;
     eventId: string;
   }>();
-  const convention = useQuery({
-    queryKey: ["convention", id],
-    queryFn: () => conventionsRepo.getById(id ?? ""),
-    enabled: !!id,
-  });
-  const events =
-    useQuery({
-      queryKey: ["events", id],
-      queryFn: () => eventsRepo.getByConventionId(id ?? ""),
-      enabled: !!id,
-    }).data ?? [];
+  const { data: convention } = useQuery(conventionQueryOptions(id));
+  const { data: events = [] } = useQuery(conventionEventsQueryOptions(id));
   const event = events.find((row) => row.id === eventId);
   const { t } = useTranslation();
-  if (!event || !convention.data)
+  if (!event || !convention)
     return (
       <SafeView edges={FORM_SAFE_EDGES}>
         <Button onPress={() => router.back()}>{t("common.cancel")}</Button>
       </SafeView>
     );
-  if (!isValidTimeZone(convention.data.timeZone))
+  if (!isValidTimeZone(convention.timeZone))
     return (
       <SafeView edges={FORM_SAFE_EDGES}>
         <Text>{t("convention.manualEvent.errors.startTimeZone")}</Text>
@@ -87,7 +81,7 @@ export default function VisitRoute() {
       key={event.id}
       event={event}
       events={events}
-      timeZone={convention.data.timeZone}
+      timeZone={convention.timeZone}
     />
   );
 }
@@ -105,12 +99,7 @@ function VisitForm({
   const queryClient = useQueryClient();
   const locale = currentLocale();
   const hour12 = useHour12();
-  const openingFormatter = new Intl.DateTimeFormat(locale, {
-    timeZone,
-    dateStyle: "medium",
-    timeStyle: "short",
-    hour12,
-  });
+  const openingFormatter = openingHoursFormatter(locale, timeZone, hour12);
   const initialStart = isValidVisit(event)
     ? event.visitStartTime
     : event.startTime;
@@ -217,33 +206,15 @@ function VisitForm({
     validation.ok && event.feedStatus === null && !saving && !reminderPassed;
   return (
     <SafeView edges={FORM_SAFE_EDGES}>
-      {process.env.EXPO_OS === "ios" ? (
-        <>
-          <Stack.Toolbar placement="left">
-            <Stack.Toolbar.Button onPress={confirmDiscard} disabled={saving}>
-              {t("common.cancel")}
-            </Stack.Toolbar.Button>
-          </Stack.Toolbar>
-          <Stack.Toolbar placement="right">
-            <Stack.Toolbar.Button
-              onPress={() => finish()}
-              disabled={!canSave}
-              variant="done"
-            >
-              {t("common.save")}
-            </Stack.Toolbar.Button>
-          </Stack.Toolbar>
-        </>
-      ) : (
-        <FormModalHeader
-          title={t("convention.visit.title")}
-          cancelLabel={t("common.cancel")}
-          onCancel={confirmDiscard}
-          confirmLabel={t("common.save")}
-          onConfirm={() => finish()}
-          confirmDisabled={!canSave}
-        />
-      )}
+      <FormModalHeader
+        title={t("convention.visit.title")}
+        cancelLabel={t("common.cancel")}
+        onCancel={confirmDiscard}
+        cancelDisabled={saving}
+        confirmLabel={t("common.save")}
+        onConfirm={() => finish()}
+        confirmDisabled={!canSave}
+      />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: 16 }}
@@ -303,10 +274,17 @@ function VisitForm({
           />
           {validation.ok ? (
             <Card>
+              {/* Clock only. This is the visit the schedule row will show. */}
               <Text variant="body">
-                {openingFormatter.format(new Date(validation.startTime))} ·{" "}
+                {formatVisitClock(
+                  validation.startTime,
+                  timeZone,
+                  locale,
+                  hour12,
+                )}{" "}
+                ·{" "}
                 {t("convention.timeRangeTo", {
-                  time: formatEventEndTime(
+                  time: formatVisitEnd(
                     validation.startTime,
                     validation.endTime,
                     timeZone,
@@ -321,7 +299,7 @@ function VisitForm({
                   label:
                     reminder === null
                       ? t("reminders.none")
-                      : `${reminderDefaultLabel(reminder, t)} · ${formatEventTime(new Date(Date.parse(validation.startTime) - reminder * 60_000).toISOString(), timeZone, locale, hour12)}`,
+                      : `${reminderDefaultLabel(reminder, t)} · ${formatVisitClock(new Date(Date.parse(validation.startTime) - reminder * 60_000).toISOString(), timeZone, locale, hour12)}`,
                 })}
               </Text>
             </Card>

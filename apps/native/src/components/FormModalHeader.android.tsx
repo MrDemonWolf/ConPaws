@@ -22,6 +22,7 @@ export function FormModalHeader({
   title,
   cancelLabel,
   onCancel,
+  cancelDisabled,
   confirmLabel,
   onConfirm,
   confirmDisabled,
@@ -44,13 +45,14 @@ export function FormModalHeader({
             <NativeButton
               label={cancelLabel}
               onPress={onCancel}
+              disabled={cancelDisabled}
               variant="text"
             />
           </Host>
         </View>
         {!expandedTitle ? (
           <Text
-            variant="h3"
+            variant="headline"
             accessibilityRole="header"
             className="min-w-0 flex-1 text-center"
           >

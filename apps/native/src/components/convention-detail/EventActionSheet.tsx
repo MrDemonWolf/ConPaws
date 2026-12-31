@@ -29,7 +29,7 @@ import {
   getCachedDefaultReminderMinutes,
   REMINDER_DEFAULT_OPTIONS,
 } from "@/lib/reminder-default-storage";
-import { isDropInEvent } from "@/lib/schedule-browse";
+import { isPublishedDropIn } from "@/lib/schedule-browse";
 import { themeTokens } from "@/lib/theme-tokens";
 
 /**
@@ -51,6 +51,7 @@ interface EventSheetContentProps {
   hour12?: boolean;
   /** The convention's venue line, printed under the room. */
   venue?: string | null;
+  staffProvided?: boolean;
   /** Saved events this one overlaps; drives the compare action. */
   conflicts: readonly EventSheetConflict[];
   /** Dismiss the sheet; every action row calls this after acting. */
@@ -83,6 +84,7 @@ export function EventSheetContent({
   timeZone,
   hour12,
   venue,
+  staffProvided,
   conflicts,
   onClose,
   onToggleSchedule,
@@ -104,10 +106,11 @@ export function EventSheetContent({
   const ageBadge = ageBadgeFor(event.ageRating);
   const accent = categoryAccentColor(event.category, scheme);
   const duration = eventDurationMinutes(event.startTime, event.endTime);
-  const dropIn = isDropInEvent(event);
+  const dropIn = isPublishedDropIn(event);
+  const canSetReminder = !dropIn && event.feedStatus === null;
   const feedStatusLabel = describeFeedStatus(event.feedStatus, t);
 
-  if (mode === "reminder") {
+  if (mode === "reminder" && canSetReminder) {
     return (
       <ReminderPickerContent
         event={event}
@@ -165,49 +168,59 @@ export function EventSheetContent({
     <ScrollView
       testID="convention-event-actions"
       className="flex-1 bg-card"
-      contentContainerStyle={{ paddingTop: 20, paddingBottom: 32 }}
+      contentContainerStyle={{ paddingTop: 28, paddingBottom: 40 }}
     >
-      <View className="gap-3 px-4">
-        <View className="flex-row flex-wrap items-center gap-2">
-          {event.category ? (
-            <Text
-              variant="caption"
-              className="font-semibold uppercase tracking-wide"
-              style={accent ? { color: accent } : undefined}
-            >
-              {event.category}
-            </Text>
-          ) : null}
-          {ageBadge ? (
-            <Badge
-              variant={ageBadge.variant}
-              emphasis="strong"
-              label={t(ageBadge.key)}
-            />
-          ) : null}
-          {event.contentWarning ? (
-            <Badge
-              variant="age-mature"
-              emphasis="strong"
-              label={t("convention.contentWarning")}
-            />
-          ) : null}
-          {feedStatusLabel ? (
-            <Badge variant="ended" emphasis="strong" label={feedStatusLabel} />
-          ) : null}
-          {tracking.state === "this" ? (
-            <Badge variant="info" label={t("tracking.badge")} />
-          ) : null}
+      <View className="gap-6 px-5">
+        <View className="gap-2">
+          <View className="flex-row flex-wrap items-center gap-2">
+            {event.category ? (
+              <Text
+                variant="caption"
+                className="font-semibold uppercase"
+                style={accent ? { color: accent } : undefined}
+              >
+                {event.category}
+              </Text>
+            ) : null}
+            {ageBadge ? (
+              <Badge
+                variant={ageBadge.variant}
+                emphasis="strong"
+                label={t(ageBadge.key)}
+              />
+            ) : null}
+            {event.contentWarning ? (
+              <Badge
+                variant="age-mature"
+                emphasis="strong"
+                label={t("convention.contentWarning")}
+              />
+            ) : null}
+            {feedStatusLabel ? (
+              <Badge
+                variant="ended"
+                emphasis="strong"
+                label={feedStatusLabel}
+              />
+            ) : null}
+            {tracking.state === "this" ? (
+              <Badge variant="info" label={t("tracking.badge")} />
+            ) : null}
+          </View>
+          <Text variant="h2" accessibilityRole="header" selectable>
+            {event.title}
+          </Text>
         </View>
-        <Text variant="h2" accessibilityRole="header" selectable>
-          {event.title}
-        </Text>
 
-        <View className="gap-3 pt-1">
-          <View className="flex-row gap-3">
-            <Calendar size={20} color={tokens.mutedForeground} />
-            <View className="flex-1">
-              <Text variant="label" selectable>
+        <View className="gap-4">
+          <View className="flex-row items-start gap-3">
+            <Calendar
+              size={20}
+              color={tokens.mutedForeground}
+              style={{ marginTop: 2 }}
+            />
+            <View className="flex-1 gap-0.5">
+              <Text variant="headline" selectable>
                 {dateLine}
               </Text>
               {timeLine ? (
@@ -218,10 +231,14 @@ export function EventSheetContent({
             </View>
           </View>
           {room ? (
-            <View className="flex-row gap-3">
-              <MapPin size={20} color={tokens.mutedForeground} />
-              <View className="flex-1">
-                <Text variant="label" selectable>
+            <View className="flex-row items-start gap-3">
+              <MapPin
+                size={20}
+                color={tokens.mutedForeground}
+                style={{ marginTop: 2 }}
+              />
+              <View className="flex-1 gap-0.5">
+                <Text variant="headline" selectable>
                   {room}
                 </Text>
                 {venue ? (
@@ -232,7 +249,7 @@ export function EventSheetContent({
               </View>
             </View>
           ) : null}
-          {!dropIn ? (
+          {canSetReminder ? (
             <Pressable
               onPress={() => setMode("reminder")}
               accessibilityRole="button"
@@ -244,12 +261,16 @@ export function EventSheetContent({
               accessibilityHint={t("reminders.pickerDescription", {
                 event: event.title,
               })}
-              className={`flex-row items-center gap-3 ${PRESS_DIM}`}
+              className={`flex-row items-start gap-3 ${PRESS_DIM}`}
               style={{ minHeight: 48 }}
             >
-              <Bell size={20} color={tokens.mutedForeground} />
-              <View className="flex-1">
-                <Text variant="label">
+              <Bell
+                size={20}
+                color={tokens.mutedForeground}
+                style={{ marginTop: 2 }}
+              />
+              <View className="flex-1 gap-0.5">
+                <Text variant="headline">
                   {reminderLabel ?? t("convention.panel.noReminder")}
                 </Text>
                 <Text variant="caption" className="text-primary">
@@ -274,7 +295,7 @@ export function EventSheetContent({
 
       {conflicts.length > 0 ? (
         <Banner
-          className="mt-4"
+          className="mx-5 mt-6"
           title={
             event.isInSchedule
               ? t("convention.plan.overlap.title")
@@ -289,13 +310,15 @@ export function EventSheetContent({
       ) : null}
 
       {hasVisit(event) && !isValidVisit(event) ? (
-        <Banner className="mt-4" body={t("convention.visit.invalid")} />
+        <Banner className="mx-5 mt-6" body={t("convention.visit.invalid")} />
       ) : null}
 
-      <View className="gap-2 px-4 pt-4">
+      <View className="gap-3 px-5 pt-6">
         <Button
           variant={event.isInSchedule ? "outline" : "default"}
-          disabled={visitBusy}
+          disabled={
+            visitBusy || (!event.isInSchedule && event.feedStatus !== null)
+          }
           onPress={() => {
             if (dropIn) {
               onPlanVisit();
@@ -363,9 +386,14 @@ export function EventSheetContent({
         </Pressable>
       </View>
 
+      {staffProvided ? (
+        <Text variant="caption" className="px-5 pt-8 text-muted-foreground">
+          {t("catalog.providedByStaff")}
+        </Text>
+      ) : null}
       {event.description?.trim() ? (
-        <View className="gap-1 px-4 pt-4">
-          <Text variant="h3">{t("convention.panel.about")}</Text>
+        <View className="gap-2 px-5 pt-8">
+          <Text variant="headline">{t("convention.panel.about")}</Text>
           <Text variant="body" selectable>
             {event.description.trim()}
           </Text>
@@ -411,7 +439,7 @@ function ReminderPickerContent({
       className="flex-1 bg-card"
       contentContainerStyle={{ paddingTop: 16, paddingBottom: 32 }}
     >
-      <Text variant="label" className="px-4 pb-3" accessibilityRole="header">
+      <Text variant="headline" className="px-4 pb-3" accessibilityRole="header">
         {t("reminders.pickerTitle")}
       </Text>
       <Text variant="caption" className="px-4 pb-2">
@@ -435,9 +463,11 @@ function ReminderPickerContent({
             accessibilityState={{
               checked: checkedMinutes === minutes,
             }}
-            className="flex-row items-center justify-between px-4 py-3.5 active:opacity-70"
+            className={`${TAP_TARGET} flex-row items-center gap-2 px-4 py-3.5 ${PRESS_DIM}`}
           >
-            <Text variant="body">{label}</Text>
+            <Text variant="body" className="flex-1">
+              {label}
+            </Text>
             {checkedMinutes === minutes && (
               <Text className="text-primary">✓</Text>
             )}
@@ -449,7 +479,7 @@ function ReminderPickerContent({
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel={t("common.cancel")}
-        className="mt-2 border-border border-t px-4 py-3.5 active:opacity-70"
+        className={`${TAP_TARGET} mt-2 justify-center border-border border-t px-4 py-3.5 ${PRESS_DIM}`}
       >
         <Text variant="body" className="text-center text-muted-foreground">
           {t("common.cancel")}

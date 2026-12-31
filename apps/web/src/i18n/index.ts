@@ -123,16 +123,8 @@ export function getMessages(
     },
     cta: {
       ...messages.cta,
-      eyebrow: "iOS · Android",
       title: messages.waitlist.title,
       body: messages.waitlist.body,
-      button: messages.steps.items[0]?.title ?? messages.waitlist.title,
-    },
-    steps: {
-      ...messages.steps,
-      items: messages.steps.items.map((item, index) =>
-        index === 0 ? { ...item, body: "App Store · Google Play" } : item,
-      ),
     },
   };
 }

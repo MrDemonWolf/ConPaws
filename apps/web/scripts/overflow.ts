@@ -11,10 +11,11 @@
 //   - the document scrolls sideways,
 //   - visible text is clipped by an overflow-hidden or overflow-clip ancestor,
 //   - a link, button, summary or label is narrower or shorter than its text,
+//   - a headline or preview tab breaks a word across lines,
 //   - the #features anchor lands under the sticky header,
 //
-// first with the page as served, then with the mobile menu and its language
-// list open (or the desktop language menu), so the translated header strings
+// first with the page as served, then with the language list and the mobile
+// drawer open in turn, so the translated header strings
 // are measured too. 200% text follows WCAG 1.4.4 and the repo's large-text
 // rule; Chromium has no text-only zoom, so every element's computed font size
 // is doubled inline, which leaves rem spacing alone the way text zoom does.
@@ -23,6 +24,7 @@
 // `bunx playwright-core install chromium-headless-shell` once per machine.
 import assert from "node:assert/strict";
 import { chromium, type Page } from "playwright-core";
+import { prepareTextScale } from "../../../scripts/layout";
 import { LOCALE_CODES } from "../src/i18n/config";
 
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:8789");
@@ -31,7 +33,8 @@ assert(
   "Run against a local preview.",
 );
 
-const WIDTHS = [320, 375, 768, 1024, 1280];
+// 640 and 736 are where the waitlist button and the menu word appear.
+const WIDTHS = [320, 375, 640, 736, 768, 1024, 1280];
 const TEXT_SCALE_WIDTHS = [320, 1024];
 const localePaths = LOCALE_CODES.map((locale) =>
   locale === "en" ? "/" : `/${locale}`,
@@ -43,12 +46,32 @@ const paths = [
   "/support",
   "/updates",
   "/confirmed",
-  "/design-system",
+  "/brand",
 ];
-// The shared Button keeps shadcn's whitespace-nowrap, so the design-system
-// specimens cannot wrap at 200% yet; that reference page is checked at 100%.
-const textScalePaths = paths.filter((path) => path !== "/design-system");
-
+/** Headline and preview tab words broken across lines, in any language that
+ * puts spaces between words. A stranded last letter does not overflow, so the
+ * clipping check cannot see it. */
+const splitWords = () => {
+  const split: string[] = [];
+  for (const element of document.querySelectorAll("#hero-title, [role=tab]")) {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      for (const word of (node.textContent ?? "").matchAll(
+        /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Hangul}\p{M}’']+/gu,
+      )) {
+        const range = document.createRange();
+        range.setStart(node, word.index);
+        range.setEnd(node, word.index + word[0].length);
+        const lines = new Set(
+          Array.from(range.getClientRects(), (rect) => Math.round(rect.top)),
+        );
+        if (lines.size > 1) split.push(`splits “${word[0]}”`);
+      }
+    }
+  }
+  return split;
+};
 /** True once site-header-menu.tsx has published the header's real height. */
 const headerMeasured = () => {
   const header = document.querySelector("header");
@@ -61,7 +84,7 @@ const headerMeasured = () => {
   return Math.abs(published - header.getBoundingClientRect().height) < 1;
 };
 
-/** Let the caret rotation and other CSS transitions finish before measuring. */
+/** Let CSS transitions finish before measuring. */
 const settle = (page: Page) =>
   page.evaluate(() =>
     Promise.all(
@@ -130,6 +153,18 @@ const measureText = (page: Page, rootSelector: string) =>
       const decoration = element.closest('[aria-hidden="true"]');
       if (decoration && !control?.contains(decoration)) continue;
       const range = document.createRange();
+      // A last letter can wrap to a line of its own without causing overflow.
+      // The English heading fits whole words even at 320px with doubled text.
+      if (element.closest("#hero-title:lang(en)")) {
+        for (const word of node.textContent.matchAll(/\S+/g)) {
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          const lines = new Set(
+            Array.from(range.getClientRects(), (rect) => Math.round(rect.top)),
+          );
+          if (lines.size > 1) offenders.push(`hero splits “${word[0]}”`);
+        }
+      }
       range.selectNodeContents(node);
       const fragments = Array.from(range.getClientRects()).filter(
         (rect) => rect.width > 0 && rect.height > 0,
@@ -186,44 +221,46 @@ const measureText = (page: Page, rootSelector: string) =>
     return { scrolls, offenders };
   }, rootSelector);
 
-/** The appearance picker inside the mobile drawer: label, select and target. */
-const measureAppearancePicker = (page: Page, root = "header dialog[open]") =>
-  page
-    .locator(root)
-    .getByRole("combobox")
-    .evaluate((select) => {
-      const container = select.parentElement;
-      const text = container?.querySelector("span");
-      if (!container || !text) throw new Error("Missing appearance label");
-      const bounds = container.getBoundingClientRect();
-      const outside = (rect: DOMRect) =>
-        rect.left < bounds.left - 1 ||
-        rect.right > bounds.right + 1 ||
-        rect.top < bounds.top - 1 ||
-        rect.bottom > bounds.bottom + 1;
-      const range = document.createRange();
-      range.selectNodeContents(text);
-      const control = select.getBoundingClientRect();
-      const issues: string[] = [];
-      if (container.scrollWidth > container.clientWidth + 1)
-        issues.push("appearance label scrolls horizontally");
-      if (Array.from(range.getClientRects()).some(outside))
-        issues.push("appearance text exceeds its label");
-      if (outside(control)) issues.push("appearance picker exceeds its label");
-      if (control.width < 44 || control.height < 44)
-        issues.push("appearance picker target is smaller than 44px");
-      return issues;
-    });
-
-/** Desktop uses the compact sun/moon control instead of the mobile select. */
-const measureAppearanceToggle = (page: Page) =>
-  page.locator("header button[title]").evaluate((button) => {
-    const bounds = button.getBoundingClientRect();
+/** The two preferences stay together, with no second copy in navigation. */
+const measureHeaderControls = (page: Page) =>
+  page.getByRole("banner").evaluate((header) => {
+    const language = header.querySelector("details[data-lang-menu] > summary");
+    const theme = header.querySelector("details[data-theme-menu] > summary");
+    const menu = header.querySelector('button[aria-haspopup="dialog"]');
+    if (!language || !theme || !menu)
+      throw new Error("Missing header controls");
     const issues: string[] = [];
-    if (!button.getAttribute("aria-label"))
-      issues.push("appearance toggle is missing an accessible label");
-    if (bounds.width < 44 || bounds.height < 44)
-      issues.push("appearance toggle target is smaller than 44px");
+    if (header.querySelector("dialog :is(details, select)"))
+      issues.push("drawer duplicates the header preferences");
+    if (
+      !language.getAttribute("aria-label") ||
+      !theme.getAttribute("aria-label")
+    )
+      issues.push("header preference is missing its accessible label");
+    if (menu.getAttribute("aria-label") !== menu.textContent?.trim())
+      issues.push("the menu button's name should be the word it shows");
+    const controls = [language, theme];
+    if (menu.getClientRects().length) controls.push(menu);
+    const boxes = controls.map((control) => control.getBoundingClientRect());
+    for (const [index, box] of boxes.entries()) {
+      if (box.width < 44 || box.height < 44)
+        issues.push("header target is smaller than 44px");
+      const previous = boxes[index - 1];
+      if (
+        previous &&
+        (Math.abs(previous.top - box.top) > 2 || previous.right > box.left)
+      )
+        issues.push("header controls overlap or split across rows");
+      if (
+        !controls[index]?.contains(
+          document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          ),
+        )
+      )
+        issues.push("header control is covered");
+    }
     return issues;
   });
 
@@ -245,7 +282,7 @@ try {
     await fallback.evaluate(
       () => getComputedStyle(document.documentElement).backgroundColor,
     ),
-    "rgb(0, 0, 0)",
+    "rgb(8, 15, 32)",
     "The fallback canvas must be dark before theme hydration",
   );
   await fallback.close();
@@ -265,6 +302,49 @@ try {
     }),
     "static",
     "Without JavaScript the header must not stick",
+  );
+  assert(
+    !(await noScript
+      .getByRole("button", { name: "Menu", exact: true })
+      .isVisible()),
+    "Without JavaScript only the expanded navigation should be available",
+  );
+  const staticLanguages = noScript.locator("header details[data-lang-menu]");
+  await staticLanguages.locator("summary").click();
+  assert.equal(
+    await staticLanguages.locator("a[data-locale]").count(),
+    LOCALE_CODES.length,
+  );
+  assert(
+    await staticLanguages.getByRole("link", { name: "日本語" }).isVisible(),
+  );
+  assert.equal(
+    await staticLanguages
+      .locator('a[aria-current="true"]')
+      .getAttribute("lang"),
+    "en",
+  );
+  // Without hydration the disclosure stays open when focus leaves it.
+  // Check hit targets, since an overlaid link can still be "visible".
+  const focusedLinkIsClear = () =>
+    noScript.evaluate(() => {
+      const link = document.activeElement;
+      if (!(link instanceof HTMLAnchorElement)) return false;
+      const { x, y, width, height } = link.getBoundingClientRect();
+      return link.contains(
+        document.elementFromPoint(x + width / 2, y + height / 2),
+      );
+    });
+  await staticLanguages.locator("a[data-locale]").last().focus();
+  assert(await focusedLinkIsClear(), "The last language must clear the hero");
+  await noScript.keyboard.press("Tab");
+  assert(
+    await noScript.locator("header nav a:focus:not([data-locale])").count(),
+    "Tab from languages must reach the fallback navigation",
+  );
+  assert(
+    await focusedLinkIsClear(),
+    "The language list must not cover navigation",
   );
   await noScript.close();
 
@@ -286,7 +366,7 @@ try {
       await appearance.evaluate(
         () => getComputedStyle(document.documentElement).backgroundColor,
       ),
-      colorScheme === "dark" ? "rgb(0, 0, 0)" : "rgb(255, 255, 255)",
+      colorScheme === "dark" ? "rgb(8, 15, 32)" : "rgb(255, 255, 255)",
       "The hydrated page must follow system appearance changes",
     );
     const glass = await appearance.evaluate(() => {
@@ -294,6 +374,7 @@ try {
       if (!header) throw new Error("Missing site header");
       const style = getComputedStyle(header);
       return {
+        background: style.backgroundColor,
         supported:
           CSS.supports(
             "background",
@@ -307,6 +388,14 @@ try {
       };
     });
     assert.equal(glass.filter, glass.supported ? "blur(18px)" : "none");
+    const solid =
+      colorScheme === "dark" ? "rgb(5, 10, 22)" : "rgb(255, 255, 255)";
+    if (glass.supported)
+      assert.match(
+        glass.background,
+        colorScheme === "dark" ? /(?:,|\/)\s*0\.78\)$/ : /(?:,|\/)\s*0\.95\)$/,
+      );
+    else assert.equal(glass.background, solid);
     for (const preference of [
       { contrast: "more" },
       { contrast: "no-preference", forcedColors: "active" },
@@ -329,8 +418,8 @@ try {
       );
       assert.equal(
         opaque.background,
-        opaque.canvas,
-        "Header fallback stays solid",
+        "forcedColors" in preference ? opaque.canvas : solid,
+        "The homepage keeps the solid page background or the forced system canvas",
       );
     }
     await appearance.emulateMedia({
@@ -339,24 +428,23 @@ try {
     });
   }
 
-  await appearance.locator('header button[aria-haspopup="dialog"]').click();
-  const picker = appearance.locator("header dialog").getByRole("combobox", {
-    name: "Appearance",
-  });
-  await picker.selectOption("light");
+  const themeMenu = appearance.locator("header details[data-theme-menu]");
+  const themeSummary = themeMenu.locator("summary");
+  await themeSummary.click();
+  await themeMenu.getByRole("button", { name: "Light", exact: true }).click();
   await appearance.waitForFunction(() =>
     document.documentElement.classList.contains("light"),
   );
   await appearance.reload({ waitUntil: "load" });
-  await appearance.locator('header button[aria-haspopup="dialog"]').click();
   await appearance.waitForFunction(
     () =>
-      document.querySelector<HTMLSelectElement>("header dialog select")
-        ?.value === "light",
+      document.querySelector(
+        'header [data-theme-menu] button[aria-pressed="true"]',
+      )?.textContent === "Light",
   );
   assert.equal(
-    await picker.inputValue(),
-    "light",
+    await themeMenu.locator('button[aria-pressed="true"]').textContent(),
+    "Light",
     "The choice survives reload",
   );
   assert(
@@ -365,9 +453,31 @@ try {
     ),
     "An explicit choice overrides the dark system preference",
   );
-  await picker.selectOption("system");
+  await themeSummary.click();
+  await themeMenu.getByRole("button", { name: "System", exact: true }).click();
   await appearance.waitForFunction(() =>
     document.documentElement.classList.contains("dark"),
+  );
+  await appearance.setViewportSize({ width: 1280, height: 800 });
+  const languages = appearance.locator("header details[data-lang-menu]");
+  await languages.locator("summary").click();
+  await languages.locator("a[data-locale]").last().press("Tab");
+  assert.equal(
+    await languages.getAttribute("open"),
+    null,
+    "Tab past the last language closes the list without trapping focus",
+  );
+  assert(
+    await themeSummary.evaluate(
+      (element) => document.activeElement === element,
+    ),
+  );
+  await languages.locator("summary").click();
+  await appearance.locator("header").click({ position: { x: 2, y: 2 } });
+  assert.equal(
+    await languages.getAttribute("open"),
+    null,
+    "Outside clicks close languages",
   );
   await appearance.close();
 
@@ -376,14 +486,14 @@ try {
     ...TEXT_SCALE_WIDTHS.map((width) => ({
       width,
       textScale: 2,
-      paths: textScalePaths,
+      paths,
     })),
   ];
   for (const layout of layouts) {
     const page = await browser.newPage({
       viewport: { width: layout.width, height: 800 },
-      // The hero's rise animation moves text by 18px for 0.7s; measured
-      // rects must not depend on when the snapshot lands inside that.
+      // Sections fade in and the badge swings once; measured rects must not
+      // depend on when the snapshot lands inside that.
       reducedMotion: "reduce",
     });
     // Pages load in well under a second locally; a hung load should be
@@ -411,25 +521,7 @@ try {
               throw error;
             },
           );
-        await page.evaluate(async () => {
-          await document.fonts.ready;
-        });
-        if (layout.textScale === 2) {
-          await page.evaluate(() => {
-            // Simulate text-only enlargement, including fixed-pixel font
-            // sizes. Snapshot first so nested relative sizes are not
-            // multiplied twice.
-            const fonts = Array.from(
-              document.querySelectorAll<HTMLElement>("body, body *"),
-              (element) => ({
-                element,
-                size: Number.parseFloat(getComputedStyle(element).fontSize),
-              }),
-            );
-            for (const { element, size } of fonts)
-              element.style.fontSize = `${size * 2}px`;
-          });
-        }
+        await page.evaluate(prepareTextScale, layout.textScale);
         await page.waitForFunction(headerMeasured).catch(() => {
           throw new Error(
             "--site-header-height never matched the header height (did the header hydrate?)",
@@ -439,6 +531,15 @@ try {
         const closed = await measureText(page, "body");
         if (closed.scrolls) problems.push("page scrolls horizontally");
         problems.push(...closed.offenders);
+        if (layout.textScale === 1) {
+          problems.push(...(await page.evaluate(splitWords)));
+          // One row is 79px. Long labels belong in the menu.
+          const bar = await page.evaluate(() =>
+            document.querySelector("header")?.getBoundingClientRect(),
+          );
+          if (bar && bar.height > 90)
+            problems.push(`header wraps to ${Math.round(bar.height)}px`);
+        }
         if (
           await page.evaluate(() => {
             const target = document.getElementById("features");
@@ -453,22 +554,51 @@ try {
         )
           problems.push("#features lands under the sticky header");
 
-        if (layout.width < 1024) {
-          // The translated header strings live in the closed drawer; open it
-          // and its language list, then measure only what the drawer shows.
-          await page.locator('header button[aria-haspopup="dialog"]').click();
-          const language = page.locator("header dialog[open] details");
-          await language.evaluate((details) => {
-            (details as HTMLDetailsElement).open = true;
-          });
+        problems.push(...(await measureHeaderControls(page)));
+        const language = page.locator("header details[data-lang-menu]");
+        const globe = language.locator("summary");
+        await globe.click();
+        await settle(page);
+        const panel = await measureText(page, "header details[data-lang-menu]");
+        if (panel.scrolls) problems.push("language menu scrolls horizontally");
+        problems.push(
+          ...panel.offenders.map((text) => `language menu: ${text}`),
+        );
+        assert(
+          await language.locator("nav").evaluate((list) => {
+            const bounds = list.getBoundingClientRect();
+            return (
+              bounds.left >= 0 &&
+              bounds.right <= innerWidth &&
+              bounds.bottom <= innerHeight &&
+              list.clientHeight >= 44 &&
+              Array.from(list.querySelectorAll("a")).every(
+                (link) => link.getBoundingClientRect().height >= 44,
+              )
+            );
+          }),
+          "The scrollable language list stays in view and keeps its touch targets",
+        );
+        await page.keyboard.press("Escape");
+        assert.equal(
+          await language.getAttribute("open"),
+          null,
+          "Escape closes the language menu",
+        );
+        assert(
+          await globe.evaluate((trigger) => document.activeElement === trigger),
+          "Escape returns focus to the globe",
+        );
+
+        const menuTrigger = page.locator(
+          'header button[aria-haspopup="dialog"]',
+        );
+        if (await menuTrigger.isVisible()) {
+          await menuTrigger.click();
           await settle(page);
           const open = await measureText(page, "header dialog[open]");
           if (open.scrolls) problems.push("menu scrolls horizontally");
           problems.push(...open.offenders.map((text) => `menu open: ${text}`));
-          problems.push(...(await measureAppearancePicker(page)));
-          await language.evaluate((details) => {
-            (details as HTMLDetailsElement).open = false;
-          });
           await page.keyboard.press("Escape");
           await page
             .locator("header dialog[open]")
@@ -480,29 +610,6 @@ try {
               .count(),
             0,
             "Desktop has no mobile menu",
-          );
-          const language = page
-            .locator("header details[data-lang-menu]")
-            .first();
-          await language.evaluate((element) => {
-            (element as HTMLDetailsElement).open = true;
-          });
-          await settle(page);
-          const open = await measureText(
-            page,
-            "header details[data-lang-menu]",
-          );
-          if (open.scrolls)
-            problems.push("desktop language menu scrolls horizontally");
-          problems.push(
-            ...open.offenders.map((text) => `language menu: ${text}`),
-          );
-          problems.push(...(await measureAppearanceToggle(page)));
-          await page.keyboard.press("Escape");
-          assert.equal(
-            await language.getAttribute("open"),
-            null,
-            "Escape closes the desktop language menu",
           );
         }
       } catch (error) {
@@ -539,7 +646,8 @@ try {
         header.getBoundingClientRect().bottom
       );
     });
-    if (gap < 0)
+    // Same 1px allowance as above: section colors start right at the header.
+    if (gap < -1)
       failures.push(
         `${width}px ${path}#features: fresh navigation lands ${Math.round(-gap)}px under the sticky header`,
       );
@@ -550,6 +658,7 @@ try {
   // usable after hydration, not merely fit in the server-rendered page.
   const page = await browser.newPage({
     viewport: { width: 375, height: 812 },
+    hasTouch: true,
     reducedMotion: "reduce",
   });
   await page.goto(origin.toString(), { waitUntil: "load" });
@@ -568,30 +677,58 @@ try {
     })) >= 0,
     "Skip to content must land below the sticky header",
   );
-  const menu = page.getByRole("button", { name: "Menu: Open navigation" });
-  await menu.click();
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
   const dialog = page.getByRole("dialog", { name: "Menu", exact: true });
-  assert(await dialog.isVisible(), "Mobile navigation must open");
-  const mobileAppearance = dialog.getByRole("combobox", { name: "Appearance" });
-  await mobileAppearance.selectOption("dark");
+  const language = page.locator("header details[data-lang-menu]");
+  const globe = language.locator("summary");
+  const mobileTheme = page.locator("header details[data-theme-menu]");
+  const mobileAppearance = mobileTheme.locator("summary");
+  await globe.press("Enter");
+  assert(await language.locator("nav").isVisible(), "Enter opens languages");
+  await page.keyboard.press("Escape");
+  assert.equal(await language.getAttribute("open"), null);
+  await page.keyboard.press("Tab");
+  assert(
+    await mobileAppearance.evaluate((element) => {
+      return (
+        document.activeElement === element &&
+        Number.parseFloat(getComputedStyle(element).outlineWidth) >= 2
+      );
+    }),
+    "Tab from language reaches the theme picker with visible focus",
+  );
+  await mobileAppearance.click();
+  await mobileTheme.getByRole("button", { name: "Dark", exact: true }).click();
   await page.waitForFunction(() =>
     document.documentElement.classList.contains("dark"),
   );
-  assert(await dialog.isVisible(), "Changing appearance keeps navigation open");
+  assert(
+    !(await dialog.isVisible()),
+    "Appearance works without opening navigation",
+  );
+  assert(
+    await mobileAppearance.evaluate(
+      (element) => document.activeElement === element,
+    ),
+    "Focus returns to the theme button after a choice",
+  );
   assert.equal(
-    await mobileAppearance.inputValue(),
-    "dark",
-    "The menu reflects the selected preference",
+    await mobileTheme.locator('button[aria-pressed="true"]').textContent(),
+    "Dark",
+    "The header reflects the selected preference",
   );
   await mobileAppearance.focus();
   await page.keyboard.press("Tab");
   assert(
-    await dialog
-      .getByRole("link", { name: "Join waitlist" })
-      .evaluate((element) => document.activeElement === element),
-    "Tab moves from the native appearance picker to the next menu action",
+    await menu.evaluate((element) => document.activeElement === element),
+    "Tab moves from the theme picker to navigation",
   );
-  await mobileAppearance.selectOption("system");
+  await mobileAppearance.click();
+  await mobileTheme
+    .getByRole("button", { name: "System", exact: true })
+    .click();
+  await menu.click();
+  assert(await dialog.isVisible(), "Mobile navigation must open");
   await dialog.getByRole("link", { name: "ConPaws", exact: true }).focus();
   await page.keyboard.press("Shift+Tab");
   assert(
@@ -600,16 +737,15 @@ try {
       .evaluate((element) => document.activeElement === element),
     "Shift+Tab must remain inside mobile navigation",
   );
-  const language = dialog.locator("details[data-lang-menu]");
-  await language.locator("summary").click();
-  await page.keyboard.press("Escape");
+  await page.keyboard.press("Tab");
   assert(
-    !(await language.evaluate((element) => element.hasAttribute("open"))) &&
-      (await dialog.isVisible()),
-    "First Escape closes only the language picker",
+    await dialog
+      .getByRole("link", { name: "ConPaws", exact: true })
+      .evaluate((element) => document.activeElement === element),
+    "Tab wraps back to the first navigation link",
   );
   await page.keyboard.press("Escape");
-  assert(!(await dialog.isVisible()), "Second Escape closes navigation");
+  assert(!(await dialog.isVisible()), "Escape closes navigation");
   assert(
     await menu.evaluate((element) => document.activeElement === element),
     "Closing navigation restores the trigger focus",
@@ -620,24 +756,32 @@ try {
   assert(!(await dialog.isVisible()), "A section link closes navigation");
   assert.equal(
     await page.evaluate(() => document.activeElement?.id),
-    "inside",
+    "pocket",
     "A section link moves focus to its content",
   );
 
-  const hero = page.getByRole("region", {
-    name: "Your con schedule. Ready offline.",
-  });
-  assert.equal(
-    await hero.locator(":scope > figure img:visible").count(),
-    1,
-    "Hero shows one screenshot matching the page appearance",
+  const badge = page.locator('#waitlist input[name="name"]');
+  await badge.fill("N".repeat(33));
+  assert.equal(await badge.inputValue(), "N".repeat(32));
+  await badge.fill("");
+  // Check the rendered email constraint without enabling the closed form.
+  assert(
+    await page.locator('#waitlist input[type="email"]').evaluate((node) => {
+      const input = node.cloneNode() as HTMLInputElement;
+      input.disabled = false;
+      input.value = `${"a".repeat(64)}@${"b".repeat(60)}.${"c".repeat(60)}.${"d".repeat(62)}.test`;
+      if (!input.checkValidity()) return false;
+      input.value += "x";
+      return input.validity.patternMismatch;
+    }),
   );
-  assert.equal(
-    await hero.locator("button").count(),
-    0,
-    "The static hero has no carousel or playback controls",
-  );
+
   const waitlistClip = await page.locator("#waitlist").evaluate((element) => ({
+    outlineSpace: [
+      getComputedStyle(element).paddingLeft,
+      getComputedStyle(element).paddingRight,
+      getComputedStyle(element).paddingBottom,
+    ].map((value) => Number.parseFloat(value)),
     x: getComputedStyle(element).overflowX,
     y: getComputedStyle(element).overflowY,
   }));
@@ -651,15 +795,225 @@ try {
     "clip",
     "Lanyard begins at the waitlist border instead of covering the previous section",
   );
+  assert(
+    waitlistClip.outlineSpace.every((inset) => inset >= 4),
+    "Clipping the badge must leave room for the full signup focus outline",
+  );
   const gallery = page.getByRole("region", {
     name: "App preview screens",
     exact: true,
   });
-  await gallery.focus();
-  await gallery.press("ArrowRight");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gallery.hover();
+  const theme = await page.evaluate(() =>
+    document.documentElement.classList.contains("dark") ? "dark" : "light",
+  );
+  const onScreenCapture = () => {
+    const clip = document.querySelector("[data-phone-clip]");
+    if (!(clip instanceof HTMLElement)) return [];
+    const frame = clip.getBoundingClientRect();
+    return [...clip.querySelectorAll("img")]
+      .filter((image) => {
+        if (!(image instanceof HTMLElement)) return false;
+        if (getComputedStyle(image).display === "none") return false;
+        const box = image.getBoundingClientRect();
+        const center = box.left + box.width / 2;
+        return center >= frame.left && center <= frame.right;
+      })
+      .map((image) => ({
+        theme: image.getAttribute("data-capture-theme"),
+        src: image.getAttribute("src") ?? "",
+      }));
+  };
+  await page.waitForFunction(() => {
+    const clip = document.querySelector("[data-phone-clip]");
+    if (!(clip instanceof HTMLElement)) return false;
+    const frame = clip.getBoundingClientRect();
+    const shown = [...clip.querySelectorAll("img")].filter((image) => {
+      if (!(image instanceof HTMLElement)) return false;
+      if (getComputedStyle(image).display === "none") return false;
+      const box = image.getBoundingClientRect();
+      const center = box.left + box.width / 2;
+      return center >= frame.left && center <= frame.right && box.width > 40;
+    });
+    return shown.length === 1;
+  });
+  const initialCapture = await gallery.evaluate(onScreenCapture);
+  assert.equal(initialCapture.length, 1, "The preview shows one image");
+  assert.equal(
+    initialCapture[0]?.theme,
+    theme,
+    "The preview matches the active theme",
+  );
+  const clipped = await gallery.evaluate(() => {
+    const clip = document.querySelector("[data-phone-clip]");
+    if (!(clip instanceof HTMLElement)) return false;
+    const frame = clip.getBoundingClientRect();
+    const image = [...clip.querySelectorAll("img")].find((node) => {
+      if (!(node instanceof HTMLElement)) return false;
+      if (getComputedStyle(node).display === "none") return false;
+      const box = node.getBoundingClientRect();
+      const center = box.left + box.width / 2;
+      return center >= frame.left && center <= frame.right;
+    });
+    if (!(image instanceof HTMLElement)) return false;
+    const picture = image.getBoundingClientRect();
+    const style = getComputedStyle(clip);
+    return (
+      style.overflowY === "hidden" &&
+      picture.width > 40 &&
+      picture.height > 40 &&
+      picture.left >= frame.left - 1 &&
+      picture.right <= frame.right + 1 &&
+      picture.top >= frame.top - 1 &&
+      picture.bottom <= frame.bottom + 1
+    );
+  });
+  assert.equal(clipped, true, "The screenshot stays inside the phone bezel");
+  const browse = gallery.getByRole("tab", { name: "Browse" });
+  await browse.focus();
+  await page.keyboard.press("ArrowRight");
+  const plan = gallery.getByRole("tab", { name: "My plan" });
+  assert.equal(
+    await plan.getAttribute("aria-selected"),
+    "true",
+    "Arrow keys move the preview tabs",
+  );
+  await page.waitForFunction(() => {
+    const clip = document.querySelector("[data-phone-clip]");
+    if (!(clip instanceof HTMLElement)) return false;
+    const frame = clip.getBoundingClientRect();
+    return [...clip.querySelectorAll("img")].some((image) => {
+      if (!(image instanceof HTMLElement)) return false;
+      if (getComputedStyle(image).display === "none") return false;
+      const box = image.getBoundingClientRect();
+      const center = box.left + box.width / 2;
+      const src = image.getAttribute("src") ?? "";
+      return (
+        center >= frame.left &&
+        center <= frame.right &&
+        /plan(?:-dark)?\.webp/.test(src)
+      );
+    });
+  });
+  const planned = await gallery.evaluate(onScreenCapture);
+  assert.equal(planned.length, 1, "Switching screens keeps a single capture");
+  assert.equal(planned[0]?.theme, theme);
+  assert.match(planned[0]?.src ?? "", /plan(?:-dark)?\.webp/);
+  // A jump past the middle screen must not stop there.
+  for (const name of ["Browse", "Reminders", "Browse"]) {
+    const tab = gallery.getByRole("tab", { name, exact: true });
+    await tab.click();
+    await page.waitForFunction(
+      (index) => {
+        const slides = document.querySelector("[data-phone-clip]");
+        return (
+          slides instanceof HTMLElement &&
+          Math.abs(slides.scrollLeft - index * slides.clientWidth) < 2
+        );
+      },
+      name === "Browse" ? 0 : 2,
+      { timeout: 3000 },
+    );
+    assert.equal(await tab.getAttribute("aria-selected"), "true", name);
+  }
+
+  await page.setViewportSize({ width: 568, height: 320 });
+  await globe.tap();
+  const lastLocale = language.locator("a[data-locale]").last();
+  const locale = await lastLocale.getAttribute("data-locale");
+  const destination = await lastLocale.evaluate(
+    (link: HTMLAnchorElement) => link.href,
+  );
+  await lastLocale.tap();
+  await page.waitForURL(destination);
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("conpaws.locale")),
+    locale,
+  );
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  // Browser font preferences enlarge rem-based padding and artwork too.
+  // Text-only zoom above deliberately does not exercise that layout.
+  await page.goto(new URL("/brand", origin).href);
+  await page.evaluate(() => document.fonts.ready);
+  for (const size of [24, 32]) {
+    await page.evaluate((px) => {
+      document.documentElement.style.fontSize = `${px}px`;
+    }, size);
+    await page.waitForFunction(headerMeasured);
+    assert.deepEqual(await measureHeaderControls(page), []);
+    assert(
+      await page.locator("#logo").evaluate((section) => {
+        const root = document.documentElement;
+        const marks = section.querySelectorAll("svg");
+        return (
+          root.scrollWidth <= root.clientWidth &&
+          marks.length > 0 &&
+          Array.from(marks).every((mark) => {
+            const frame = mark.parentElement?.getBoundingClientRect();
+            const rect = mark.getBoundingClientRect();
+            return (
+              frame &&
+              rect.width > 0 &&
+              rect.left >= frame.left &&
+              rect.right <= frame.right &&
+              Math.abs(rect.width - rect.height) < 1
+            );
+          })
+        );
+      }),
+      `Brand samples stay square and fit at 320px with a ${size}px root font`,
+    );
+  }
+  // Resizing text alone can hide the menu button. Restore keyboard focus
+  // and page scrolling when the wider navigation takes its place.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await menu.click();
+  assert(
+    await dialog.isVisible(),
+    "Enlarged tablet navigation uses the drawer",
+  );
+  await page.evaluate(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  await dialog.waitFor({ state: "hidden" });
   await page.waitForFunction(
     () =>
-      (document.querySelector("section[tabindex='0']")?.scrollLeft ?? 0) > 0,
+      document.activeElement === document.querySelector("header a") &&
+      document.body.style.overflow !== "hidden" &&
+      document.documentElement.style.overflow !== "hidden",
+  );
+  assert(
+    !(await menu.isVisible()),
+    "Regular tablet text restores desktop navigation",
+  );
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(new URL("/privacy", origin).href);
+  await page.evaluate(prepareTextScale, 2);
+  const table = page.locator("div[tabindex='0']:has(> table a)").first();
+  await table.press("ArrowRight");
+  await page.waitForFunction(
+    () =>
+      (document.querySelector("div[tabindex='0']:has(> table a)")?.scrollLeft ??
+        0) > 0,
+  );
+  await page.keyboard.press("Tab");
+  assert(
+    await table.evaluate((wrapper) => {
+      const link = document.activeElement;
+      if (!(link instanceof HTMLAnchorElement) || !wrapper.contains(link))
+        return false;
+      const rect = link.getBoundingClientRect();
+      const frame = wrapper.getBoundingClientRect();
+      return (
+        rect.left >= frame.left &&
+        rect.right <= frame.right &&
+        rect.height >= 44
+      );
+    }),
+    "Long privacy links fit the scrollable table and are reachable from the keyboard",
   );
   await page.close();
 } finally {
@@ -670,5 +1024,5 @@ try {
 
 if (failures.length) process.exit(1);
 console.log(
-  `PASS: ${paths.length} pages at ${WIDTHS.join(", ")}px and ${textScalePaths.length} pages with simulated 200% text at ${TEXT_SCALE_WIDTHS.join(" and ")}px, menus closed and open: no clipped text, labels larger than their control, sideways scroll or covered anchors; no-script, appearance, fragment, skip link, keyboard and preview controls`,
+  `PASS: ${paths.length} pages at ${WIDTHS.join(", ")}px and with simulated 200% text at ${TEXT_SCALE_WIDTHS.join(" and ")}px, menus closed and open: no clipped text, labels larger than their control, sideways scroll or covered anchors; no-script, appearance, fragment, skip link, keyboard and preview controls`,
 );

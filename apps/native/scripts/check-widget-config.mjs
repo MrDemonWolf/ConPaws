@@ -44,6 +44,20 @@ for (const [name, suffix] of [
     name,
     `${suffix} target identity changed`,
   );
+  // Read the generated project's plists through the same parser as apple-targets.
+  for (const config of matching[0].props.buildConfigurationList.props
+    .buildConfigurations) {
+    const info = config.getInfoPlist();
+    if (name === "ConPawsWatch") {
+      assert.equal(info.WKApplication, true);
+      assert.equal(info.WKRunsIndependentlyOfCompanionApp, true);
+    } else {
+      assert.equal(
+        info.NSExtension.NSExtensionPointIdentifier,
+        "com.apple.widgetkit-extension",
+      );
+    }
+  }
   if (name === "ExpoWidgetsTarget") {
     assert.equal(
       matching[0].getDefaultBuildSetting("IPHONEOS_DEPLOYMENT_TARGET"),
@@ -182,6 +196,37 @@ assert.equal(
 );
 
 const androidRoot = path.join(appRoot, "android/app/src/main");
+// The OS shows the gallery before the app can supply its saved language.
+// A translation in the host app alone is invisible to the iOS extension.
+for (const [language, copy] of Object.entries(exp.locales)) {
+  const file = `${language}.lproj/Localizable.strings`;
+  const localized = resources.filter(
+    (entry) => entry.props.fileRef?.props.path === file,
+  );
+  assert.equal(localized.length, 1, `Expected one widget resource for ${file}`);
+  const strings = readFileSync(
+    localized[0].props.fileRef.getRealPath(),
+    "utf8",
+  );
+  for (const [key, value] of Object.entries(copy.ios["Localizable.strings"])) {
+    assert(
+      strings.includes(`${JSON.stringify(key)} = ${JSON.stringify(value)};`),
+      `Missing iOS widget translation for ${key} in ${language}`,
+    );
+  }
+  const folder = `values-b+${language.replaceAll("-", "+")}`;
+  const xml = await AndroidConfig.Resources.readResourcesXMLAsync({
+    path: path.join(androidRoot, "res", folder, "strings.xml"),
+  });
+  const description = xml.resources.string?.find(
+    (item) => item.$.name === "con_paws_widget_description",
+  );
+  assert.equal(
+    description?._,
+    copy.android.con_paws_widget_description,
+    `Missing Android widget description for ${language}`,
+  );
+}
 const provider = readFileSync(
   path.join(
     androidRoot,
@@ -219,5 +264,5 @@ const receiver = AndroidConfig.Manifest.getMainApplicationOrThrow(
 assert.equal(receiver?.length, 1);
 assert.equal(receiver[0].$["android:exported"], "false");
 console.log(
-  "Widget and Watch target identities, privacy, families and Android bridge verified.",
+  `Widget and Watch targets, privacy, families, Android bridge and ${Object.keys(exp.locales).length} widget locales verified.`,
 );

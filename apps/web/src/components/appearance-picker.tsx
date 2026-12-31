@@ -1,99 +1,107 @@
 "use client";
 
+import { cn } from "@conpaws/ui/lib/utils";
+import { Contrast, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Messages } from "@/i18n";
+import {
+  menuPanel,
+  menuRow,
+  menuRowCurrent,
+  menuRowIdle,
+  menuTrigger,
+} from "@/lib/header-menu";
+
+const choices = ["system", "light", "dark"] as const;
+
+const icons = { system: Contrast, light: Sun, dark: Moon };
 
 export function AppearancePicker({
   labels,
-  presentation = "default",
+  presentation = "inline",
 }: {
   labels: Messages["appearance"];
-  presentation?: "default" | "inline" | "button";
+  presentation?: "inline" | "button";
 }) {
-  const { theme, resolvedTheme, setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const menuRef = useRef<HTMLDetailsElement>(null);
   // The server cannot read the saved preference; keep hydration consistent.
   useEffect(() => setMounted(true), []);
+  const choice =
+    mounted && (theme === "light" || theme === "dark") ? theme : "system";
+  const compact = presentation === "button";
+  const Icon = icons[choice];
+  const title = `${labels.label}: ${labels[choice]}`;
 
-  const icon = mounted && resolvedTheme === "dark" ? "moon" : "sun";
-  if (presentation === "button") {
-    const isDark = mounted && resolvedTheme === "dark";
+  if (compact) {
     return (
-      <button
-        type="button"
-        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border text-foreground transition hover:bg-accent"
-        aria-label={`${labels.label}: ${isDark ? labels.dark : labels.light}`}
-        title={`${labels.label}: ${isDark ? labels.dark : labels.light}`}
-        onClick={() => setTheme(isDark ? "light" : "dark")}
+      <details
+        ref={menuRef}
+        data-theme-menu
+        // On a phone the list lines up with the page edge, like the languages:
+        // hung from the moon, large text pushes it off the left side. With
+        // room, this becomes the anchor and the list hangs from the moon.
+        className="not-first:ms-[2px] flex items-center not-first:border-s not-first:ps-[2px] @min-[40em]/site-header:relative noscript:hidden"
       >
-        <AppearanceIcon mode={icon} />
-      </button>
-    );
-  }
-
-  if (presentation === "inline") {
-    return (
-      <div className="grid min-w-0 gap-2 text-base text-foreground">
-        <div className="flex min-w-0 items-center gap-3">
-          <AppearanceIcon mode={icon} />
-          <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-            {labels.label}
-          </span>
-        </div>
-        <select
-          className="min-h-[44px] w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground disabled:opacity-60"
+        <summary className={menuTrigger} aria-label={title} title={title}>
+          <Icon aria-hidden="true" className="size-[20px]" />
+          <span className="sr-only">{labels.label}</span>
+        </summary>
+        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset brings its own box. */}
+        <div
+          className={cn(
+            menuPanel,
+            "w-max min-w-[min(11.5rem,calc(100%-2*var(--site-gutter)))] max-w-[calc(100%-2*var(--site-gutter))] bg-popover p-[8px] [box-shadow:0_16px_40px_-20px_rgb(0_0_0/55%)]",
+            // Level with the languages.
+            "@min-[40em]/site-header:end-[-4px] @min-[40em]/site-header:top-[calc(100%+25px)] @min-[40em]/site-header:min-w-46 @min-[40em]/site-header:max-w-none",
+          )}
+          role="group"
           aria-label={labels.label}
-          value={mounted ? (theme ?? "system") : "system"}
-          disabled={!mounted}
-          onChange={(event) => setTheme(event.target.value)}
         >
-          <option value="system">{labels.system}</option>
-          <option value="light">{labels.light}</option>
-          <option value="dark">{labels.dark}</option>
-        </select>
-      </div>
+          {choices.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={cn(
+                menuRow,
+                "w-full cursor-pointer gap-[12px] text-start",
+                choice === value ? menuRowCurrent : menuRowIdle,
+              )}
+              aria-pressed={choice === value}
+              onClick={() => {
+                setTheme(value);
+                const menu = menuRef.current;
+                if (!menu) return;
+                menu.open = false;
+                // The button's name carries the new choice, so it is read out.
+                menu.querySelector("summary")?.focus();
+              }}
+            >
+              {labels[value]}
+            </button>
+          ))}
+        </div>
+      </details>
     );
   }
 
   return (
-    <label className="flex min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-2 text-base text-foreground">
-      <AppearanceIcon mode={icon} />
-      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-        {labels.label}
-      </span>
+    <label className="grid min-w-0 gap-2 text-base text-foreground">
+      <span className="wrap-anywhere">{labels.label}</span>
       <select
-        className="min-h-[44px] min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground disabled:opacity-60"
-        value={mounted ? (theme ?? "system") : "system"}
+        className="h-[max(2.75rem,1.8em)] w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 text-base text-foreground disabled:opacity-60"
+        value={choice}
         disabled={!mounted}
         onChange={(event) => setTheme(event.target.value)}
       >
-        <option value="system">{labels.system}</option>
-        <option value="light">{labels.light}</option>
-        <option value="dark">{labels.dark}</option>
+        {choices.map((value) => (
+          <option key={value} value={value}>
+            {labels[value]}
+          </option>
+        ))}
       </select>
     </label>
-  );
-}
-
-function AppearanceIcon({ mode }: { mode: "sun" | "moon" }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      className="h-4 w-4 shrink-0 text-primary"
-    >
-      {mode === "moon" ? (
-        <path d="M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z" />
-      ) : (
-        <>
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" />
-        </>
-      )}
-    </svg>
   );
 }

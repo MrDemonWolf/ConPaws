@@ -19,10 +19,12 @@ export interface PublicRoute {
   title: string;
   /** One line, written for a reader who has not seen the page. */
   summary: string;
-  changeFrequency: "weekly" | "monthly" | "yearly";
+  changeFrequency: "daily" | "weekly" | "monthly" | "yearly";
   priority: number;
   /** Omitted where we do not have an honest date — better absent than invented. */
   lastModified?: string;
+  /** Published in every locale, with reciprocal hreflang. */
+  translated?: boolean;
 }
 
 /**
@@ -42,22 +44,31 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     summary:
       LAUNCH.mode === "live"
         ? "What ConPaws is, who it is for, and links to download the app."
-        : "What ConPaws is, who it is for, and the beta waitlist.",
+        : "Plan a furry convention offline with ConPaws for iOS and Android, and join the beta waitlist.",
     changeFrequency: "weekly",
     priority: 1,
+    translated: true,
+  },
+  {
+    path: "/c",
+    title: "Published schedules",
+    summary:
+      "Browse furry convention schedules published in the ConPaws catalog.",
+    changeFrequency: "daily",
+    priority: 0.8,
+    translated: true,
   },
   {
     path: "/updates",
     title: "Updates",
-    summary: "Published ConPaws release notes and improvements.",
+    summary: "Where ConPaws release notes will appear as they’re published.",
     changeFrequency: "monthly",
     priority: 0.5,
   },
   {
-    path: "/design-system",
-    title: "Design system",
-    summary:
-      "ConPaws colors, typography, components, interaction and accessibility guidance.",
+    path: "/brand",
+    title: "Brand kit",
+    summary: "The ConPaws logo, app icon, colors and screenshots to download.",
     changeFrequency: "monthly",
     priority: 0.4,
   },

@@ -1,15 +1,23 @@
 "use client";
 
 import { env } from "@conpaws/env/web";
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
+import { cn } from "@conpaws/ui/lib/utils";
 import Script from "next/script";
 import { useEffect, useId, useRef, useState } from "react";
-import { toast } from "sonner";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
 import type { Messages } from "@/i18n";
+import en from "@/i18n/messages/en.json";
+import { actionButton } from "@/lib/action-button";
 import { CONSENT_COPY } from "../lib/consent";
+import {
+  BADGE_NAME_MAX_LENGTH,
+  EMAIL_MAX_LENGTH,
+  signupFeedbackKey,
+} from "../lib/signup-feedback";
+import { MIN_ELAPSED_MS } from "../lib/signup-timing";
 import { Badge } from "./badge";
-import { BADGE_NAME_MAX_LENGTH, limitBadgeName } from "./badge-name";
-import { CompassPaw } from "./compass-paw";
+import { limitBadgeName } from "./badge-name";
 
 type Status = "idle" | "submitting" | "done";
 type WaitlistMessages = Messages["waitlist"];
@@ -20,12 +28,14 @@ declare global {
   }
 }
 
-// Open as of 2026-08-28. The gate this waited on is done: D1 persistence, the
-// listmonk double opt-in, the resend cooldown, and the hourly reconciler are all
-// live and verified against production.
-//
+function campaignValue(value: string | null) {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+  return trimmed.slice(0, 120);
+}
+
 const INPUT_CLASS =
-  "w-full min-h-12 rounded-xl border border-input bg-card/70 px-4 py-3 text-base outline-none transition focus:border-primary focus:ring-[3px] focus:ring-primary/20";
+  "w-full min-h-12 rounded-xl border border-input bg-card/70 px-4 py-3 text-base transition placeholder:text-muted-foreground";
 
 export function Waitlist({
   messages,
@@ -55,24 +65,40 @@ export function Waitlist({
     Boolean(turnstileSiteKey);
 
   const [name, setName] = useState("");
-  const doneRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Moves focus onto the confirmation once it replaces the form. Only on the
-  // transition, so a re-render for any other reason does not yank focus back.
+  // The submitting control is disabled or replaced. Keep the answer in focus.
   useEffect(() => {
-    if (status === "done") doneRef.current?.focus();
-  }, [status]);
+    if (status === "done" || errorMessage) feedbackRef.current?.focus();
+  }, [status, errorMessage]);
 
   // Honeypot + time-to-submit: a free first gate that costs no latency and
   // catches naive bots before Turnstile is ever consulted.
+  // The lazy state initializer runs once per mount, same as the old ref, and
+  // is the impure read React allows. Calling Date.now() in the render body
+  // is what the compiler rejects.
   const [honeypot, setHoneypot] = useState("");
-  const mountedAt = useRef(Date.now());
+  const [mountedAt] = useState(() => Date.now());
+  const [canSubmit, setCanSubmit] = useState(false);
+
+  useEffect(() => {
+    const wait = Math.max(0, MIN_ELAPSED_MS - (Date.now() - mountedAt));
+    const timer = window.setTimeout(() => setCanSubmit(true), wait);
+    return () => window.clearTimeout(timer);
+  }, [mountedAt]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!acceptingSignups || status === "submitting") return;
+    if (
+      !acceptingSignups ||
+      !canSubmit ||
+      status === "submitting" ||
+      Date.now() - mountedAt < MIN_ELAPSED_MS
+    ) {
+      return;
+    }
 
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email") ?? "").trim();
@@ -84,7 +110,7 @@ export function Waitlist({
     const params = new URLSearchParams(window.location.search);
 
     setStatus("submitting");
-    setErrorMessage("");
+    setErrorMessage(null);
     try {
       const res = await fetch("/api/waitlist", {
         method: "POST",
@@ -93,52 +119,33 @@ export function Waitlist({
           email,
           name: name.trim(),
           favoriteSeason: honeypot,
-          elapsedMs: Date.now() - mountedAt.current,
+          elapsedMs: Date.now() - mountedAt,
           turnstileToken,
-          utmSource: params.get("utm_source") ?? undefined,
-          utmMedium: params.get("utm_medium") ?? undefined,
-          utmCampaign: params.get("utm_campaign") ?? undefined,
+          utmSource: campaignValue(params.get("utm_source")),
+          utmMedium: campaignValue(params.get("utm_medium")),
+          utmCampaign: campaignValue(params.get("utm_campaign")),
         }),
       });
 
-      if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(body.error ?? messages.errorRetry);
+      if (res.ok) {
+        setStatus("done");
+        return;
       }
-
-      setStatus("done");
-      toast.success(messages.successToast);
-    } catch (error) {
-      setStatus("idle");
-      // Turnstile tokens are single-use. Without this reset the hidden field
-      // still holds the spent token, so every retry re-submits it and fails
-      // again — the user would be stuck with no way out but a page reload.
-      window.turnstile?.reset();
-      const message =
-        error instanceof Error ? error.message : messages.errorGeneric;
-      setErrorMessage(message);
+      const body = await res.json().catch(() => null);
+      setErrorMessage(messages[signupFeedbackKey(res.status, body?.error)]);
+    } catch {
+      setErrorMessage(messages.errorRetry);
     }
+    setStatus("idle");
+    // A failed attempt may already have spent the single-use token.
+    window.turnstile?.reset();
   }
 
   return (
     // On mobile, put the signup form directly after the promise so the action
     // appears before the decorative badge. Desktop keeps the badge beside it.
-    <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_380px] md:gap-x-16">
-      <div className="relative z-content pt-6 md:col-start-1 md:row-start-1 md:pt-14">
-        <span className="motion-safe:animate-rise inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 font-tech text-[11px] text-primary uppercase tracking-[0.16em] sm:px-4 sm:text-[12px] sm:tracking-[0.24em]">
-          <span className="relative flex h-[7px] w-[7px]">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
-            <span className="relative inline-flex h-[7px] w-[7px] rounded-full bg-primary" />
-          </span>
-          {launch.mode === "live"
-            ? "iOS · Android"
-            : acceptingSignups
-              ? messages.badgeOpen
-              : messages.badgeSoon}
-        </span>
-
+    <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,480px)_minmax(304px,1fr)] md:grid-rows-[1fr_auto_auto_1fr] md:gap-y-0 lg:gap-x-16">
+      <div className="relative z-content pt-10 md:col-start-1 md:row-start-2 md:pt-0">
         {/*
           The accent word is highlighted by splitting the headline on it rather
           than by hardcoding line breaks around it, which is what this used to
@@ -148,28 +155,28 @@ export function Waitlist({
           the translator put the word, and falls back to a plain headline if
           they rephrased it away.
         */}
-        <Heading className="motion-safe:animate-rise mt-6 text-balance font-bold text-[clamp(36px,10vw,44px)] leading-[1.08] tracking-[-0.03em] [animation-delay:80ms] sm:text-[clamp(44px,5.5vw,64px)]">
+        <Heading className="text-balance font-bold text-[clamp(26px,16px+3.125vw,56px)] leading-[1.08]">
           {(() => {
             const at = messages.title.indexOf(messages.titleAccent);
             if (at === -1 || !messages.titleAccent) return messages.title;
             return (
               <>
                 {messages.title.slice(0, at)}
-                <span className="text-primary">{messages.titleAccent}</span>
+                <span>{messages.titleAccent}</span>
                 {messages.title.slice(at + messages.titleAccent.length)}
               </>
             );
           })()}
         </Heading>
 
-        <p className="motion-safe:animate-rise mt-6 max-w-[42ch] text-base text-muted-foreground leading-relaxed sm:text-lg [animation-delay:160ms]">
+        <p className="mt-4 max-w-[42ch] text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
           {messages.body}
         </p>
       </div>
 
-      <div className="relative z-content md:col-start-1 md:row-start-2">
+      <div className="relative z-content md:col-start-1 md:row-start-3 md:mt-8">
         {launch.mode === "live" ? (
-          <div className="grid max-w-[440px] gap-4 sm:grid-cols-2">
+          <div className="grid max-w-[480px] gap-4 sm:grid-cols-2">
             {[
               ["App Store", launch.appStoreUrl],
               ["Google Play", launch.googlePlayUrl],
@@ -178,7 +185,10 @@ export function Waitlist({
                 <a
                   key={label}
                   href={href}
-                  className="inline-flex min-h-14 items-center justify-center rounded-xl bg-primary px-6 py-4 font-bold text-primary-foreground transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                  className={actionButton({
+                    size: "lg",
+                    className: "py-4 transition",
+                  })}
                 >
                   {label}
                 </a>
@@ -190,7 +200,7 @@ export function Waitlist({
                 >
                   {label}
                   <span className="ml-2 font-tech text-[10px] uppercase tracking-[0.14em]">
-                    preview
+                    {messages.storePreview}
                   </span>
                 </span>
               ),
@@ -203,10 +213,10 @@ export function Waitlist({
           // worked. `role="status"` announces it; `tabIndex={-1}` plus the
           // focus effect puts the caret on the answer.
           <div
-            ref={doneRef}
+            ref={feedbackRef}
             role="status"
             tabIndex={-1}
-            className="max-w-[440px] rounded-2xl border border-primary/40 bg-primary/10 p-6 outline-none"
+            className="max-w-[480px] rounded-2xl border border-ring bg-card p-6"
           >
             <p className="font-bold text-xl">{messages.doneTitle}</p>
             <p className="mt-2 text-base text-muted-foreground leading-relaxed">
@@ -217,16 +227,29 @@ export function Waitlist({
           <form
             onSubmit={onSubmit}
             aria-busy={status === "submitting"}
-            className="motion-safe:animate-rise max-w-[440px] [animation-delay:240ms]"
+            className="max-w-[480px]"
           >
-            <div className="grid gap-4">
+            <div className="grid gap-5">
               <div>
-                <label
-                  htmlFor={nameId}
-                  className="mb-1.5 block font-tech text-sm text-muted-foreground uppercase tracking-[0.12em]"
-                >
-                  {messages.nameLabel}
-                </label>
+                <div className="mb-2 flex items-baseline justify-between gap-4">
+                  <label
+                    htmlFor={nameId}
+                    className="font-semibold text-foreground text-sm"
+                  >
+                    {messages.nameLabel}
+                  </label>
+                  {/* Appears near the limit. The field still describes itself
+                      with it while it is hidden. */}
+                  <p
+                    id={nameCountId}
+                    className={cn(
+                      "shrink-0 text-muted-foreground text-sm tabular-nums",
+                      name.length < BADGE_NAME_MAX_LENGTH - 8 && "invisible",
+                    )}
+                  >
+                    {name.length} / {BADGE_NAME_MAX_LENGTH}
+                  </p>
+                </div>
                 {/* The badge fills in as you type, even before signup opens. */}
                 <input
                   id={nameId}
@@ -238,7 +261,7 @@ export function Waitlist({
                   aria-describedby={nameCountId}
                   onChange={(e) => {
                     setName(limitBadgeName(e.target.value));
-                    setErrorMessage("");
+                    setErrorMessage(null);
                   }}
                   onPaste={(event) => {
                     // Native maxlength can cut a pasted grapheme in half.
@@ -255,7 +278,7 @@ export function Waitlist({
                       name.slice(0, start) + pasted + name.slice(end),
                     );
                     setName(next);
-                    setErrorMessage("");
+                    setErrorMessage(null);
                     const caret = Math.min(start + pasted.length, next.length);
                     requestAnimationFrame(() => {
                       if (input.isConnected) {
@@ -266,18 +289,12 @@ export function Waitlist({
                   maxLength={BADGE_NAME_MAX_LENGTH}
                   className={INPUT_CLASS}
                 />
-                <p
-                  id={nameCountId}
-                  className="mt-1.5 text-right font-tech text-muted-foreground text-xs tabular-nums"
-                >
-                  {name.length} / {BADGE_NAME_MAX_LENGTH}
-                </p>
               </div>
 
               <div>
                 <label
                   htmlFor={emailId}
-                  className="mb-1.5 block font-tech text-sm text-muted-foreground uppercase tracking-[0.12em]"
+                  className="mb-2 block font-semibold text-foreground text-sm"
                 >
                   {messages.emailLabel}
                 </label>
@@ -285,10 +302,19 @@ export function Waitlist({
                   id={emailId}
                   name="email"
                   type="email"
+                  // Reject oversized addresses without silently clipping a pasted domain.
+                  pattern={`.{1,${EMAIL_MAX_LENGTH}}`}
                   required
                   disabled={!acceptingSignups || status === "submitting"}
                   autoComplete="email"
-                  onChange={() => setErrorMessage("")}
+                  onInvalid={({ currentTarget }) => {
+                    if (currentTarget.validity.patternMismatch)
+                      currentTarget.setCustomValidity(messages.errorEmail);
+                  }}
+                  onChange={({ currentTarget }) => {
+                    currentTarget.setCustomValidity("");
+                    setErrorMessage("");
+                  }}
                   placeholder={messages.emailPlaceholder}
                   className={INPUT_CLASS}
                 />
@@ -322,19 +348,32 @@ export function Waitlist({
                   src="https://challenges.cloudflare.com/turnstile/v0/api.js"
                   strategy="lazyOnload"
                 />
+                {/* Compact is the only size that fits a 320px column. Turnstile's
+                    flexible widget is at least 300px, wider than this form.
+                    interaction-only keeps a passed check invisible. The
+                    compact success card cannot be restyled and does not match
+                    the fields. A real challenge still appears here. */}
                 <div
-                  className="cf-turnstile mt-5"
+                  className="cf-turnstile [&:has(iframe)]:mt-5"
                   data-sitekey={turnstileSiteKey}
                   data-theme="auto"
                   data-action="waitlist"
+                  data-appearance="interaction-only"
+                  data-size="compact"
                 />
               </>
             ) : null}
 
             <button
               type="submit"
-              disabled={!acceptingSignups || status === "submitting"}
-              className="mt-5 w-full rounded-xl bg-primary px-5 py-4 font-bold text-base text-primary-foreground uppercase tracking-[0.08em] transition hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+              disabled={
+                !acceptingSignups || !canSubmit || status === "submitting"
+              }
+              className={actionButton({
+                size: "xl",
+                className:
+                  "mt-5 w-full disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:hover:filter-none",
+              })}
             >
               {!acceptingSignups
                 ? messages.submitClosed
@@ -343,9 +382,14 @@ export function Waitlist({
                   : messages.submit}
             </button>
             {errorMessage ? (
-              <p role="alert" className="mt-4 text-[14px] text-destructive">
+              <div
+                ref={feedbackRef}
+                role="alert"
+                tabIndex={-1}
+                className="mt-4 rounded-xl px-4 py-3 font-semibold text-base text-destructive"
+              >
                 {errorMessage}
-              </p>
+              </div>
             ) : null}
 
             {/*
@@ -363,16 +407,20 @@ export function Waitlist({
               tamperable. Until that lands, English is the honest option: the
               text shown and the text stored are the same.
             */}
-            <p className="mt-3.5 text-sm text-muted-foreground leading-relaxed">
+            <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
               {acceptingSignups ? (
                 <span lang="en">{CONSENT_COPY}</span>
               ) : (
                 messages.closedNotice
-              )}{" "}
-              {acceptingSignups ? (
-                <span>{messages.consentSummary} </span>
-              ) : null}
-              <a href="/privacy" className="text-primary hover:underline">
+              )}
+              {acceptingSignups &&
+              messages.consentSummary !== en.waitlist.consentSummary ? (
+                <span> {messages.consentSummary}</span>
+              ) : null}{" "}
+              <a
+                href="/privacy"
+                className="relative text-foreground underline underline-offset-2 before:absolute before:-inset-x-1 before:-inset-y-[13px] before:content-['']"
+              >
                 {messages.privacyLink}
               </a>
             </p>
@@ -381,15 +429,19 @@ export function Waitlist({
       </div>
       {/* The lanyard sits behind the nav stacking layer; the language menu
           raises the header further while open. */}
-      <div className="relative z-badge hidden md:col-start-2 md:row-span-2 md:row-start-1 md:block md:pt-2">
+      <div className="relative z-badge hidden md:col-start-2 md:row-span-4 md:row-start-1 md:block md:pt-2">
         {launch.mode === "live" ? (
-          <div className="rounded-3xl border border-primary/20 bg-card/40 p-8 text-center">
-            <CompassPaw className="mx-auto h-48 w-48 text-primary" />
+          <div className="landing-block rounded-3xl border border-border p-8 text-center">
+            <CompassPaw className="mx-auto h-48 w-48 text-brand" />
             <p className="mt-8 text-3xl font-bold">ConPaws</p>
             <p className="mt-4 text-muted-foreground">iOS · Android</p>
           </div>
         ) : (
-          <Badge name={name} />
+          <Badge
+            name={name}
+            sampleName={messages.namePlaceholder}
+            hint={messages.badgeHint}
+          />
         )}
       </div>
     </div>

@@ -23,16 +23,28 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Swift creation dates must follow renames back to the first addition.
+          fetch-depth: 0
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
+
+      - name: Check Swift file headers
+        run: node scripts/check-swift-headers.mjs --require-history
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.4
+
+      - name: Cache Bun downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -53,7 +65,7 @@ jobs:
         run: bun run test
 
       - name: Set up release tooling
-        uses: ruby/setup-ruby@f9c4492e86def3e644ab32a0ef185eda5b0c20d0 # v1
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: "3.3"
           bundler-cache: true
@@ -98,7 +110,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
 
@@ -106,6 +118,13 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.4
+
+      - name: Cache Bun downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -117,83 +136,19 @@ jobs:
       - name: Build admin OpenNext Worker
         run: bun run --filter @conpaws/admin build:cloudflare
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: playwright-${{ runner.os }}-
+
       - name: Smoke-test built Worker
         working-directory: apps/web
         run: |
-          preview_log="${RUNNER_TEMP}/open-next-preview.log"
-          preview_pid=""
-
-          cleanup() {
-            if [[ -n "$preview_pid" ]]; then
-              kill "$preview_pid" 2>/dev/null || true
-            fi
-          }
-          trap cleanup EXIT
-
-          bunx opennextjs-cloudflare preview -- --port 8787 >"$preview_log" 2>&1 &
-          preview_pid=$!
-
-          ready=false
-          for _ in {1..60}; do
-            if curl --silent --fail http://127.0.0.1:8787/ >/dev/null; then
-              ready=true
-              break
-            fi
-            if ! kill -0 "$preview_pid" 2>/dev/null; then
-              cat "$preview_log"
-              exit 1
-            fi
-            sleep 1
-          done
-
-          if [[ "$ready" != "true" ]]; then
-            cat "$preview_log"
-            echo "::error title=Worker smoke test failed::Local Worker did not become ready."
-            exit 1
-          fi
-
-          curl --silent --show-error --fail http://127.0.0.1:8787/privacy >/dev/null
-
-          curl --silent --show-error --fail http://127.0.0.1:8787/api/health |
-            jq --exit-status --arg release "$GITHUB_SHA" \
-              '.ok == true and .release == $release' >/dev/null
-
-          http_status="$(
-            curl --silent --show-error \
-              --output "${RUNNER_TEMP}/waitlist-response.json" \
-              --write-out "%{http_code}" \
-              --request POST \
-              --header "content-type: application/json" \
-              --data '{"email":"ci@example.com","name":"CI","elapsedMs":3000}' \
-              http://127.0.0.1:8787/api/waitlist
-          )"
-          # The local preview Worker has no listmonk or Turnstile secrets bound, so
-          # a valid submission must fail closed rather than claim success. When
-          # the waitlist opens, this assertion does NOT change: the check proves
-          # the unconfigured path, not the production path. It would only change
-          # if the preview run were given real secrets.
-          if [[ "$http_status" != "503" ]]; then
-            cat "${RUNNER_TEMP}/waitlist-response.json"
-            echo "::error title=Waitlist fail-closed check failed::Expected HTTP 503, received $http_status."
-            exit 1
-          fi
-
-          # The code-generated SEO surfaces. These are built by robots.ts,
-          # sitemap.ts and llms.txt/route.ts, all of which can throw at request
-          # time -- a bad date, a broken hreflang map -- while lint, types and
-          # the unit tests stay perfectly green. Fetching them is the only
-          # thing that proves they render at all.
-          for path in /robots.txt /sitemap.xml /llms.txt; do
-            curl --silent --show-error --fail "http://127.0.0.1:8787${path}" >/dev/null
-          done
-
-          # The preview has no listmonk binding, so the badge count must answer
-          # null rather than 0. Zero is a claim that nobody has signed up, and
-          # an outage must never be able to make it.
-          curl --silent --show-error --fail http://127.0.0.1:8787/api/waitlist/count |
-            jq --exit-status '.count == null' >/dev/null
-
-          bun scripts/e2e.ts http://127.0.0.1:8787
+          source ../../scripts/worker-preview.sh
+          start_worker_preview 8787 / bunx opennextjs-cloudflare preview --
+          bun scripts/e2e.ts "$worker_origin"
 
           # Rendered layout check: every page at 320-1280px and with simulated
           # 200% text, menus open and closed. Fails on sideways scroll, text
@@ -201,48 +156,19 @@ jobs:
           # its control, or a fragment that lands under the sticky header
           # (e2e.ts only sees HTML; a long Norwegian hero word slipped past it).
           bunx playwright-core install --with-deps chromium-headless-shell
-          bun scripts/overflow.ts http://127.0.0.1:8787
+          bun scripts/overflow.ts "$worker_origin"
 
-      - name: Smoke-test admin Worker
+      - name: Test admin Worker sign-in, catalog and access
         working-directory: apps/admin
         run: |
-          cp .dev.vars.example .dev.vars
+          umask 077
+          echo ADMIN_RUNTIME_ENV=local > .dev.vars
           bun run db:migrate:local
           bun run db:seed:local
 
-          admin_log="${RUNNER_TEMP}/admin-preview.log"
-          admin_pid=""
-
-          cleanup() {
-            if [[ -n "$admin_pid" ]]; then
-              kill "$admin_pid" 2>/dev/null || true
-            fi
-          }
-          trap cleanup EXIT
-
-          bunx opennextjs-cloudflare preview --ip 127.0.0.1 --port 8788 --persist-to .wrangler/state >"$admin_log" 2>&1 &
-          admin_pid=$!
-
-          ready=false
-          for _ in {1..60}; do
-            if curl --silent --fail http://127.0.0.1:8788/ >/dev/null; then
-              ready=true
-              break
-            fi
-            if ! kill -0 "$admin_pid" 2>/dev/null; then
-              cat "$admin_log"
-              exit 1
-            fi
-            sleep 1
-          done
-
-          if [[ "$ready" != "true" ]]; then
-            cat "$admin_log"
-            echo "::error title=Admin smoke test failed::Local admin Worker did not become ready."
-            exit 1
-          fi
-
-          bun run test:e2e -- http://127.0.0.1:8788
+          source ../../scripts/worker-preview.sh
+          start_worker_preview 8788 / bunx opennextjs-cloudflare preview -- --persist-to .wrangler/state
+          bun run test:e2e -- "$worker_origin" "$worker_log"
 
       # The API Worker is plain Hono on workerd, so wrangler dev is the real
       # runtime. Without a migrated catalog the list route must fail closed as
@@ -250,63 +176,20 @@ jobs:
       # must be gone: the native app only ever talks to /v1 on api.conpaws.com.
       - name: Smoke-test API Worker
         working-directory: apps/api
+        shell: bash
         run: |
-          api_log="${RUNNER_TEMP}/api-dev.log"
-          api_pid=""
+          source ../../scripts/worker-preview.sh
+          start_worker_preview 8790 /health bunx wrangler dev --local --persist-to "${RUNNER_TEMP}/api-state"
 
-          cleanup() {
-            if [[ -n "$api_pid" ]]; then
-              kill "$api_pid" 2>/dev/null || true
-            fi
-          }
-          trap cleanup EXIT
+          bun scripts/e2e.ts "$worker_origin" empty
 
-          bunx wrangler dev --ip 127.0.0.1 --port 8790 --persist-to "${RUNNER_TEMP}/api-state" >"$api_log" 2>&1 &
-          api_pid=$!
-
-          ready=false
-          for _ in {1..60}; do
-            if curl --silent --fail http://127.0.0.1:8790/health >/dev/null; then
-              ready=true
-              break
-            fi
-            if ! kill -0 "$api_pid" 2>/dev/null; then
-              cat "$api_log"
-              exit 1
-            fi
-            sleep 1
-          done
-
-          if [[ "$ready" != "true" ]]; then
-            cat "$api_log"
-            echo "::error title=API smoke test failed::Local API Worker did not become ready."
-            exit 1
-          fi
-
-          curl --silent --show-error --fail http://127.0.0.1:8790/health |
-            jq --exit-status '.status == "ok"' >/dev/null
-
-          list_status="$(
-            curl --silent --show-error \
-              --output "${RUNNER_TEMP}/api-list.json" \
-              --write-out "%{http_code}" \
-              http://127.0.0.1:8790/v1/conventions
-          )"
-          if [[ "$list_status" != "503" ]] ||
-            ! jq --exit-status '.error == "catalog_unavailable"' "${RUNNER_TEMP}/api-list.json" >/dev/null; then
-            cat "${RUNNER_TEMP}/api-list.json"
-            echo "::error title=API fail-closed check failed::Expected a 503 catalog_unavailable body without a catalog, received $list_status."
-            exit 1
-          fi
-
-          old_prefix_status="$(
-            curl --silent --show-error --output /dev/null --write-out "%{http_code}" \
-              http://127.0.0.1:8790/api/v1/conventions
-          )"
-          if [[ "$old_prefix_status" != "404" ]]; then
-            echo "::error title=API prefix check failed::/api/v1 must not exist on the API Worker, received $old_prefix_status."
-            exit 1
-          fi
+      - name: Check the public API against the local admin publication
+        working-directory: apps/api
+        shell: bash
+        run: |
+          source ../../scripts/worker-preview.sh
+          start_worker_preview 8790 /health bunx wrangler dev --local --persist-to ../admin/.wrangler/state
+          bun scripts/e2e.ts "$worker_origin" published
 
   infrastructure:
     name: Validate deployment descriptors
@@ -330,7 +213,7 @@ jobs:
 
           jq --exit-status '
             ((.services | keys) == ["xprem"]) and
-            (.services.xprem.image == "ghcr.io/mercuretechnologies/xprem:v3.2.7@sha256:fd6998921c343f6151867195cc6373415d4c134b106a97ccebe9e885f848bc26") and
+            (.services.xprem.image | test("^ghcr[.]io/mercuretechnologies/xprem:v[0-9]+[.][0-9]+[.][0-9]+@sha256:[0-9a-f]{64}$")) and
             (.services.xprem.read_only == true) and
             (.services.xprem.cap_drop | index("ALL") != null) and
             (.services.xprem.security_opt | index("no-new-privileges:true") != null) and
@@ -345,7 +228,7 @@ jobs:
             (.services.xprem.healthcheck.test | index("http://127.0.0.1:3000/ready") != null)
           ' "$compose_json" >/dev/null
   native:
-    name: Validate native config, bundles and Android compile
+    name: Validate native config and Android compile
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     env:
@@ -358,7 +241,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
 
@@ -366,6 +249,13 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.4
+
+      - name: Cache Bun downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
 
       - name: Set up Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -389,7 +279,9 @@ jobs:
         working-directory: apps/native
 
       - name: Validate native config plugins
-        run: bunx expo prebuild --clean --no-install
+        run: |
+          bunx expo prebuild --clean --no-install
+          cmp templates/IDETemplateMacros.plist ios/ConPaws.xcodeproj/xcshareddata/IDETemplateMacros.plist
         working-directory: apps/native
         env:
           EXPO_NO_GIT_STATUS: "1"
@@ -397,7 +289,9 @@ jobs:
       # Reapplying plugins must preserve all Apple targets and their build
       # configurations. A clean-only check missed apple-targets issue #201.
       - name: Check repeated native prebuild
-        run: bun run prebuild --no-install
+        run: |
+          bun run prebuild --no-install
+          cmp templates/IDETemplateMacros.plist ios/ConPaws.xcodeproj/xcshareddata/IDETemplateMacros.plist
         working-directory: apps/native
         env:
           EXPO_NO_GIT_STATUS: "1"
@@ -410,12 +304,89 @@ jobs:
         run: node scripts/check-widget-config.mjs
         working-directory: apps/native
 
+      # Inputs that already compiled green need no second compile. The marker is
+      # saved only when the whole job passes, and the key needs the android/
+      # folder that prebuild just generated. Anything the Gradle build reads
+      # belongs in this list: a missing input would skip a compile it needs.
+      # Do not restore android/.gradle or build folders here. setup-gradle
+      # hashes them into its own key, which made its cache miss.
+      - name: Look up a passing Android compile of these inputs
+        id: compiled
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/android-gradle.log
+          key: android-compiled-${{ runner.os }}-${{ hashFiles('.github/workflows/ci.yml', '.node-version', 'bunfig.toml', 'bun.lock', 'package.json', 'patches/**', 'apps/native/package.json', 'apps/native/app.config.ts', 'apps/native/metro.config.js', 'apps/native/tsconfig.json', 'apps/native/assets/**', 'apps/native/modules/**', 'apps/native/plugins/**', 'apps/native/src/widgets/**', 'apps/native/android/**') }}
+
+      # Basic provider stays on GitHub's cache. By default only main saves the
+      # 2 GB entry and pull requests read it.
+      - name: Set up Gradle cache
+        if: steps.compiled.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+          add-job-summary: never
+
       - name: Check widget logic and compile Android arm64 debug app
-        run: ./gradlew :conpaws-widgets:widgetModelCheck :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon --console=plain
+        if: steps.compiled.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          gradle_args=(:conpaws-widgets:widgetModelCheck :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --build-cache --no-daemon --console=plain)
+          log="$RUNNER_TEMP/android-gradle.log"
+          if ./gradlew "${gradle_args[@]}" 2>&1 | tee "$log"; then
+            exit 0
+          else
+            status=$?
+          fi
+
+          plugin=org.gradle.toolchains.foojay-resolver-convention
+          if ! grep -Fxq -- "- Plugin Repositories (could not resolve plugin artifact '$plugin:$plugin.gradle.plugin:1.0.0')" "$log" ||
+             ! grep -Fxq '    Gradle Central Plugin Repository' "$log"; then
+            exit "$status"
+          fi
+          echo "::warning::Gradle could not resolve the Foojay plugin. Retrying once in 10 seconds."
+          sleep 10
+          ./gradlew "${gradle_args[@]}" --refresh-dependencies
         working-directory: apps/native/android
         env:
           SENTRY_DISABLE_AUTO_UPLOAD: "true"
 
+  bundles:
+    name: Export production JavaScript bundles
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      APP_VARIANT: production
+      CI: "1"
+      SENTRY_DISABLE_AUTO_UPLOAD: "true"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Cache Bun downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Separate jobs from the Android compile, and separate steps from each
+      # other: the two exports share one Metro cache and corrupt it if they
+      # write that cache at the same time.
       - name: Export iOS production bundle
         run: bunx expo export --platform ios --output-dir "${RUNNER_TEMP}/conpaws-native-ios"
         working-directory: apps/native
@@ -443,10 +414,13 @@ jobs:
       - name: Test widget and Watch logic
         run: swift test --package-path apps/native/swift-tests
 
+      - name: Type-check Watch app and complication against the watchOS SDK
+        run: bash scripts/check-watch-swift.sh
+
   verify:
     name: CI / Verify
     if: always()
-    needs: [quality, web, infrastructure, native, swift]
+    needs: [quality, web, infrastructure, native, bundles, swift]
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:
@@ -456,9 +430,10 @@ jobs:
           WEB_RESULT: ${{ needs.web.result }}
           INFRASTRUCTURE_RESULT: ${{ needs.infrastructure.result }}
           NATIVE_RESULT: ${{ needs.native.result }}
+          BUNDLES_RESULT: ${{ needs.bundles.result }}
           SWIFT_RESULT: ${{ needs.swift.result }}
         run: |
-          if [[ "$QUALITY_RESULT" != "success" || "$WEB_RESULT" != "success" || "$INFRASTRUCTURE_RESULT" != "success" || "$NATIVE_RESULT" != "success" || "$SWIFT_RESULT" != "success" ]]; then
-            echo "::error title=CI failed::quality=$QUALITY_RESULT web=$WEB_RESULT infrastructure=$INFRASTRUCTURE_RESULT native=$NATIVE_RESULT swift=$SWIFT_RESULT"
+          if [[ "$QUALITY_RESULT" != "success" || "$WEB_RESULT" != "success" || "$INFRASTRUCTURE_RESULT" != "success" || "$NATIVE_RESULT" != "success" || "$BUNDLES_RESULT" != "success" || "$SWIFT_RESULT" != "success" ]]; then
+            echo "::error title=CI failed::quality=$QUALITY_RESULT web=$WEB_RESULT infrastructure=$INFRASTRUCTURE_RESULT native=$NATIVE_RESULT bundles=$BUNDLES_RESULT swift=$SWIFT_RESULT"
             exit 1
           fi

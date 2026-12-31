@@ -67,9 +67,11 @@ describe("reminder notification contract", () => {
     // Without it watchOS silences a reminder while the app is frontmost.
     expect(delegate).toContain("willPresent notification: UNNotification");
     // Pushed onto the same path a complication link sets, after waiting
-    // for a cold launch's schedule, not presented over it.
-    expect(watchReader).toContain(
-      "WatchRoute.path(opening: link, in: snapshot)",
+    // for a cold launch's schedule, not presented over it. The phone's own
+    // screen and plan, even while the Watch shows a downloaded convention.
+    expect(watchReader).toContain("WatchRoute.pruned([.phoneEvent(");
+    expect(content).toContain(
+      "waitingReminder?.outcome(in: store.snapshot, now: .now)",
     );
     expect(content).toContain("ConPawsPendingReminderTap(link: link");
     expect(content).toMatch(/case \.open\(let opened\):\s*path = opened/);

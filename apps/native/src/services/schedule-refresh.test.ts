@@ -6,6 +6,8 @@ const {
   parseIcs,
   getByConventionId,
   catalogSchedule,
+  catalogList,
+  catalogEdition,
   updateConvention,
   runScheduleImport,
   publishWidgetSnapshot,
@@ -15,6 +17,8 @@ const {
   parseIcs: vi.fn(),
   getByConventionId: vi.fn(),
   catalogSchedule: vi.fn(),
+  catalogList: vi.fn(),
+  catalogEdition: vi.fn(),
   updateConvention: vi.fn(),
   runScheduleImport: vi.fn(),
   publishWidgetSnapshot: vi.fn(),
@@ -39,7 +43,8 @@ vi.mock("@/db/repositories/conventions", () => ({ update: updateConvention }));
 vi.mock("@/lib/catalog/source-preference", () => ({
   resolveCatalogSource: () => ({
     kind: "http",
-    list: vi.fn(),
+    list: catalogList,
+    edition: catalogEdition,
     schedule: catalogSchedule,
   }),
 }));
@@ -97,6 +102,8 @@ function convention(overrides: Partial<Convention> = {}): Convention {
     icalUrl: "https://examplecon.org/?ical=1",
     catalogSlug: null,
     catalogRevision: null,
+    providedBy: "conpaws_staff",
+    officialUrl: null,
     status: "active",
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
@@ -178,6 +185,14 @@ beforeEach(() => {
     remindersCleared: 0,
     remindersPaused: 0,
   });
+  catalogList.mockResolvedValue([
+    { id: "catalog-con", slug: "sample-con", revision: 4 },
+  ]);
+  catalogEdition.mockResolvedValue({
+    id: "catalog-con",
+    slug: "sample-con",
+    revision: 4,
+  });
   catalogSchedule.mockResolvedValue({
     version: 1,
     conventionId: "catalog-con",
@@ -234,7 +249,13 @@ describe("canCheckSchedule", () => {
     ["has no schedule source", { icalUrl: null, catalogSlug: null }, true],
     [
       "is a catalog download that has ended",
-      { icalUrl: null, catalogSlug: "sample-con", status: "ended" as const },
+      {
+        icalUrl: null,
+        catalogSlug: "sample-con",
+        status: "ended" as const,
+        startDate: "2026-09-01",
+        endDate: "2026-09-02",
+      },
       true,
     ],
     ["is archived", { archivedAt: "2026-09-07T00:00:00.000Z" }, true],
@@ -245,7 +266,7 @@ describe("canCheckSchedule", () => {
       storage.getScheduleAllCategories.mockResolvedValue(allCategories);
       const target = convention(overrides);
 
-      expect(await canCheckSchedule(target)).toBe(false);
+      expect(await canCheckSchedule(target, NOW)).toBe(false);
       expect(
         await refreshConventionSchedule(target, deps, {
           force: true,
@@ -253,15 +274,51 @@ describe("canCheckSchedule", () => {
         }),
       ).toEqual({ status: "skipped" });
       expect(fetchScheduleIcs).not.toHaveBeenCalled();
+      expect(catalogList).not.toHaveBeenCalled();
+      expect(catalogEdition).not.toHaveBeenCalled();
       expect(catalogSchedule).not.toHaveBeenCalled();
     },
   );
+
+  // Stored status stays "active" after the dates pass; nothing writes it.
+  // 04:30Z is still the end date in Chicago, and 06:30Z is the next day.
+  it("follows the convention dates instead of a stored active status", async () => {
+    const finished = convention({
+      status: "active",
+      startDate: "2026-09-01",
+      endDate: "2026-09-02",
+    });
+    const during = Date.parse("2026-09-03T04:30:00.000Z");
+    const after = Date.parse("2026-09-03T06:30:00.000Z");
+
+    expect(await canCheckSchedule(finished, during)).toBe(true);
+    expect(
+      await refreshConventionSchedule(finished, deps, {
+        force: true,
+        now: during,
+      }),
+    ).toEqual({ status: "unchanged", checkedAt: during });
+    expect(fetchScheduleIcs).toHaveBeenCalledTimes(1);
+
+    fetchScheduleIcs.mockClear();
+    expect(await canCheckSchedule(finished, after)).toBe(false);
+    expect(
+      await refreshConventionSchedule(finished, deps, {
+        force: true,
+        now: after,
+      }),
+    ).toEqual({ status: "skipped" });
+    expect(fetchScheduleIcs).not.toHaveBeenCalled();
+    expect(catalogList).not.toHaveBeenCalled();
+    expect(catalogEdition).not.toHaveBeenCalled();
+    expect(catalogSchedule).not.toHaveBeenCalled();
+  });
 
   it.each([
     ["a saved feed", {}],
     ["a catalog download", { icalUrl: null, catalogSlug: "sample-con" }],
   ])("accepts a current convention with %s", async (_label, overrides) => {
-    expect(await canCheckSchedule(convention(overrides))).toBe(true);
+    expect(await canCheckSchedule(convention(overrides), NOW)).toBe(true);
   });
 
   // The menu has nothing to do with the automatic check's switch or its
@@ -270,14 +327,21 @@ describe("canCheckSchedule", () => {
     storage.getScheduleAutoCheck.mockResolvedValue(false);
     storage.getScheduleCheckedAt.mockResolvedValue(NOW - 60_000);
 
-    expect(await canCheckSchedule(convention())).toBe(true);
+    expect(await canCheckSchedule(convention(), NOW)).toBe(true);
   });
 });
 
 describe("refreshConventionSchedule gates", () => {
   it.each([
     ["a convention with no saved feed", { icalUrl: null }],
-    ["a convention that has ended", { status: "ended" as const }],
+    [
+      "a convention that has ended",
+      {
+        status: "ended" as const,
+        startDate: "2026-09-01",
+        endDate: "2026-09-02",
+      },
+    ],
     ["an archived convention", { archivedAt: "2026-09-07T00:00:00.000Z" }],
   ])("never reaches the network for %s", async (_label, overrides) => {
     const result = await refreshConventionSchedule(
@@ -357,12 +421,124 @@ describe("refreshConventionSchedule outcomes", () => {
     );
 
     expect(result).toEqual({ status: "unchanged", checkedAt: NOW });
-    expect(catalogSchedule).toHaveBeenCalledWith("sample-con", undefined);
+    expect(catalogSchedule).not.toHaveBeenCalled();
+    expect(catalogEdition).toHaveBeenCalledTimes(1);
+    expect(catalogEdition).toHaveBeenCalledWith("sample-con", undefined);
+    expect(catalogList).not.toHaveBeenCalled();
     expect(runScheduleImport).not.toHaveBeenCalled();
     expect(updateConvention).not.toHaveBeenCalled();
   });
 
+  it("updates the stored provider from the edition without a new schedule", async () => {
+    catalogEdition.mockResolvedValueOnce({
+      id: "catalog-con",
+      slug: "sample-con",
+      revision: 4,
+      providedBy: "organizer",
+      officialUrl: "https://organizer.example/",
+    });
+    const result = await refreshConventionSchedule(
+      convention({
+        icalUrl: null,
+        catalogSlug: "sample-con",
+        catalogRevision: 4,
+      }),
+      deps,
+      { now: NOW },
+    );
+    expect(result.status).toBe("unchanged");
+    expect(updateConvention).toHaveBeenCalledWith("con-1", {
+      providedBy: "organizer",
+      officialUrl: "https://organizer.example/",
+    });
+    expect(deps.refreshCaches).toHaveBeenCalledWith("con-1");
+    expect(catalogSchedule).not.toHaveBeenCalled();
+    expect(catalogList).not.toHaveBeenCalled();
+  });
+
+  it("stamps a missing catalog slug without downloading its schedule", async () => {
+    catalogEdition.mockResolvedValueOnce(null);
+    const result = await refreshConventionSchedule(
+      convention({
+        icalUrl: null,
+        catalogSlug: "sample-con",
+        catalogRevision: 4,
+      }),
+      deps,
+      { now: NOW },
+    );
+    expect(result).toEqual({ status: "failed" });
+    expect(storage.setScheduleCheckedAt).toHaveBeenCalledWith("con-1", NOW);
+    expect(catalogEdition).toHaveBeenCalledWith("sample-con", undefined);
+    expect(catalogList).not.toHaveBeenCalled();
+    expect(catalogSchedule).not.toHaveBeenCalled();
+  });
+
+  it("rejects a schedule for another convention", async () => {
+    catalogEdition.mockResolvedValueOnce({
+      id: "catalog-con",
+      slug: "sample-con",
+      revision: 5,
+    });
+    catalogSchedule.mockResolvedValueOnce({
+      version: 1,
+      conventionId: "other-con",
+      slug: "sample-con",
+      revision: 5,
+      timezone: "America/Chicago",
+      status: "complete",
+      sessions: [],
+    });
+    const result = await refreshConventionSchedule(
+      convention({
+        icalUrl: null,
+        catalogSlug: "sample-con",
+        catalogRevision: 4,
+      }),
+      deps,
+      { now: NOW },
+    );
+    expect(result).toEqual({ status: "failed" });
+    expect(runScheduleImport).not.toHaveBeenCalled();
+    expect(storage.setScheduleCheckedAt).not.toHaveBeenCalled();
+    expect(catalogList).not.toHaveBeenCalled();
+  });
+
+  it("rejects a schedule revision that differs from the edition", async () => {
+    catalogEdition.mockResolvedValueOnce({
+      id: "catalog-con",
+      slug: "sample-con",
+      revision: 5,
+    });
+    catalogSchedule.mockResolvedValueOnce({
+      version: 1,
+      conventionId: "catalog-con",
+      slug: "sample-con",
+      revision: 4,
+      timezone: "America/Chicago",
+      status: "complete",
+      sessions: [],
+    });
+    const result = await refreshConventionSchedule(
+      convention({
+        icalUrl: null,
+        catalogSlug: "sample-con",
+        catalogRevision: 4,
+      }),
+      deps,
+      { now: NOW },
+    );
+    expect(result).toEqual({ status: "failed" });
+    expect(runScheduleImport).not.toHaveBeenCalled();
+    expect(catalogList).not.toHaveBeenCalled();
+  });
+
   it("applies a newer catalog revision and updates the saved revision", async () => {
+    catalogEdition.mockResolvedValueOnce({
+      id: "catalog-con",
+      slug: "sample-con",
+      revision: 5,
+    });
     catalogSchedule.mockResolvedValueOnce({
       version: 1,
       conventionId: "catalog-con",
@@ -393,6 +569,14 @@ describe("refreshConventionSchedule outcomes", () => {
       { now: NOW },
     );
 
+    expect(catalogEdition).toHaveBeenCalledWith("sample-con", undefined);
+    expect(catalogList).not.toHaveBeenCalled();
+    expect(catalogSchedule).toHaveBeenCalledWith(
+      "sample-con",
+      undefined,
+      5,
+      "catalog-con",
+    );
     expect(result).toEqual({
       status: "applied",
       checkedAt: NOW,
@@ -413,6 +597,8 @@ describe("refreshConventionSchedule outcomes", () => {
     );
     expect(updateConvention).toHaveBeenCalledWith("con-1", {
       catalogRevision: 5,
+      providedBy: "conpaws_staff",
+      officialUrl: null,
       timeZone: "America/Chicago",
     });
     expect(publishWidgetSnapshot).toHaveBeenCalledTimes(1);

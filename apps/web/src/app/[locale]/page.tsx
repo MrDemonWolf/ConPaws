@@ -3,23 +3,20 @@ import { notFound } from "next/navigation";
 import { Landing } from "@/components/landing";
 import { LAUNCH, launchForPreview } from "@/content/launch";
 import { getMessages } from "@/i18n";
-import { isLocale, type Locale } from "@/i18n/config";
-import {
-  languageAlternates,
-  localeHref,
-  prefixedLocales,
-} from "@/i18n/routing";
-import { rootMetadata } from "@/lib/root-metadata";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
+import { prefixedLocales } from "@/i18n/routing";
+import { homePageMetadata } from "@/lib/root-metadata";
 
 /**
- * Landing page for every locale except the default.
+ * Landing page for every locale except the default. next.config.ts redirects
+ * `/en` to `/`.
  *
- * `dynamicParams = false` is load-bearing. Without it this dynamic segment
- * would match any single path segment, so `/nonsense` would render the English
- * fallback with a 200 instead of a 404 — a soft-404 on an unbounded number of
- * URLs, which is exactly what search engines penalise. With it, only the
- * locales returned by `generateStaticParams` exist and everything else 404s
- * through the normal not-found route.
+ * The locale checks in the page are load-bearing: without them `/nonsense`
+ * would render English with a 200, a soft-404 on an unbounded number of URLs.
+ * `dynamicParams = false` does not cover this in a build. The page reads
+ * `searchParams`, so Next renders it per request and leaves it out of the
+ * prerender manifest that `dynamicParams` is enforced from. Only `next dev`
+ * enforces it here, so a dev 404 is not evidence for the Worker.
  *
  * Static segments win over dynamic ones in the App Router, so `/privacy`,
  * `/confirmed` and `/api/*` keep resolving to their own routes and never reach
@@ -42,28 +39,10 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
 
-  const messages = getMessages(locale);
   const preview =
     (await searchParams).mode === "live" && LAUNCH.mode !== "live";
   return {
-    // See the note on the English route: the catalog title already carries the
-    // brand, so the root layout's title template must not append it again.
-    title: { absolute: messages.meta.title },
-    description: messages.meta.description,
-    alternates: {
-      canonical: localeHref(locale),
-      languages: languageAlternates(),
-    },
-    // A page's `openGraph` replaces the layout's wholesale rather than merging
-    // into it, so spread the shared card or this route drops its image, type and
-    // site name — `/ja` once shipped with no `og:image` at all.
-    openGraph: {
-      ...rootMetadata.openGraph,
-      title: messages.meta.title,
-      description: messages.meta.description,
-      url: localeHref(locale),
-      locale,
-    },
+    ...homePageMetadata(locale),
     ...(preview ? { robots: { index: false, follow: false } } : {}),
   };
 }
@@ -76,7 +55,7 @@ export default async function LocaleHome({
   searchParams: Promise<{ mode?: string | string[] }>;
 }) {
   const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+  if (!isLocale(locale) || locale === DEFAULT_LOCALE) notFound();
 
   const launch = launchForPreview((await searchParams).mode);
   return (

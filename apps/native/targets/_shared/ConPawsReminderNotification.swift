@@ -35,13 +35,16 @@ enum ConPawsReminderNotification {
     return .event(conventionID: conventionID, eventID: eventID)
   }
 
-  /// The stack a tapped reminder pushes: the one a complication link to the
-  /// same panel opens, while the plan holds the panel. A panel removed on the
-  /// phone, or one in a convention this Watch was not sent, pushes nothing,
-  /// so the app comes forward where it was rather than falling back to the
-  /// home screen as a complication link does.
-  static func path(for link: ConPawsWatchLink, in snapshot: ConPawsSnapshot) -> [WatchRoute]? {
-    let path = WatchRoute.path(opening: link, in: snapshot)
+  /// The stack a tapped reminder pushes, while the phone's plan holds the
+  /// panel. The phone files reminders, so this is always the phone's own
+  /// screen: `.event` would look the panel up in a downloaded convention when
+  /// the Watch is showing one. A panel removed on the phone, or one in a
+  /// convention this Watch was not sent, pushes nothing, so the app comes
+  /// forward where it was rather than falling back to the home screen as a
+  /// complication link does.
+  static func path(for link: ConPawsWatchLink, in phone: ConPawsSnapshot) -> [WatchRoute]? {
+    guard case .event(let conventionID, let eventID) = link else { return nil }
+    let path = WatchRoute.pruned([.phoneEvent(conventionID: conventionID, eventID: eventID)], against: phone)
     return path.isEmpty ? nil : path
   }
 }
@@ -69,7 +72,7 @@ struct ConPawsPendingReminderTap: Equatable, Sendable {
   let link: ConPawsWatchLink
   let tappedAt: Date
 
-  /// What to do with the tap once `snapshot` is the app's schedule. The clock
+  /// What to do with the tap once `snapshot` is the phone's schedule. The clock
   /// comes first, so a schedule that does arrive, but too late, opens
   /// nothing either.
   func outcome(in snapshot: ConPawsSnapshot, now: Date) -> Outcome {

@@ -1,10 +1,16 @@
 {
   "meta": {
-    "title": "Furry Convention Schedule App for iOS & Android | ConPaws",
+    "title": "ConPaws | Offline furry convention schedule app",
     "titleTemplate": "%s · ConPaws",
-    "description": "Plan your furry convention weekend with ConPaws. Import Sched or .ics schedules, star events, get reminders, and keep everything available offline. Join the beta.",
-    "descriptionShort": "Plan your furry convention weekend. Import schedules, star events, get reminders, and stay ready offline.",
-    "ogImageAlt": "ConPaws"
+    "description": "Plan your furry con on iPhone or Android. Check your next panel on your iPhone Lock Screen or Apple Watch. ConPaws is in development.",
+    "descriptionShort": "Plan your furry convention offline with ConPaws. Join the beta waitlist for iOS and Android.",
+    "keywords": [
+      "furry convention app",
+      "offline convention schedule",
+      "Sched and .ics import"
+    ],
+    "scheduleIndexDescription": "Browse furry convention schedules published in the ConPaws catalog.",
+    "scheduleTitle": "{name} schedule"
   },
   "nav": {
     "languageLabel": "Language",
@@ -17,9 +23,11 @@
     "faq": "FAQ",
     "joinWaitlist": "Join waitlist",
     "menu": "Menu",
-    "openMenu": "Open navigation",
     "closeMenu": "Close navigation",
-    "updates": "Updates"
+    "updates": "Updates",
+    "how": "How it works",
+    "schedules": "Schedules",
+    "download": "Download"
   },
   "appearance": {
     "label": "Appearance",
@@ -37,14 +45,6 @@
       "iOS",
       "Android"
     ]
-  },
-  "inside": {
-    "eyebrow": "A look inside",
-    "title": "Your whole weekend, one thumb",
-    "blurb": "See your saved events, reminders, and what's next — even when the venue WiFi fails. These preview screens illustrate the app experience.",
-    "frameSchedule": "Build your weekend",
-    "frameEvent": "Never miss a lineup",
-    "frameOffline": "WiFi optional"
   },
   "mock": {
     "tabs": {
@@ -90,34 +90,28 @@
     }
   },
   "lineup": {
-    "eyebrow": "Today's lineup",
     "title": "Built for the con floor",
-    "dayCounter": "Day 1 of ∞",
     "tags": {
       "Core": "Core",
-      "QoL": "QoL",
+      "QoL": "Handy",
       "Safety": "Safety"
     },
     "items": [
       {
-        "title": "Import any schedule",
-        "body": "Drop in an .ics file or paste a Sched link. Re-import later without losing what you've picked.",
-        "room": "Main Hall"
+        "title": "Import a schedule",
+        "body": "Choose an .ics file or paste a Sched link. Re-import later without losing what you've picked."
       },
       {
         "title": "Smart reminders",
-        "body": "Nudges before the events you choose. Nothing else, ever.",
-        "room": "Panel Room 2"
+        "body": "Choose which events to get reminders for and how early to get them."
       },
       {
         "title": "Content flags",
-        "body": "18+ and photosensitivity warnings surfaced automatically from the schedule.",
-        "room": "Ops"
+        "body": "ConPaws flags some 18+ events and strobe warnings in imported calendars."
       },
       {
         "title": "Works offline",
-        "body": "Everything lives on your phone. Con WiFi dying at peak hours is someone else's problem now.",
-        "room": "Everywhere"
+        "body": "Your schedule stays on your phone. Check the room and time even when the venue Wi‑Fi drops."
       }
     ]
   },
@@ -130,48 +124,66 @@
       "conventions in one app"
     ]
   },
-  "steps": {
-    "eyebrow": "How it works",
-    "title": "Three steps, zero setup",
-    "items": [
+  "how": {
+    "title": "How ConPaws works",
+    "blurb": "Plan the weekend on your phone, even with no signal.",
+    "steps": [
       {
-        "title": "Download",
-        "body": "Free on iOS and Android at launch."
+        "title": "Bring in a schedule",
+        "body": "Import a Sched link or an .ics file, or open a convention from the published catalog."
       },
       {
-        "title": "Pick your convention",
-        "body": "Import its schedule, or start one from scratch."
+        "title": "Star what you want",
+        "body": "Stars and reminders stay on your phone. Import again later and the stars stay put."
       },
       {
-        "title": "Build your weekend",
-        "body": "Star what you want. Get nudged before it starts."
+        "title": "Get there on time",
+        "body": "Choose how early each reminder comes. Reminders still work when the Wi-Fi drops."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Running a convention?",
+      "body": "ConPaws can carry your schedule, and your own team keeps it up to date.",
+      "steps": [
+        {
+          "title": "We set you up",
+          "body": "ConPaws staff add your convention and invite your lead. Your lead invites the rest of the team."
+        },
+        {
+          "title": "Edit in private",
+          "body": "Events, times, rooms, and the listing can change without anyone outside seeing it."
+        },
+        {
+          "title": "Publish when it’s ready",
+          "body": "Attendees see your last published schedule. Drafts stay private."
+        }
+      ],
+      "link": "Get in touch"
+    }
   },
   "faq": {
-    "eyebrow": "Con ops desk",
     "title": "Questions, answered",
     "items": [
       {
         "q": "Is it free?",
-        "a": "Yes. The schedule, imports, reminders, and offline mode are free. A ConPaws+ upgrade with extras is planned later — nothing you see here moves behind it."
+        "a": "Yes. Schedules, imports, reminders and offline access are free and will stay free. We plan to offer extra features through ConPaws+ later."
       },
       {
         "q": "Do I need an account?",
-        "a": "No. ConPaws works entirely without one. Your schedule lives on your phone, not on our servers."
+        "a": "No. You can use ConPaws without an account. Your personal schedule stays on your phone."
       },
       {
-        "q": "What if the con WiFi dies?",
-        "a": "Nothing happens. ConPaws is offline-first: every feature keeps working with zero bars in a basement dealers' den."
+        "q": "What if the con Wi-Fi dies?",
+        "a": "Your saved schedule, starred events and reminders still work offline. You’ll need a connection to download a new schedule or refresh one from a link."
       },
       {
         "q": "Which conventions does it work with?",
-        "a": "Any that publish an `.ics` calendar or a [Sched](https://sched.com) page — which covers most furry cons. You can also build a schedule by hand for the ones that don't."
+        "a": "Check the ConPaws catalog for your convention. You can also import an `.ics` calendar, use a [Sched](https://sched.com) link or build your own schedule."
       },
       {
         "id": "launch-timing",
         "q": "When does it launch?",
-        "a": "The beta opens to the waitlist first, iOS and Android together. Join above and you'll get one email when your invite is ready."
+        "a": "The beta opens to the waitlist first, iOS and Android together. Join above and we’ll email you when your invite is ready."
       },
       {
         "q": "Who makes it?",
@@ -180,10 +192,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Registration line",
-    "title": "Your badge is waiting at the front desk",
-    "body": "Join the waitlist and you'll get exactly one email when the beta opens — nothing else, ever.",
-    "button": "Get in line →"
+    "title": "Take your con weekend with you",
+    "body": "Join the waitlist and confirm your email address. We’ll send your invitation when the beta opens. Updates before then are rare."
   },
   "footer": {
     "copyright": "© {year} ConPaws by",
@@ -191,30 +201,36 @@
     "support": "Support",
     "privacy": "Privacy",
     "terms": "Terms",
-    "designSystem": "Design system"
+    "brandKit": "Brand kit",
+    "product": "Product",
+    "organization": "Company"
   },
   "waitlist": {
-    "badgeOpen": "Beta waitlist open",
-    "badgeSoon": "Beta waitlist coming soon",
+    "storePreview": "Preview",
     "title": "Your con schedule, sorted.",
     "titleAccent": "schedule",
-    "body": "The furry convention schedule app for your whole weekend. Import a schedule, star events, and get reminders — even when con WiFi drops.",
+    "body": "Import a schedule from Sched or an .ics file, then star your favorite events. Your plan and reminders work offline.",
     "nameLabel": "Your name or fursona",
     "emailLabel": "Email",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "you@example.com",
-    "honeypotLabel": "Company",
-    "submit": "Register for the beta →",
+    "submit": "Join the waitlist",
     "submitting": "Registering…",
     "submitClosed": "Registration opening soon",
-    "successToast": "Check your inbox to confirm your spot.",
     "errorGeneric": "Something went wrong.",
+    "errorEmail": "Enter a valid email address.",
+    "errorName": "Check the name on your badge and try again.",
+    "errorLimit": "Too many attempts. Please try again in an hour.",
+    "errorVerification": "We couldn’t verify your signup. Please try again.",
+    "errorUnavailable": "Signup is temporarily unavailable. Please try again in a few minutes.",
+    "errorSize": "Your submission is too long. Shorten it and try again.",
     "errorRetry": "Something went wrong. Try again?",
-    "doneTitle": "You're on the list.",
-    "doneBody": "We sent a confirmation link to your inbox. Click it and your spot is locked in — we won't email you again until there's something worth opening.",
-    "closedNotice": "We're finishing secure signup and email confirmation. No addresses are being accepted yet.",
+    "doneTitle": "Check your inbox.",
+    "doneBody": "A confirmation link shows up when this address is new to the list. If nothing arrives, it may already be signed up or unsubscribed.",
+    "closedNotice": "The beta waitlist is closed right now.",
     "privacyLink": "Privacy",
-    "consentSummary": "We’ll email you about the ConPaws launch. You can unsubscribe at any time."
+    "consentSummary": "We’ll email you about the ConPaws launch. You can unsubscribe at any time.",
+    "badgeHint": "Your badge fills in as you type"
   },
   "confirmed": {
     "title": "You're on the list",
@@ -222,10 +238,10 @@
     "cards": [
       {
         "title": "Nothing to do now",
-        "body": "Your spot is held. We won't email you again until the beta is actually open."
+        "body": "Your spot is held. We’ll email you when the beta opens. Updates before then are rare."
       },
       {
-        "title": "One email, then an invite",
+        "title": "Your invitation email",
         "body": "When TestFlight and Play testing go live, you get the link — iOS and Android together."
       },
       {
@@ -258,12 +274,34 @@
     ]
   },
   "hero": {
-    "eyebrow": "Your furry convention companion",
-    "title": "Your con schedule.",
-    "titleAccent": "Ready offline.",
-    "body": "Find your convention or import its schedule. Star the panels you want, leave time to wander, and keep your plan when con Wi-Fi drops.",
-    "secondary": "Take a look inside",
-    "platforms": "In development · iOS & Android"
+    "sample": "Sample schedule",
+    "hint": "Tap a star",
+    "title": "Your furry con weekend,",
+    "titleAccent": "right in your pocket.",
+    "body": "Star events and set reminders. Your schedule works offline, no account needed.",
+    "secondary": "Preview the app",
+    "platforms": "In development · iOS & Android",
+    "now": "Now"
+  },
+  "pocket": {
+    "title": "Made for mobile, like it should be",
+    "blurb": "Check what’s next while you’re in line.",
+    "items": [
+      {
+        "title": "In your pocket",
+        "body": "See your next event with a Home Screen widget on iPhone or Android."
+      },
+      {
+        "title": "On your Lock Screen",
+        "body": "On iPhone, count down to your next panel without unlocking."
+      },
+      {
+        "title": "On your Apple Watch",
+        "body": "Check your next panel’s time and room right on your wrist."
+      }
+    ],
+    "lockAlt": "iPhone Lock Screen showing a countdown to a tracked panel",
+    "watchAlt": "Apple Watch showing the next panel with its start time and room"
   },
   "showcase": {
     "label": "App preview screens",
@@ -274,5 +312,25 @@
     "planDescription": "Keep the panels you chose together in My plan.",
     "remindersTitle": "Reminders",
     "remindersDescription": "Choose a default reminder or set one per event."
+  },
+  "improving": {
+    "title": "Still being built",
+    "body": "The beta opens from the waitlist. Maps, a Dealers Den, and ConPaws+ are not in the app yet.",
+    "link": "Read updates"
+  },
+  "catalog": {
+    "indexTitle": "Published schedules",
+    "indexBody": "These are the conventions already published. Stars and reminders stay in the app.",
+    "empty": "No schedules here yet. You’ll also be able to import a Sched link or an .ics file in the app.",
+    "unavailable": "The schedule could not be loaded. Try again in a minute.",
+    "openApp": "Open in the app",
+    "onThisPage": "This page is the schedule. If the app is installed, the button opens the same convention there.",
+    "timesNote": "Times are in the convention's local time.",
+    "cancelled": "Cancelled",
+    "noSessions": "The listing is public. The schedule is not posted yet.",
+    "providedStaff": "Provided by ConPaws staff",
+    "providedOrganizer": "Listed by the convention",
+    "back": "All schedules",
+    "officialSite": "Official site"
   }
 }

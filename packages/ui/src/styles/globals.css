@@ -1,11 +1,32 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@source "../../../apps/web/**/*.{ts,tsx}";
-@source "../../../apps/admin/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
 @custom-variant dark (&:is(.dark *));
+
+/* A touch screen cannot hover, so there a press shows the same state. Tailwind
+   skips `hover:` on touch and also hides the browser's own tap highlight, which
+   would leave a tap with no response at all. */
+@custom-variant hover {
+  &:hover {
+    @media (hover: hover) {
+      @slot;
+    }
+  }
+  &:active {
+    @media (hover: none) {
+      @slot;
+    }
+  }
+}
+
+/* No blur or see-through bars for people who ask for solid or stronger
+   surfaces. */
+@custom-variant opaque {
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more),
+    (forced-colors: active) {
+    @slot;
+  }
+}
 
 /*
  * ConPaws brand tokens.
@@ -37,7 +58,7 @@
   --destructive-foreground: #091533;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #0faced;
+  --ring: #005575;
   --radius: 0.625rem;
 }
 
@@ -94,7 +115,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply font-sans bg-background text-foreground;
@@ -102,4 +123,17 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Keep keyboard focus visible even on controls that reset the native outline.
+   Unlayered on purpose: inside @layer base, outline-none would hide the ring. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Cards clip outside rings on full-width disclosures and list rows. */
+summary:focus-visible,
+[data-slot="card"] > ul > li > a:focus-visible {
+  outline-offset: -4px;
 }

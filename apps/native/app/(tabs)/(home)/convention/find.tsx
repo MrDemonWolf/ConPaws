@@ -181,7 +181,8 @@ export default function FindConventionScreen() {
         <SectionList
           className="flex-1"
           contentInsetAdjustmentBehavior="automatic"
-          sections={sections}
+          // Section headers count as rows, so the empty state needs no sections.
+          sections={filtered.length > 0 ? sections : []}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => {
             const summary = catalogEditionSummary(item, now);
@@ -205,13 +206,13 @@ export default function FindConventionScreen() {
                 onPress={() => setPastExpanded((value) => !value)}
                 accessibilityState={{ expanded: pastExpanded }}
               >
-                <Text variant="label">{t("catalog.past")}</Text>
+                <Text variant="headline">{t("catalog.past")}</Text>
                 <Text variant="caption" className="text-muted-foreground">
                   {t(pastExpanded ? "catalog.hidePast" : "catalog.showPast")}
                 </Text>
               </Row>
             ) : (
-              <Text variant="h3" className="px-4 pt-3 pb-2">
+              <Text variant="headline" className="px-4 pt-3 pb-2">
                 {t("catalog.upcoming")}
               </Text>
             )

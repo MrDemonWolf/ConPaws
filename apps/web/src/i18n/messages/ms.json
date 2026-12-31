@@ -1,10 +1,16 @@
 {
   "meta": {
-    "title": "ConPaws — teman konvensyen furry anda",
+    "title": "ConPaws | Aplikasi jadual konvensyen furry luar talian",
     "titleTemplate": "%s · ConPaws",
-    "description": "Import jadual konvensyen, bina jadual anda sendiri, dapatkan peringatan — semuanya berfungsi di luar talian. iOS dan Android.",
-    "descriptionShort": "Import jadual konvensyen, bina jadual anda sendiri, dapatkan peringatan — semuanya berfungsi di luar talian.",
-    "ogImageAlt": "ConPaws"
+    "description": "Rancang konvensyen furry anda di iPhone atau Android. Semak panel seterusnya pada Skrin Kunci iPhone atau Apple Watch. ConPaws masih dalam pembangunan.",
+    "descriptionShort": "Rancang konvensyen furry anda di luar talian dengan ConPaws. Sertai senarai menunggu beta untuk iOS dan Android.",
+    "keywords": [
+      "aplikasi konvensyen furry",
+      "jadual konvensyen luar talian",
+      "import Sched dan .ics"
+    ],
+    "scheduleIndexDescription": "Semak jadual konvensyen furry yang diterbitkan dalam katalog ConPaws.",
+    "scheduleTitle": "Jadual {name}"
   },
   "nav": {
     "languageLabel": "Bahasa",
@@ -17,9 +23,11 @@
     "faq": "Soalan lazim",
     "joinWaitlist": "Sertai senarai menunggu",
     "menu": "Menu",
-    "openMenu": "Buka navigasi",
     "closeMenu": "Tutup navigasi",
-    "updates": "Kemas kini"
+    "updates": "Kemas kini",
+    "how": "Cara ia berfungsi",
+    "schedules": "Jadual",
+    "download": "Muat turun"
   },
   "appearance": {
     "label": "Rupa",
@@ -37,14 +45,6 @@
       "iOS",
       "Android"
     ]
-  },
-  "inside": {
-    "eyebrow": "Lihat di dalam",
-    "title": "Seluruh hujung minggu anda, satu ibu jari",
-    "blurb": "Ilustrasi skrin sebenar, dilukis supaya sepadan. Jadual yang anda bina ialah jadual yang anda lihat — tiada suapan, tiada algoritma, tiada tarik-untuk-muat-semula.",
-    "frameSchedule": "Bina hujung minggu anda",
-    "frameEvent": "Jangan terlepas apa-apa",
-    "frameOffline": "WiFi pilihan sahaja"
   },
   "mock": {
     "tabs": {
@@ -90,34 +90,28 @@
     }
   },
   "lineup": {
-    "eyebrow": "Barisan hari ini",
-    "title": "Dibina untuk lantai konvensyen",
-    "dayCounter": "Hari 1 daripada ∞",
+    "title": "Direka untuk kegunaan semasa konvensyen",
     "tags": {
       "Core": "Teras",
-      "QoL": "Keselesaan",
+      "QoL": "Berguna",
       "Safety": "Keselamatan"
     },
     "items": [
       {
-        "title": "Import mana-mana jadual",
-        "body": "Lepaskan fail .ics atau tampal pautan Sched. Import semula kemudian tanpa kehilangan apa yang anda pilih.",
-        "room": "Dewan Utama"
+        "title": "Import jadual",
+        "body": "Pilih fail .ics atau tampal pautan Sched. Anda boleh mengimportnya semula kemudian tanpa kehilangan pilihan anda."
       },
       {
         "title": "Peringatan bijak",
-        "body": "Satu kolek sebelum acara yang anda pilih. Tiada yang lain, selamanya.",
-        "room": "Bilik Panel 2"
+        "body": "Pilih acara yang ingin diingatkan dan berapa awal anda mahu menerima peringatan."
       },
       {
         "title": "Amaran kandungan",
-        "body": "Amaran 18+ dan kepekaan cahaya dikesan automatik daripada jadual.",
-        "room": "Urusetia"
+        "body": "ConPaws menandakan sesetengah acara 18+ dan amaran lampu strob dalam kalendar yang diimport."
       },
       {
         "title": "Berfungsi di luar talian",
-        "body": "Semuanya ada dalam telefon anda. WiFi konvensyen mati pada waktu puncak kini masalah orang lain.",
-        "room": "Di mana-mana"
+        "body": "Jadual disimpan pada telefon anda. Semak masa dan bilik walaupun Wi‑Fi di lokasi konvensyen terputus."
       }
     ]
   },
@@ -130,48 +124,66 @@
       "konvensyen dalam satu apl"
     ]
   },
-  "steps": {
-    "eyebrow": "Cara ia berfungsi",
-    "title": "Tiga langkah, sifar persediaan",
-    "items": [
+  "how": {
+    "title": "Cara ConPaws berfungsi",
+    "blurb": "Rancang hujung minggu di telefon anda, walaupun tiada isyarat.",
+    "steps": [
       {
-        "title": "Muat turun",
-        "body": "Percuma di iOS dan Android ketika pelancaran."
+        "title": "Bawa masuk jadual",
+        "body": "Import pautan Sched atau fail .ics, atau buka konvensyen daripada katalog yang diterbitkan."
       },
       {
-        "title": "Pilih konvensyen anda",
-        "body": "Import jadualnya, atau mulakan satu dari kosong."
+        "title": "Bintangkan acara pilihan",
+        "body": "Bintang dan peringatan kekal di telefon anda. Import semula kemudian dan bintang anda tetap ada."
       },
       {
-        "title": "Bina hujung minggu anda",
-        "body": "Tandakan bintang pada apa yang anda mahu. Kami ingatkan sebelum ia bermula."
+        "title": "Tiba tepat pada masanya",
+        "body": "Pilih berapa awal anda mahu menerima setiap peringatan. Peringatan tetap berfungsi walaupun Wi-Fi terputus."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Menganjurkan konvensyen?",
+      "body": "ConPaws boleh memaparkan jadual anda, dan pasukan anda sendiri memastikannya sentiasa terkini.",
+      "steps": [
+        {
+          "title": "Kami bantu anda bermula",
+          "body": "Kakitangan ConPaws menambah konvensyen anda dan menjemput ketua pasukan anda. Ketua itu menjemput ahli pasukan yang lain."
+        },
+        {
+          "title": "Sunting secara peribadi",
+          "body": "Acara, masa, bilik, dan penyenaraian boleh berubah tanpa sesiapa di luar melihatnya."
+        },
+        {
+          "title": "Terbitkan apabila sedia",
+          "body": "Pengunjung melihat jadual terakhir yang anda terbitkan. Draf kekal peribadi."
+        }
+      ],
+      "link": "Hubungi kami"
+    }
   },
   "faq": {
-    "eyebrow": "Kaunter urusetia",
-    "title": "Soalan, dijawab",
+    "title": "Soalan lazim",
     "items": [
       {
         "q": "Adakah ia percuma?",
-        "a": "Ya. Jadual, import, peringatan dan mod luar talian semuanya percuma. Naik taraf ConPaws+ dengan ciri tambahan dirancang kemudian — tiada apa yang anda lihat di sini akan berpindah ke belakangnya."
+        "a": "Ya. Jadual, import, peringatan dan akses luar talian akan kekal percuma. Kami merancang untuk menawarkan ciri tambahan melalui ConPaws+ kelak."
       },
       {
         "q": "Perlukah saya akaun?",
-        "a": "Tidak. ConPaws berfungsi sepenuhnya tanpa akaun. Jadual anda tinggal dalam telefon anda, bukan pada pelayan kami."
+        "a": "Tidak. Anda boleh menggunakan ConPaws tanpa akaun. Jadual peribadi anda disimpan pada telefon anda."
       },
       {
-        "q": "Bagaimana jika WiFi konvensyen mati?",
-        "a": "Tiada apa-apa berlaku. ConPaws mengutamakan luar talian: setiap ciri terus berfungsi tanpa satu bar pun di Dealers' Den bawah tanah."
+        "q": "Bagaimana jika Wi‑Fi konvensyen mati?",
+        "a": "Jadual yang disimpan, acara bertanda bintang dan peringatan masih boleh digunakan di luar talian. Sambungan internet diperlukan untuk memuat turun jadual atau mengemas kininya melalui pautan."
       },
       {
         "q": "Konvensyen mana yang disokong?",
-        "a": "Mana-mana yang menerbitkan kalendar `.ics` atau halaman [Sched](https://sched.com) — meliputi kebanyakan konvensyen furry. Anda juga boleh bina jadual secara manual untuk yang lain."
+        "a": "Cari konvensyen anda dalam katalog ConPaws. Anda juga boleh mengimport kalendar `.ics`, menggunakan pautan [Sched](https://sched.com) atau menyusun jadual sendiri."
       },
       {
         "id": "launch-timing",
         "q": "Bila ia dilancarkan?",
-        "a": "Beta dibuka kepada senarai menunggu dahulu, iOS dan Android serentak. Daftar di atas dan anda akan terima satu e-mel apabila jemputan anda sedia."
+        "a": "Beta dibuka kepada senarai menunggu dahulu, iOS dan Android serentak. Daftar di atas dan kami akan menghantar e-mel apabila jemputan anda sedia."
       },
       {
         "q": "Siapa yang membinanya?",
@@ -180,10 +192,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Barisan pendaftaran",
-    "title": "Tag nama anda menunggu di kaunter",
-    "body": "Sertai senarai menunggu dan anda akan terima tepat satu e-mel apabila beta dibuka — tiada yang lain, selamanya.",
-    "button": "Masuk barisan →"
+    "title": "Bawa hujung minggu con bersama anda",
+    "body": "Sertai senarai menunggu dan sahkan alamat e-mel anda. Kami akan menghantar jemputan anda apabila beta dibuka. Sebelum itu, kami jarang menghantar kemas kini."
   },
   "footer": {
     "copyright": "© {year} ConPaws oleh",
@@ -191,30 +201,36 @@
     "support": "Sokongan",
     "privacy": "Privasi",
     "terms": "Terma",
-    "designSystem": "Sistem reka bentuk"
+    "brandKit": "Kit jenama",
+    "product": "Produk",
+    "organization": "Syarikat"
   },
   "waitlist": {
-    "badgeOpen": "Senarai menunggu beta dibuka",
-    "badgeSoon": "Senarai menunggu beta tidak lama lagi",
+    "storePreview": "Pratonton",
     "title": "Jadual konvensyen anda, tersusun.",
     "titleAccent": "Jadual konvensyen",
-    "body": "Import jadual konvensyen, bina jadual anda sendiri, dapatkan peringatan — semuanya di luar talian, kerana WiFi konvensyen tidak pernah boleh diharap.",
+    "body": "Import jadual daripada Sched atau fail .ics dan tandakan acara pilihan anda dengan bintang. Jadual dan peringatan anda tetap berfungsi di luar talian.",
     "nameLabel": "Nama atau fursona anda",
     "emailLabel": "E-mel",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "anda@contoh.com",
-    "honeypotLabel": "Syarikat",
-    "submit": "Daftar untuk beta →",
+    "submit": "Sertai senarai menunggu",
     "submitting": "Mendaftar…",
     "submitClosed": "Pendaftaran dibuka tidak lama lagi",
-    "successToast": "Semak peti masuk anda untuk mengesahkan tempat anda.",
     "errorGeneric": "Ada sesuatu yang tidak kena.",
+    "errorEmail": "Masukkan alamat e-mel yang sah.",
+    "errorName": "Semak nama pada tag nama anda dan cuba lagi.",
+    "errorLimit": "Terlalu banyak percubaan. Cuba lagi dalam masa sejam.",
+    "errorVerification": "Kami tidak dapat mengesahkan pendaftaran anda. Sila cuba lagi.",
+    "errorUnavailable": "Pendaftaran tidak tersedia buat sementara waktu. Cuba lagi dalam beberapa minit.",
+    "errorSize": "Teks yang anda masukkan terlalu panjang. Pendekkan teks dan cuba lagi.",
     "errorRetry": "Ada sesuatu yang tidak kena. Cuba lagi?",
-    "doneTitle": "Anda dalam senarai.",
-    "doneBody": "Kami telah hantar pautan pengesahan ke peti masuk anda. Klik pautan itu dan tempat anda terjamin — kami tidak akan e-mel lagi sehingga ada sesuatu yang berbaloi dibuka.",
-    "closedNotice": "Kami sedang menyiapkan pendaftaran selamat dan pengesahan e-mel. Belum ada alamat yang diterima buat masa ini.",
+    "doneTitle": "Semak peti masuk anda.",
+    "doneBody": "Pautan pengesahan sampai jika alamat ini baharu dalam senarai. Jika tiada apa-apa sampai, ia mungkin sudah mendaftar atau berhenti melanggan.",
+    "closedNotice": "Senarai menunggu beta ditutup buat masa ini.",
     "privacyLink": "Privasi",
-    "consentSummary": "Kami akan menghantar e-mel tentang pelancaran ConPaws. Anda boleh berhenti melanggan pada bila-bila masa."
+    "consentSummary": "Kami akan menghantar e-mel tentang pelancaran ConPaws. Anda boleh berhenti melanggan pada bila-bila masa.",
+    "badgeHint": "Lencana anda terisi semasa anda menaip"
   },
   "confirmed": {
     "title": "Anda dalam senarai",
@@ -222,10 +238,10 @@
     "cards": [
       {
         "title": "Tiada apa perlu dibuat sekarang",
-        "body": "Tempat anda dikekalkan. Kami tidak akan e-mel lagi sehingga beta benar-benar dibuka."
+        "body": "Tempat anda dikekalkan. Kami akan menghantar e-mel apabila beta dibuka. Sebelum itu, kami jarang menghantar kemas kini."
       },
       {
-        "title": "Satu e-mel, kemudian jemputan",
+        "title": "E-mel jemputan anda",
         "body": "Apabila ujian TestFlight dan Play bermula, anda dapat pautannya — iOS dan Android serentak."
       },
       {
@@ -258,12 +274,34 @@
     ]
   },
   "hero": {
-    "eyebrow": "Teman anda di konvensyen furry",
-    "title": "Jadual konvensyen anda.",
-    "titleAccent": "Sedia di luar talian.",
-    "body": "Cari konvensyen anda atau import jadualnya. Tandakan acara pilihan dengan bintang, luangkan masa untuk meneroka, dan akses pelan anda walaupun Wi-Fi konvensyen terputus.",
-    "secondary": "Lihat aplikasi",
-    "platforms": "Dalam pembangunan · iOS dan Android"
+    "sample": "Contoh jadual",
+    "hint": "Ketik bintang",
+    "title": "Hujung minggu con furry,",
+    "titleAccent": "dalam poket anda.",
+    "body": "Tandakan acara dengan bintang dan tetapkan peringatan. Jadual anda berfungsi di luar talian, tanpa perlu akaun.",
+    "secondary": "Pratonton aplikasi",
+    "platforms": "Dalam pembangunan · iOS dan Android",
+    "now": "Kini"
+  },
+  "pocket": {
+    "title": "Dibina untuk telefon, seperti sepatutnya",
+    "blurb": "Semak acara seterusnya semasa anda beratur.",
+    "items": [
+      {
+        "title": "Di dalam poket",
+        "body": "Lihat acara seterusnya dengan widget Skrin Utama di iPhone atau Android."
+      },
+      {
+        "title": "Pada Skrin Kunci",
+        "body": "Di iPhone, lihat kira detik ke panel seterusnya tanpa membuka kunci."
+      },
+      {
+        "title": "Pada Apple Watch",
+        "body": "Semak masa dan bilik panel seterusnya terus di pergelangan tangan anda."
+      }
+    ],
+    "lockAlt": "Skrin Kunci iPhone memaparkan kira detik ke panel yang dijejaki",
+    "watchAlt": "Apple Watch memaparkan panel seterusnya dengan masa mula dan bilik"
   },
   "showcase": {
     "label": "Pratonton skrin aplikasi",
@@ -274,5 +312,25 @@
     "planDescription": "Himpunkan acara pilihan anda dalam Pelan saya.",
     "remindersTitle": "Peringatan",
     "remindersDescription": "Pilih peringatan lalai atau tetapkan satu bagi setiap acara."
+  },
+  "improving": {
+    "title": "Masih dalam pembangunan",
+    "body": "Beta dibuka melalui senarai menunggu. Peta, Dealers Den dan ConPaws+ belum ada dalam aplikasi.",
+    "link": "Baca kemas kini"
+  },
+  "catalog": {
+    "indexTitle": "Jadual yang diterbitkan",
+    "indexBody": "Ini konvensyen yang sudah diterbitkan. Bintang dan peringatan kekal dalam aplikasi.",
+    "empty": "Belum ada jadual di sini. Nanti, anda juga boleh mengimport pautan Sched atau fail .ics dalam aplikasi.",
+    "unavailable": "Jadual tidak dapat dimuatkan. Cuba lagi sebentar lagi.",
+    "openApp": "Buka dalam aplikasi",
+    "onThisPage": "Halaman ini ialah jadual. Jika aplikasi dipasang, butang membuka konvensyen yang sama di sana.",
+    "timesNote": "Masa mengikut waktu tempatan konvensyen.",
+    "cancelled": "Dibatalkan",
+    "noSessions": "Penyenaraian ini awam. Jadual belum disiarkan.",
+    "providedStaff": "Disediakan oleh kakitangan ConPaws",
+    "providedOrganizer": "Disenaraikan oleh penganjur konvensyen",
+    "back": "Semua jadual",
+    "officialSite": "Tapak rasmi"
   }
 }

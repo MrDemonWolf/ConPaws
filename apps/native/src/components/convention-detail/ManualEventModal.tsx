@@ -1,19 +1,22 @@
-import { useState } from "react";
+import { type ComponentRef, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Modal,
   Pressable,
   ScrollView,
   Switch,
+  type TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { NativeDateTimeField } from "@/components/convention-detail/NativeDateTimeField";
 import { formTitleOnOwnRow } from "@/components/FormModalHeader.shared";
 import {
   Card,
   Input,
   PRESS_DIM,
+  Row,
   SafeView,
   TAP_TARGET,
   Text,
@@ -73,40 +76,68 @@ function ManualEventModalContent({
   onSave,
 }: ManualEventModalProps) {
   const { t } = useTranslation();
+  const reduceMotion = useReducedMotion();
   const locale = currentLocale();
   const { width, fontScale } = useWindowDimensions();
   const titleOnOwnRow = formTitleOnOwnRow(width, fontScale);
   const [values, setValues] = useState<ManualEventTextValues>(
     EMPTY_MANUAL_EVENT_TEXT,
   );
-  const [times, setTimes] = useState<ManualEventTimes>(() =>
+  const [initialTimes] = useState<ManualEventTimes>(() =>
     createManualEventTimes(defaultDate, minimumDate, maximumDate),
   );
+  const [times, setTimes] = useState(initialTimes);
   const [includeEndTime, setIncludeEndTime] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const titleInput = useRef<ComponentRef<typeof TextInput>>(null);
+  const [error, setError] = useState<
+    "title" | "startTimeZone" | "endTimeZone" | "order" | "save" | null
+  >(null);
   const [saving, setSaving] = useState(false);
+
+  function clearError(title = values.title) {
+    setError((current) =>
+      current === "title" && !title.trim() ? current : null,
+    );
+  }
+
+  function toggleEndTime(enabled: boolean) {
+    if (enabled) {
+      setTimes((current) =>
+        updateManualEventStart(current, current.startTime, true),
+      );
+    }
+    setIncludeEndTime(enabled);
+    clearError();
+  }
 
   function updateValue(key: keyof ManualEventTextValues, value: string) {
     setValues((current) => ({ ...current, [key]: value }));
-    setError(null);
+    clearError(key === "title" ? value : values.title);
   }
 
   const isDirty =
     !saving &&
-    (values.title.trim().length > 0 || values.room.trim().length > 0);
+    (values.title.trim().length > 0 ||
+      values.room.trim().length > 0 ||
+      includeEndTime ||
+      // The start picker carries both the chosen day and clock time.
+      times.startTime.getTime() !== initialTimes.startTime.getTime());
 
   function requestClose() {
-    if (!isDirty) {
-      onClose();
-      return;
-    }
-    confirmDiscardChanges(t, onClose);
+    confirmDiscardChanges(t, isDirty, onClose);
+  }
+
+  function showError(reason: NonNullable<typeof error>) {
+    setError(reason);
+    if (reason === "title") titleInput.current?.focus();
+    scroll.current?.scrollTo({ y: 0, animated: !reduceMotion });
   }
 
   async function handleSave() {
     const title = values.title.trim();
     if (!title) {
-      setError(t("convention.manualEvent.errors.title"));
+      showError("title");
       return;
     }
 
@@ -115,7 +146,7 @@ function ManualEventModalContent({
       timeZone,
     );
     if (!start) {
-      setError(t("convention.manualEvent.errors.startTimeZone"));
+      showError("startTimeZone");
       return;
     }
 
@@ -130,13 +161,13 @@ function ManualEventModalContent({
         timeZone,
       );
       if (!endInstant) {
-        setError(t("convention.manualEvent.errors.endTimeZone"));
+        showError("endTimeZone");
         return;
       }
       try {
         end = validatedManualEventEnd(start, endInstant, true);
       } catch {
-        setError(t("convention.manualEvent.errors.order"));
+        showError("order");
         return;
       }
     }
@@ -152,7 +183,7 @@ function ManualEventModalContent({
       });
       onClose();
     } catch {
-      setError(t("convention.manualEvent.errors.save"));
+      showError("save");
     }
     setSaving(false);
   }
@@ -160,7 +191,7 @@ function ManualEventModalContent({
   return (
     <Modal
       visible
-      animationType="slide"
+      animationType={reduceMotion ? "fade" : "slide"}
       presentationStyle="pageSheet"
       // Android needs both to draw under the system bars like the rest of the app.
       statusBarTranslucent
@@ -195,7 +226,7 @@ function ManualEventModalContent({
             </Pressable>
             {!titleOnOwnRow ? (
               <Text
-                variant="h3"
+                variant="headline"
                 accessibilityRole="header"
                 className="min-w-0 flex-1 text-center"
               >
@@ -220,20 +251,42 @@ function ManualEventModalContent({
             </Pressable>
           </View>
           {titleOnOwnRow ? (
-            <Text variant="h3" accessibilityRole="header" className="pt-2">
+            <Text
+              variant="headline"
+              accessibilityRole="header"
+              className="pt-2"
+            >
               {t("convention.addEvent")}
             </Text>
           ) : null}
         </View>
 
         <ScrollView
+          ref={scroll}
           className="flex-1"
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: 16, gap: 16 }}
         >
+          {error && error !== "title" ? (
+            <Text
+              variant="body"
+              className="text-destructive"
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              selectable
+            >
+              {t(`convention.manualEvent.errors.${error}`)}
+            </Text>
+          ) : null}
           <Input
+            ref={titleInput}
             label={t("convention.manualEvent.titleLabel")}
+            error={
+              error === "title"
+                ? t("convention.manualEvent.errors.title")
+                : undefined
+            }
             value={values.title}
             onChangeText={(value) => updateValue("title", value)}
             placeholder={t("convention.manualEvent.titlePlaceholder")}
@@ -260,7 +313,7 @@ function ManualEventModalContent({
                     maximumDate,
                   ),
                 );
-                setError(null);
+                clearError();
               }}
             />
             <NativeDateTimeField
@@ -274,32 +327,30 @@ function ManualEventModalContent({
                 setTimes((current) =>
                   updateManualEventStart(current, value, includeEndTime),
                 );
-                setError(null);
+                clearError();
               }}
             />
-            <View
+            <Row
               className={cn(
-                "min-h-14 flex-row items-center justify-between gap-4 px-4 py-2",
+                "px-4 py-2",
                 includeEndTime && "border-b border-border",
               )}
+              accessibilityRole="switch"
+              accessibilityLabel={t("convention.manualEvent.endAccessibility")}
+              accessibilityState={{ checked: includeEndTime }}
+              onPress={() => toggleEndTime(!includeEndTime)}
+              trailing={
+                <Switch
+                  accessible={false}
+                  importantForAccessibility="no"
+                  focusable={false}
+                  value={includeEndTime}
+                  onValueChange={toggleEndTime}
+                />
+              }
             >
-              <Text variant="body">{t("convention.manualEvent.endLabel")}</Text>
-              <Switch
-                value={includeEndTime}
-                onValueChange={(value) => {
-                  if (value) {
-                    setTimes((current) =>
-                      updateManualEventStart(current, current.startTime, true),
-                    );
-                  }
-                  setIncludeEndTime(value);
-                  setError(null);
-                }}
-                accessibilityLabel={t(
-                  "convention.manualEvent.endAccessibility",
-                )}
-              />
-            </View>
+              <Text>{t("convention.manualEvent.endAccessibility")}</Text>
+            </Row>
             {includeEndTime ? (
               // No minimumDate: the iOS time-only picker cannot change its day,
               // so bounding it by the start blocked every overnight end.
@@ -312,7 +363,7 @@ function ManualEventModalContent({
                 testID="manual-event-end-picker"
                 onChange={(value) => {
                   setTimes((current) => updateManualEventEnd(current, value));
-                  setError(null);
+                  clearError();
                 }}
               />
             ) : null}
@@ -329,16 +380,6 @@ function ManualEventModalContent({
           <Text variant="caption" selectable>
             {t("convention.manualEvent.timeZoneHelp", { timeZone })}
           </Text>
-          {error ? (
-            <Text
-              variant="body"
-              className="text-destructive"
-              accessibilityRole="alert"
-              selectable
-            >
-              {error}
-            </Text>
-          ) : null}
         </ScrollView>
       </SafeView>
     </Modal>

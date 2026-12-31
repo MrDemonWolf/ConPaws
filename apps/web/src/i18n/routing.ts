@@ -11,14 +11,13 @@ import { translatedLocales } from "./index";
  * to buy internal symmetry is a bad trade.
  *
  * The consequence to remember: `/` and `/en` are not both live. `/` is the
- * English page and `/en` does not exist, which is why `localeHref` special-
- * cases the default rather than templating every code.
+ * English page and `/en` only redirects to it, which is why `localeHref`
+ * special-cases the default rather than templating every code.
  */
 export function localeHref(locale: Locale, path = ""): string {
-  const suffix = path && path !== "/" ? path : "";
-  return locale === DEFAULT_LOCALE
-    ? `/${suffix}`.replace(/\/$/, "") || "/"
-    : `/${locale}${suffix}`;
+  const suffix =
+    path && path !== "/" ? (path.startsWith("/") ? path : `/${path}`) : "";
+  return locale === DEFAULT_LOCALE ? suffix || "/" : `/${locale}${suffix}`;
 }
 
 /**
@@ -39,6 +38,16 @@ export function prefixedLocales(): Locale[] {
 }
 
 /**
+ * Hreflang codes that differ from the locale's own code.
+ *
+ * Google reads an hreflang region as ISO 3166-1, so the `419` in `es-419` is
+ * not a region it knows and the annotation is dropped. `es` is the catch-all
+ * for Spanish outside Spain, which is what that page is. Only the annotation
+ * changes: the URL and `<html lang>` stay `es-419`.
+ */
+const HREFLANG: Partial<Record<Locale, string>> = { "es-419": "es" };
+
+/**
  * `alternates` for Next metadata: every published locale plus `x-default`.
  *
  * `x-default` points at English because that is the page served when a
@@ -48,7 +57,7 @@ export function prefixedLocales(): Locale[] {
 export function languageAlternates(path = ""): Record<string, string> {
   const out: Record<string, string> = {};
   for (const code of publishedLocales()) {
-    out[code] = localeHref(code, path);
+    out[HREFLANG[code] ?? code] = localeHref(code, path);
   }
   out["x-default"] = localeHref(DEFAULT_LOCALE, path);
   return out;

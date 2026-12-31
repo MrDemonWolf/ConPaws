@@ -1,10 +1,16 @@
 {
   "meta": {
-    "title": "ConPaws — il tuo compagno per le convention furry",
+    "title": "ConPaws | App offline per programmi di convention furry",
     "titleTemplate": "%s · ConPaws",
-    "description": "Importa il programma di una convention, costruisci il tuo, ricevi promemoria — tutto funziona offline. iOS e Android.",
-    "descriptionShort": "Importa il programma di una convention, costruisci il tuo, ricevi promemoria — tutto funziona offline.",
-    "ogImageAlt": "ConPaws"
+    "description": "Organizza la tua con furry su iPhone o Android. Controlla il prossimo panel sulla schermata di blocco di iPhone o su Apple Watch. ConPaws è in sviluppo.",
+    "descriptionShort": "Organizza la tua convention furry offline con ConPaws. Iscriviti alla lista d’attesa della beta per iOS e Android.",
+    "keywords": [
+      "app per convention furry",
+      "programma convention offline",
+      "importazione da Sched e .ics"
+    ],
+    "scheduleIndexDescription": "Sfoglia i programmi delle convention furry pubblicati nel catalogo ConPaws.",
+    "scheduleTitle": "Programma di {name}"
   },
   "nav": {
     "languageLabel": "Lingua",
@@ -17,9 +23,11 @@
     "faq": "Domande frequenti",
     "joinWaitlist": "Iscriviti alla lista d’attesa",
     "menu": "Menu",
-    "openMenu": "Apri navigazione",
     "closeMenu": "Chiudi navigazione",
-    "updates": "Novità"
+    "updates": "Novità",
+    "how": "Come funziona",
+    "schedules": "Programmi",
+    "download": "Scarica"
   },
   "appearance": {
     "label": "Aspetto",
@@ -38,14 +46,6 @@
       "Android"
     ]
   },
-  "inside": {
-    "eyebrow": "Uno sguardo dentro",
-    "title": "Tutto il tuo weekend, con un pollice",
-    "blurb": "Illustrazioni fedeli delle schermate reali. Il programma che costruisci è il programma che vedi — niente feed, niente algoritmo, niente tira-per-aggiornare.",
-    "frameSchedule": "Costruisci il tuo weekend",
-    "frameEvent": "Non perderti nulla",
-    "frameOffline": "Wi-Fi facoltativo"
-  },
   "mock": {
     "tabs": {
       "conventions": "Convention",
@@ -62,7 +62,7 @@
     "nowCount": "Ora (1)",
     "nextAt": "Dopo alle 14:30 (2)",
     "events": {
-      "fursuitParade": "Sfilata dei fursuit",
+      "fursuitParade": "Sfilata di fursuit",
       "dealersDen": "Dealers' Den",
       "djNight": "Serata DJ",
       "closingCeremonies": "Cerimonia di chiusura",
@@ -90,34 +90,28 @@
     }
   },
   "lineup": {
-    "eyebrow": "Programma di oggi",
-    "title": "Fatto per il piano della con",
-    "dayCounter": "Giorno 1 di ∞",
+    "title": "Pensato per le giornate in convention",
     "tags": {
       "Core": "Base",
-      "QoL": "Comodità",
+      "QoL": "Comodo",
       "Safety": "Sicurezza"
     },
     "items": [
       {
-        "title": "Importa qualsiasi programma",
-        "body": "Trascina un file .ics o incolla un link Sched. Reimporta più tardi senza perdere quello che hai scelto.",
-        "room": "Sala principale"
+        "title": "Importa un programma",
+        "body": "Scegli un file .ics o incolla un link di Sched. Reimporta più tardi senza perdere quello che hai scelto."
       },
       {
         "title": "Promemoria intelligenti",
-        "body": "Un avviso prima degli eventi che scegli. Nient'altro, mai.",
-        "room": "Sala panel 2"
+        "body": "Scegli per quali eventi ricevere un promemoria e con quanto anticipo."
       },
       {
         "title": "Avvisi sui contenuti",
-        "body": "Le segnalazioni 18+ e fotosensibilità vengono rilevate automaticamente dal programma.",
-        "room": "Organizzazione"
+        "body": "ConPaws segnala alcuni eventi 18+ e avvisi sulle luci stroboscopiche nei calendari importati."
       },
       {
         "title": "Funziona offline",
-        "body": "Tutto vive sul tuo telefono. Che il Wi-Fi della con muoia nelle ore di punta è ormai un problema di qualcun altro.",
-        "room": "Ovunque"
+        "body": "Il programma resta sul telefono. Controlla orario e sala anche senza Wi‑Fi."
       }
     ]
   },
@@ -130,48 +124,66 @@
       "convention in una sola app"
     ]
   },
-  "steps": {
-    "eyebrow": "Come funziona",
-    "title": "Tre passi, zero configurazione",
-    "items": [
+  "how": {
+    "title": "Come funziona ConPaws",
+    "blurb": "Organizza il weekend sul telefono, anche senza campo.",
+    "steps": [
       {
-        "title": "Scarica",
-        "body": "Gratis su iOS e Android al lancio."
+        "title": "Aggiungi un programma",
+        "body": "Importa un link di Sched o un file .ics, oppure apri una convention dal catalogo pubblicato."
       },
       {
-        "title": "Scegli la tua convention",
-        "body": "Importa il suo programma, o partine uno da zero."
+        "title": "Metti una stella a quello che ti interessa",
+        "body": "Stelle e promemoria restano sul telefono. Se importi di nuovo più avanti, le stelle restano al loro posto."
       },
       {
-        "title": "Costruisci il tuo weekend",
-        "body": "Metti una stella su quello che vuoi. Ti avvisiamo prima che inizi."
+        "title": "Arriva in orario",
+        "body": "Scegli con quanto anticipo ricevere ogni promemoria. I promemoria funzionano anche quando cade il Wi-Fi."
       }
-    ]
+    ],
+    "hosts": {
+      "title": "Organizzi una convention?",
+      "body": "ConPaws può mostrare il tuo programma, e a tenerlo aggiornato è il tuo team.",
+      "steps": [
+        {
+          "title": "Ti prepariamo l’accesso",
+          "body": "Lo staff ConPaws aggiunge la tua convention e invita chi guida il team. Quella persona invita tutti gli altri."
+        },
+        {
+          "title": "Modificare in privato",
+          "body": "Eventi, orari, sale e scheda possono cambiare senza che nessuno fuori li veda."
+        },
+        {
+          "title": "Pubblicare quando è pronto",
+          "body": "Chi partecipa vede l’ultimo programma che hai pubblicato. Le bozze restano private."
+        }
+      ],
+      "link": "Contattaci"
+    }
   },
   "faq": {
-    "eyebrow": "Banco organizzazione",
-    "title": "Domande, con risposta",
+    "title": "Domande frequenti",
     "items": [
       {
         "q": "È gratis?",
-        "a": "Sì. Programma, importazioni, promemoria e modalità offline sono gratuiti. Più avanti è previsto un upgrade ConPaws+ con degli extra — niente di quello che vedi qui finirà dietro un paywall."
+        "a": "Sì. Programma, importazioni, promemoria e accesso offline sono e resteranno gratuiti. In futuro prevediamo di offrire funzioni aggiuntive con ConPaws+."
       },
       {
         "q": "Serve un account?",
-        "a": "No. ConPaws funziona del tutto senza. Il tuo programma vive sul telefono, non sui nostri server."
+        "a": "No. Puoi usare ConPaws senza un account. Il tuo programma personale rimane sul telefono."
       },
       {
         "q": "E se il Wi-Fi della con muore?",
-        "a": "Non succede niente. ConPaws è offline prima di tutto: ogni funzione continua a girare con zero tacche in un Dealers' Den nel seminterrato."
+        "a": "Il programma salvato, i preferiti e i promemoria sono disponibili anche offline. Serve una connessione per scaricare un programma o aggiornarlo tramite un link."
       },
       {
         "q": "Con quali convention funziona?",
-        "a": "Con tutte quelle che pubblicano un calendario `.ics` o una pagina [Sched](https://sched.com) — cioè la maggior parte delle convention furry. Per le altre puoi costruire il programma a mano."
+        "a": "Cerca la tua convention nel catalogo di ConPaws. Puoi anche importare un calendario `.ics`, usare un link di [Sched](https://sched.com) o creare il programma a mano."
       },
       {
         "id": "launch-timing",
         "q": "Quando esce?",
-        "a": "La beta apre prima alla lista d'attesa, iOS e Android insieme. Iscriviti qui sopra e riceverai una mail quando il tuo invito è pronto."
+        "a": "La beta apre prima alla lista d’attesa, iOS e Android insieme. Iscriviti qui sopra e ti avviseremo via email quando il tuo invito sarà pronto."
       },
       {
         "q": "Chi la fa?",
@@ -180,10 +192,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Fila di registrazione",
-    "title": "Il tuo badge ti aspetta alla reception",
-    "body": "Iscriviti alla lista d'attesa e riceverai esattamente una mail quando apre la beta — nient'altro, mai.",
-    "button": "Mettiti in fila →"
+    "title": "Portati dietro il weekend della con",
+    "body": "Iscriviti alla lista d’attesa e conferma il tuo indirizzo email. Ti manderemo l’invito quando aprirà la beta. Fino ad allora ti scriveremo solo di rado."
   },
   "footer": {
     "copyright": "© {year} ConPaws di",
@@ -191,30 +201,36 @@
     "support": "Assistenza",
     "privacy": "Privacy",
     "terms": "Termini",
-    "designSystem": "Sistema di design"
+    "brandKit": "Kit del brand",
+    "product": "Prodotto",
+    "organization": "Azienda"
   },
   "waitlist": {
-    "badgeOpen": "Lista d'attesa beta aperta",
-    "badgeSoon": "Lista d'attesa beta in arrivo",
+    "storePreview": "Anteprima",
     "title": "Il tuo programma della con, sistemato.",
     "titleAccent": "programma della con",
-    "body": "Importa il programma di una convention, costruisci il tuo, ricevi promemoria — tutto offline, perché il Wi-Fi della con non lo è mai.",
+    "body": "Importa il programma da Sched o da un file .ics e segna i preferiti con una stella. Il tuo programma e i promemoria sono disponibili anche offline.",
     "nameLabel": "Il tuo nome o fursona",
     "emailLabel": "E-mail",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "tu@esempio.it",
-    "honeypotLabel": "Azienda",
-    "submit": "Iscriviti alla beta →",
+    "submit": "Iscriviti alla lista d’attesa",
     "submitting": "Registrazione…",
     "submitClosed": "Le iscrizioni aprono presto",
-    "successToast": "Controlla la posta per confermare il tuo posto.",
     "errorGeneric": "Qualcosa è andato storto.",
+    "errorEmail": "Inserisci un indirizzo email valido.",
+    "errorName": "Controlla il nome sul badge e riprova.",
+    "errorLimit": "Troppi tentativi. Riprova tra un’ora.",
+    "errorVerification": "Non è stato possibile verificare l’iscrizione. Riprova.",
+    "errorUnavailable": "Le iscrizioni sono temporaneamente sospese. Riprova tra qualche minuto.",
+    "errorSize": "Il testo è troppo lungo. Accorcialo e riprova.",
     "errorRetry": "Qualcosa è andato storto. Riprovare?",
-    "doneTitle": "Sei in lista.",
-    "doneBody": "Ti abbiamo mandato un link di conferma via mail. Cliccalo e il posto è tuo — non ti riscriviamo finché non c'è qualcosa che vale la pena aprire.",
-    "closedNotice": "Stiamo completando l'iscrizione sicura e la conferma via e-mail. Al momento non accettiamo indirizzi.",
+    "doneTitle": "Controlla la posta.",
+    "doneBody": "Il link di conferma arriva se questo indirizzo è nuovo nella lista. Se non arriva nulla, potrebbe essere già iscritto o disiscritto.",
+    "closedNotice": "Al momento la lista d’attesa della beta è chiusa.",
     "privacyLink": "Privacy",
-    "consentSummary": "Ti invieremo un’email sul lancio di ConPaws. Puoi annullare l’iscrizione in qualsiasi momento."
+    "consentSummary": "Ti invieremo un’email sul lancio di ConPaws. Puoi annullare l’iscrizione in qualsiasi momento.",
+    "badgeHint": "Il badge si compila mentre scrivi"
   },
   "confirmed": {
     "title": "Sei in lista",
@@ -222,10 +238,10 @@
     "cards": [
       {
         "title": "Ora non devi fare nulla",
-        "body": "Il tuo posto è tenuto. Non ti scriveremo più finché la beta non sarà davvero aperta."
+        "body": "Il tuo posto è tenuto. Ti avviseremo via email quando aprirà la beta. Fino ad allora ti scriveremo solo di rado."
       },
       {
-        "title": "Una mail, poi un invito",
+        "title": "L’email con il tuo invito",
         "body": "Quando partiranno i test su TestFlight e Play, riceverai il link — iOS e Android insieme."
       },
       {
@@ -258,12 +274,34 @@
     ]
   },
   "hero": {
-    "eyebrow": "Il tuo compagno alle convention furry",
-    "title": "Il programma della tua con.",
-    "titleAccent": "Pronto anche offline.",
-    "body": "Trova la tua convention o importane il programma. Metti una stella agli incontri che ti interessano, lascia spazio per gironzolare e conserva il tuo piano anche quando il Wi-Fi della con ti abbandona.",
-    "secondary": "Dai un’occhiata",
-    "platforms": "In sviluppo · iOS e Android"
+    "sample": "Programma di esempio",
+    "hint": "Tocca una stella",
+    "title": "Il tuo weekend alla con furry,",
+    "titleAccent": "tutto in tasca.",
+    "body": "Segna gli eventi con una stella e imposta i promemoria. Il tuo programma funziona offline, senza account.",
+    "secondary": "Anteprima dell’app",
+    "platforms": "In sviluppo · iOS e Android",
+    "now": "Adesso"
+  },
+  "pocket": {
+    "title": "Fatta per il telefono, come si deve",
+    "blurb": "Controlla cosa c’è dopo mentre sei in fila.",
+    "items": [
+      {
+        "title": "In tasca",
+        "body": "Vedi il tuo prossimo evento con un widget nella schermata Home, su iPhone o Android."
+      },
+      {
+        "title": "Sulla schermata di blocco",
+        "body": "Su iPhone, segui il conto alla rovescia per il tuo prossimo panel senza sbloccare lo schermo."
+      },
+      {
+        "title": "Sul tuo Apple Watch",
+        "body": "Controlla orario e sala del tuo prossimo panel direttamente al polso."
+      }
+    ],
+    "lockAlt": "Schermata di blocco di iPhone con il conto alla rovescia per un panel seguito",
+    "watchAlt": "Apple Watch con il prossimo panel, l’orario di inizio e la sala"
   },
   "showcase": {
     "label": "Anteprime delle schermate dell’app",
@@ -271,8 +309,28 @@
     "browseTitle": "Programma",
     "browseDescription": "Esplora il programma completo della convention.",
     "planTitle": "Il mio piano",
-    "planDescription": "Ritrova gli incontri che hai scelto in Il mio piano.",
+    "planDescription": "Ritrova in un unico posto gli eventi che hai scelto.",
     "remindersTitle": "Promemoria",
     "remindersDescription": "Scegli un promemoria predefinito o impostane uno per ogni evento."
+  },
+  "improving": {
+    "title": "Ancora in sviluppo",
+    "body": "Alla beta si accede dalla lista d’attesa. Mappe, un Dealers Den e ConPaws+ non sono ancora nell’app.",
+    "link": "Leggi le novità"
+  },
+  "catalog": {
+    "indexTitle": "Programmi pubblicati",
+    "indexBody": "Queste sono le convention già pubblicate. Stelle e promemoria restano nell’app.",
+    "empty": "Qui non ci sono ancora programmi. Nell’app potrai anche importare un link di Sched o un file .ics.",
+    "unavailable": "Il programma non si è caricato. Riprova tra un minuto.",
+    "openApp": "Apri nell’app",
+    "onThisPage": "Questa pagina è il programma. Se l’app è installata, il pulsante apre la stessa convention lì.",
+    "timesNote": "Gli orari sono nell’ora locale della convention.",
+    "cancelled": "Annullato",
+    "noSessions": "La scheda è pubblica. Il programma non c’è ancora.",
+    "providedStaff": "Fornito dallo staff di ConPaws",
+    "providedOrganizer": "Inserito dagli organizzatori della convention",
+    "back": "Tutti i programmi",
+    "officialSite": "Sito ufficiale"
   }
 }

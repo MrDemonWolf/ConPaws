@@ -3,14 +3,15 @@ import createMDX from "@next/mdx";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import "@conpaws/env/web";
 import type { NextConfig } from "next";
+import { LOCALE_CODES } from "./src/i18n/config";
 import { securityHeaders } from "./src/lib/csp";
+import { releaseSha } from "./src/lib/release-sha";
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
   reactCompiler: true,
   pageExtensions: ["ts", "tsx", "mdx"],
-  // Next 16.2.12 has an image-optimizer SSRF advisory; keep it disabled until
-  // the pinned Next/OpenNext pair can be upgraded safely.
+  // Serve bundled images directly on the Worker.
   images: { unoptimized: true },
 
   // Enables `app/global-not-found.tsx`, which is the only way this site can
@@ -20,13 +21,16 @@ const nextConfig: NextConfig = {
   // shell: no stylesheet, no fonts, no lang. `global-not-found.tsx` renders
   // its own <html> instead, the way global-error.tsx already does.
   //
-  // Experimental in 16.2.12, and load-bearing: removing this flag does not
+  // Removing this experimental flag does not
   // fail the build, it silently reverts the 404 to unstyled markup.
   experimental: {
     globalNotFound: true,
   },
   env: {
-    CONPAWS_RELEASE_SHA: process.env.GITHUB_SHA ?? "local",
+    // Baked at build time. CI leaves this unset and the stamp is GITHUB_SHA,
+    // which matches that checkout. A rollback sets CONPAWS_RELEASE_SHA from
+    // the checked-out ancestor before this file runs.
+    CONPAWS_RELEASE_SHA: releaseSha(process.env),
   },
 
   async headers() {
@@ -79,7 +83,41 @@ const nextConfig: NextConfig = {
         destination: "https://conpaws.com/:path+",
         permanent: true,
       },
+      { source: "/design-system", destination: "/brand", permanent: true },
+      // English has no prefix. The query stays, so campaign links keep counting.
+      { source: "/en", destination: "/", permanent: true },
+      // The guide and its four role pages are one homepage section now.
+      ...["", "/:locale"].flatMap((prefix) => [
+        ...["/how", "/how/goers"].map((path) => ({
+          source: `${prefix}${path}`,
+          destination: `${prefix || "/"}#how`,
+          permanent: true,
+        })),
+        {
+          source: `${prefix}/how/:role(runners|publishers|admins)`,
+          destination: `${prefix || "/"}#organizers`,
+          permanent: true,
+        },
+      ]),
     ];
+  },
+
+  // An address like /nope would otherwise reach app/[locale]/page.tsx, which
+  // reads the query string and so renders per request. Next answers a
+  // notFound() there with a bare shell: no stylesheet and no lang until
+  // JavaScript runs. Send every single segment that is not a page or a
+  // language to the styled 404 instead. Real pages and files match first.
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [
+        {
+          source: `/:page((?!(?:${LOCALE_CODES.join("|")})$)[^/]+)`,
+          destination: "/404",
+        },
+      ],
+      fallback: [],
+    };
   },
 
   // Pin the workspace root. Without this, Turbopack scans upward, finds the

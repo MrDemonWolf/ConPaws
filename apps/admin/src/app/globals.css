@@ -1,14 +1,16 @@
 @import "@conpaws/ui/globals.css";
 
 @theme inline {
-  --font-display: var(--font-montserrat);
-  --font-sans: var(--font-roboto);
+  --font-display: var(--font-montserrat), Arial, sans-serif;
+  --font-sans: var(--font-roboto), Arial, sans-serif;
   --font-mono: var(--font-roboto-mono);
 }
 
 :root {
   color-scheme: light;
-  --admin-header-height: calc(4rem + env(safe-area-inset-top) + 1px);
+  --admin-header-height: calc(65px + env(safe-area-inset-top));
+  /* Room for two rows of the bottom navigation at 200% text. */
+  --admin-nav-space: calc(144px + env(safe-area-inset-bottom));
   --background: #f5f7fb;
   --foreground: #091533;
   --card: #ffffff;
@@ -18,63 +20,65 @@
   --secondary: #eef2f7;
   --secondary-foreground: #091533;
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
+  --muted-foreground: #52647d;
   --accent: #eaf7fc;
   --accent-foreground: #091533;
   --border: #dce3ec;
   --input: #7d8ba0; /* form-control borders need 3:1 (WCAG 1.4.11) on white and on --background */
-  --ring: #0faced;
   --radius: 0.75rem;
-}
 
-html {
-  color-scheme: light;
-}
-
-body {
-  min-width: 320px;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--font-roboto), Arial, sans-serif;
-  font-feature-settings: "tnum" 1;
-}
-
-.admin-header {
-  padding-top: env(safe-area-inset-top);
-}
-
-.admin-main {
-  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
-}
-
-.admin-mobile-nav {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-}
-
-@media (width >= 64rem) {
-  .admin-main {
-    padding-bottom: 2.5rem;
+  /* The bottom navigation is gone at this width. */
+  @variant lg {
+    --admin-nav-space: 1rem;
   }
 }
 
-.admin-section-nav {
-  top: var(--admin-header-height);
+/* An extra mark on the current item for stronger contrast. */
+@custom-variant strong-contrast {
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @slot;
+  }
 }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-montserrat), Arial, sans-serif;
+/* Phones on their side, and pages zoomed until little height is left. */
+@custom-variant short {
+  @media (height < 32rem) {
+    @slot;
+  }
 }
 
+@layer base {
+  html {
+    scroll-padding-top: calc(var(--admin-header-height) + 1rem);
+    scroll-padding-bottom: var(--admin-nav-space);
+
+    @variant short {
+      scroll-padding-top: 1rem;
+    }
+  }
+
+  body {
+    overflow-wrap: anywhere;
+    font-feature-settings: "tnum" 1;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+  }
+
+  ::selection {
+    color: #091533;
+    background: #9be7fa;
+  }
+}
+
+/* Unlayered on purpose: it must beat the controls' own text-base, or phones
+   zoom in on a field when the browser's font size is set below 16px. */
 input,
 select,
 textarea {
-  font-size: 16px;
-}
-
-::selection {
-  color: #091533;
-  background: #9be7fa;
+  font-size: max(16px, 1rem);
 }

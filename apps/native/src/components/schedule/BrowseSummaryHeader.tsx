@@ -22,12 +22,14 @@ export function BrowseSummaryHeader({
   return (
     <View className="gap-1 px-4 pt-4 pb-1">
       <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <Text variant="h3" className="shrink">
+        <Text variant="headline" className="shrink">
           {heading}
         </Text>
-        <Text variant="caption" className="tabular-nums">
-          {totalLabel ? `${countLabel} · ${totalLabel}` : countLabel}
-        </Text>
+        {countLabel ? (
+          <Text variant="caption" className="tabular-nums">
+            {totalLabel ? `${countLabel} · ${totalLabel}` : countLabel}
+          </Text>
+        ) : null}
       </View>
       <View className="flex-row flex-wrap items-center gap-x-2">
         <Text variant="caption">{hint.text}</Text>

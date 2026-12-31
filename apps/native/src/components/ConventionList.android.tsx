@@ -21,9 +21,7 @@ export function ConventionList<T extends { id: string }>({
   onOpen,
   onAction,
 }: ConventionListProps<T>) {
-  // Zero on a phone in portrait; the readable column on a wide window, and
-  // the side navigation bar or cutout on a phone in landscape.
-  const { listPadding } = useContentWidth();
+  const { columnPadding } = useContentWidth();
   return (
     <FlatList
       className="flex-1 bg-background"
@@ -32,7 +30,7 @@ export function ConventionList<T extends { id: string }>({
       data={data}
       keyExtractor={(item) => item.id}
       contentContainerStyle={{
-        paddingHorizontal: 16 + listPadding.paddingHorizontal,
+        ...columnPadding,
         paddingBottom: 24,
       }}
       ListEmptyComponent={
@@ -47,7 +45,7 @@ export function ConventionList<T extends { id: string }>({
       ListFooterComponent={
         archiveExpanded && archivedData.length > 0 ? (
           <View className="mt-2 border-t border-border">
-            <Text variant="label" className="px-1 py-3">
+            <Text variant="headline" className="px-1 py-3">
               {archiveLabel}
             </Text>
             <View className="border-t border-border">

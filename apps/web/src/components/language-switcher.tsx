@@ -1,114 +1,74 @@
+import { cn } from "@conpaws/ui/lib/utils";
+import { Globe } from "lucide-react";
+import type { CSSProperties } from "react";
 import { LOCALES, type Locale } from "@/i18n/config";
 import { localeHref, publishedLocales } from "@/i18n/routing";
+import {
+  menuPanel,
+  menuRow,
+  menuRowCurrent,
+  menuRowIdle,
+  menuTrigger,
+} from "@/lib/header-menu";
 
 /**
- * Language picker.
- *
- * A `<details>` rather than a `<select>` so it needs no JavaScript to open:
- * the site is statically rendered and this is the one control a visitor might
- * reach for before anything has hydrated — someone who cannot read the current
- * language is exactly the person who should not have to wait for a bundle.
- *
- * The conventions this follows, because a language menu that invents its own
- * are worse than useless to someone who cannot read the page around it:
- *
- *   - A globe, which is the one symbol that means "language" without words.
- *   - Every option written in its own language. A list that says "German" and
- *     "Japanese" in English is no help to the people trying to leave English.
- *   - The current language named on the button and marked in the list.
- *   - That name written in full, wrapping when the header is narrow and never
- *     truncated: an ellipsis would hide the current language from exactly the
- *     person who cannot read the page around it.
- *   - `hreflang` on every option, so the link says what it leads to.
- *   - Closes on Escape and on a click outside.
- *
- * The last one and the remembering of a choice are not in this file: they need
- * event listeners, and this component deliberately does not hydrate. They live
- * in the inline script in `locale-detect.tsx`, which finds this menu by
- * `data-lang-menu` and each option by `data-locale`. Renaming either attribute
- * here silently disables both.
+ * Keep the globe and native language names usable before hydration and
+ * without JavaScript. LocaleDetect uses data-lang-menu and data-locale for
+ * dismissal and recording the visitor's explicit choice.
  */
 export function LanguageSwitcher({
   current,
   label,
-  presentation = "default",
+  path = "",
 }: {
   current: Locale;
   label: string;
-  presentation?: "default" | "inline";
+  /** Stay on this path when the visitor changes language. Empty means home. */
+  path?: string;
 }) {
-  const active = LOCALES.find((l) => l.code === current) ?? LOCALES[0];
+  const active =
+    LOCALES.find((locale) => locale.code === current) ?? LOCALES[0];
+  const title = `${label}: ${active.nativeName}`;
+  // A configured locale without a published catalog has no route.
   const published = new Set(publishedLocales());
-  const menuLocales = LOCALES.filter((l) => published.has(l.code));
-  const inline = presentation === "inline";
+  const shown = LOCALES.filter(({ code }) => published.has(code));
 
   return (
-    <details className="group relative min-w-0 max-w-full" data-lang-menu>
-      <summary
-        className={
-          inline
-            ? "flex min-h-11 w-full cursor-pointer list-none items-center gap-3 rounded-lg py-2 text-base text-foreground [&::-webkit-details-marker]:hidden"
-            : "flex min-h-11 min-w-0 max-w-full cursor-pointer list-none items-center gap-2 rounded-full border border-border px-3 font-tech text-[11px] text-muted-foreground uppercase tracking-[0.16em] transition hover:text-primary [&::-webkit-details-marker]:hidden"
-        }
-      >
-        <span className="sr-only">
-          {label}: {active.nativeName}
-        </span>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          className="h-[15px] w-[15px] shrink-0 text-primary"
-        >
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18" />
-          {/* The two meridians that make a bare circle read as a globe. */}
-          <path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18" />
-        </svg>
-        <span
-          aria-hidden="true"
-          className="min-w-0 flex-1 [overflow-wrap:anywhere]"
-        >
-          {inline ? `${label}: ${active.nativeName}` : active.nativeName}
-        </span>
-        <span
-          aria-hidden="true"
-          className="shrink-0 text-primary transition group-open:rotate-180"
-        >
-          ▾
-        </span>
+    <details data-lang-menu className="flex items-center">
+      <summary className={menuTrigger} aria-label={title} title={title}>
+        <Globe aria-hidden="true" className="size-[20px]" />
       </summary>
-      {/* Local layer within the header; the open header uses the menu layer. */}
       <nav
         aria-label={label}
-        className={
-          inline
-            ? "mt-2 max-h-[40dvh] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-2"
-            : "absolute right-0 z-10 mt-2 max-h-[min(60dvh,calc(100dvh-var(--site-header-height,96px)-2rem))] w-[min(256px,calc(100vw-48px))] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-2 shadow-[0_16px_48px_-16px_rgb(0_0_0/0.65)]"
-        }
+        className={cn(
+          menuPanel,
+          // A gap on every side, so the current language and the one under the
+          // pointer never merge into a single bar.
+          "grid w-[min(320px,calc(100%-2*var(--site-gutter)))] gap-x-[8px] gap-y-[4px] overflow-y-auto overscroll-contain p-[12px] [box-shadow:0_16px_48px_-16px_rgb(0_0_0/50%)]",
+          "max-h-[min(65dvh,calc(100dvh-var(--site-header-height,96px)-24px-env(safe-area-inset-bottom)))] noscript:max-h-(--list-height)",
+          // A shade at the bottom edge until the last language is in view,
+          // because phones hide the scrollbar.
+          "[background:linear-gradient(transparent,var(--popover)_70%)_bottom/100%_32px_no-repeat_local,linear-gradient(transparent,color-mix(in_srgb,var(--foreground)_22%,transparent))_bottom/100%_12px_no-repeat_scroll,var(--popover)]",
+          "@min-[64em]/site-header:w-[min(44rem,calc(100%-2*var(--site-gutter)))] @min-[64em]/site-header:auto-cols-[1fr] @min-[64em]/site-header:grid-flow-col @min-[64em]/site-header:grid-rows-[repeat(var(--rows),auto)]",
+        )}
+        // Three columns on a wide header, read from top to bottom.
+        style={{ "--rows": Math.ceil(shown.length / 3) } as CSSProperties}
       >
-        {/* `publishedLocales()`, not LOCALES: `[locale]/page.tsx` sets
-            `dynamicParams = false`, so a locale listed in config without a
-            catalog is a hard 404 -- reached from the site's own menu, by
-            exactly the visitor who cannot read the page they land on. This
-            works today only because all 23 catalogs happen to exist. */}
-        {menuLocales.map((locale) => (
+        {shown.map(({ code, nativeName }) => (
           <a
-            key={locale.code}
-            href={localeHref(locale.code)}
-            hrefLang={locale.code}
-            lang={locale.code}
-            data-locale={locale.code}
-            aria-current={locale.code === current ? "true" : undefined}
-            className={`flex min-h-11 min-w-0 items-center rounded-xl px-3 py-2 text-base [overflow-wrap:anywhere] transition hover:bg-primary/5 hover:text-primary ${
-              locale.code === current
-                ? "bg-primary/10 font-medium text-primary"
-                : "text-muted-foreground"
-            }`}
+            key={code}
+            className={cn(
+              menuRow,
+              "gap-[8px] wrap-anywhere",
+              code === current ? menuRowCurrent : menuRowIdle,
+            )}
+            href={localeHref(code, path)}
+            hrefLang={code}
+            lang={code}
+            data-locale={code}
+            aria-current={code === current ? "true" : undefined}
           >
-            {locale.nativeName}
+            {nativeName}
           </a>
         ))}
       </nav>
