@@ -49,16 +49,97 @@
 2. **Star the panels you want.** Browse by day and hour, then open My plan.
 3. **Set a reminder** and head to the floor.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/app-preview/browse-dark.webp">
-    <img src="apps/web/public/app-preview/browse.webp" width="29%" alt="Browse shows Tuesday's convention schedule with a filled star beside Fursuit Care 101.">
-  </picture>
-</p>
-
 ConPaws isn't affiliated with Sched or any convention. Not in the app yet:
 accounts, cloud sync, venue maps, Dealers Den listings and the paid ConPaws+
 tier.
+
+## Screenshots
+
+Every picture is a real capture from a development build, showing a fictional
+convention.
+
+### iPhone
+
+<p align="center">
+  <img src=".github/readme/iphone-browse.webp" width="30%" align="middle" alt="Browse lists Friday's panels by start time with a star on each row. Fursuit Care 101 and Character Art 101 are saved.">
+  <img src=".github/readme/iphone-my-plan.webp" width="30%" align="middle" alt="My plan for Friday, January 1 shows six saved panels, a back-to-back marker and the free time between them.">
+  <img src=".github/readme/iphone-now.webp" width="30%" align="middle" alt="Now shows Neon Paw Dance up next at 9:45 PM on the Main Stage, 21 minutes away, with a reminder set.">
+</p>
+<p align="center"><sub>Browse, My plan and Now</sub></p>
+
+### Live Activity and Dynamic Island
+
+Track a panel and its countdown stays in view without opening the app.
+
+<p align="center">
+  <img src=".github/readme/iphone-live-activity.webp" width="36%" align="middle" alt="iPhone Lock Screen with a Live Activity: Neon Paw Dance on the Main Stage starts in 28 minutes, with a Stop button.">
+  <img src=".github/readme/iphone-lock-reminder.webp" width="36%" align="middle" alt="iPhone Lock Screen with a ConPaws reminder: Neon Paw Dance starts in 15 minutes on the Main Stage.">
+</p>
+<p align="center"><sub>Live Activity, and the reminder when it is time to go</sub></p>
+
+<p align="center">
+  <img src=".github/readme/iphone-dynamic-island.webp" width="60%" align="middle" alt="Expanded Dynamic Island showing Neon Paw Dance, 9:30 PM to 11:30 PM on the Main Stage, starting in 16 minutes and 55 seconds.">
+</p>
+<p align="center"><sub>Dynamic Island, expanded</sub></p>
+
+### Widgets
+
+Small, medium and large on the Home Screen, plus two sizes for the Lock Screen.
+
+<p align="center">
+  <img src=".github/readme/iphone-widgets.webp" width="44%" align="middle" alt="Medium and small ConPaws widgets on an iPhone Home Screen, both showing Neon Paw Dance up next at 9:30 PM on the Main Stage.">
+  <img src=".github/readme/iphone-widget-large.webp" width="31%" align="middle" alt="Medium and large ConPaws widgets. The large one lists Neon Paw Dance next, then three saved panels on Friday.">
+</p>
+<p align="center"><sub>Home Screen: small, medium and large, with the compact Dynamic Island above</sub></p>
+
+<p align="center">
+  <img src=".github/readme/iphone-lock-widgets.webp" width="44%" align="middle" alt="iPhone Lock Screen widgets under the clock: Neon Paw Dance up next at 9:45 PM on the Main Stage, and a round one showing 9:45 PM.">
+</p>
+<p align="center"><sub>Lock Screen</sub></p>
+
+### Apple Watch
+
+The Watch app counts down to your next saved panel and names the room.
+
+<p align="center">
+  <img src=".github/readme/watch-next-panel.webp" width="26%" align="middle" alt="Apple Watch showing Neon Paw Dance starts in 28 minutes on the Main Stage at 9:30 PM, with a reminder 15 minutes before.">
+  <img src=".github/readme/watch-now.webp" width="26%" align="middle" alt="Apple Watch showing Fursuit Care 101 next, tomorrow at 9:00 AM in Workshop A, with Neon Paw Dance happening now below it.">
+</p>
+<p align="center"><sub>Next panel, and the panel happening now</sub></p>
+
+### iPad
+
+<p align="center">
+  <img src=".github/readme/ipad-my-plan.webp" width="45%" align="middle" alt="iPad showing My plan for Friday, January 1 with six saved panels and the free time between them.">
+  <img src=".github/readme/ipad-browse.webp" width="45%" align="middle" alt="iPad showing Browse for Friday with hour filters and a star on each panel row.">
+</p>
+<p align="center"><sub>My plan and Browse</sub></p>
+
+### Android
+
+<p align="center">
+  <img src=".github/readme/android-my-plan.webp" width="30%" align="middle" alt="Android showing My plan for Friday, January 1 with saved panels, a back-to-back marker and free time.">
+  <img src=".github/readme/android-widget.webp" width="44%" align="middle" alt="Android home screen widget for ConPaws Con: Neon Paw Dance up next at 11:15 PM on the Main Stage, then Fursuit Care 101 on Friday at 9:00 AM.">
+</p>
+<p align="center"><sub>My plan and the home screen widget</sub></p>
+
+<details>
+<summary>More screens: panel details, reminders, import and settings</summary>
+<br>
+
+<p align="center">
+  <img src=".github/readme/iphone-event-details.webp" width="36%" align="middle" alt="Panel sheet for Neon Paw Dance with its time, room, reminder, and buttons to remove it from the plan or track it.">
+  <img src=".github/readme/iphone-reminder.webp" width="36%" align="middle" alt="Reminder choices from No reminder to 1 hour before, with 15 minutes before selected.">
+</p>
+<p align="center"><sub>Panel details and reminder choices</sub></p>
+
+<p align="center">
+  <img src=".github/readme/iphone-import.webp" width="36%" align="middle" alt="Import Schedule with a button to choose an .ics file and a field for a Sched, .ics or webcal link.">
+  <img src=".github/readme/iphone-settings.webp" width="36%" align="middle" alt="Settings with theme, haptic feedback, language, time format, notification permission and default reminder.">
+</p>
+<p align="center"><sub>Schedule import and Settings</sub></p>
+
+</details>
 
 ## Local development
 
