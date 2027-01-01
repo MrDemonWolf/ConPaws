@@ -21,11 +21,11 @@
     "@conpaws/ui": "workspace:*",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
-    "@next/mdx": "16.4.6",
+    "@next/mdx": "16.5.3",
     "babel-plugin-react-compiler": "^1.0.0",
     "class-variance-authority": "^0.7.1",
     "drizzle-orm": "^0.45.4",
-    "lucide-react": "^1.83.0",
+    "lucide-react": "^1.96.0",
     "next": "16.4.6",
     "next-themes": "^0.4.6",
     "react": "19.3.0",
@@ -34,21 +34,21 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261128.1",
+    "@cloudflare/workers-types": "^5.20261225.1",
     "@conpaws/config": "workspace:*",
     "@conpaws/infra": "workspace:*",
     "@opennextjs/cloudflare": "1.20.19",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/mdx": "^2.0.14",
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "drizzle-kit": "^0.31.11",
     "esbuild": "0.28.2",
-    "playwright-core": "^1.65.1",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "~7.0.2",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.2",
-    "wrangler": "4.169.0"
+    "wrangler": "4.177.0"
   }
 }
