@@ -32,7 +32,7 @@
     "@date-fns/tz": "^1.5.0",
     "@expo/material-symbols": "^0.1.1",
     "@expo/ui": "~58.2.1",
-    "@formatjs/intl-datetimeformat": "^8.2.2",
+    "@formatjs/intl-datetimeformat": "^9.0.1",
     "@formatjs/intl-getcanonicallocales": "^3.4.2",
     "@formatjs/intl-locale": "^5.5.2",
     "@formatjs/intl-pluralrules": "^7.1.2",
