@@ -7,7 +7,6 @@ import Script from "next/script";
 import { useEffect, useId, useRef, useState } from "react";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
 import type { Messages } from "@/i18n";
-import en from "@/i18n/messages/en.json";
 import { actionButton } from "@/lib/action-button";
 import { CONSENT_COPY } from "../lib/consent";
 import {
@@ -413,8 +412,7 @@ export function Waitlist({
               ) : (
                 messages.closedNotice
               )}
-              {acceptingSignups &&
-              messages.consentSummary !== en.waitlist.consentSummary ? (
+              {acceptingSignups && messages.consentSummary ? (
                 <span> {messages.consentSummary}</span>
               ) : null}{" "}
               <a

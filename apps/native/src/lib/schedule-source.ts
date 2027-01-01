@@ -5,6 +5,29 @@ import type {
 import { ecpUidForExportUid } from "@/lib/ecp-feed";
 import type { ParsedEvent, ParseResult } from "@/lib/ical-parser";
 
+/** Compare the same identities in the refresh summary and the database write. */
+export function skippedEventProtection(
+  events: ParseResult["skippedEvents"] = [],
+) {
+  const uids = new Set<string>();
+  let unknownUid = false;
+  for (const { uid, previousUid } of events) {
+    if (uid === null) unknownUid = true;
+    else uids.add(uid);
+    if (previousUid) uids.add(previousUid);
+  }
+  function matches(sourceUid: string) {
+    if (!uids.size) return false;
+    if (uids.has(sourceUid)) return true;
+    // Stored occurrences append a recurrence ID to the feed UID.
+    const separator = sourceUid.lastIndexOf("|");
+    if (separator >= 0 && uids.has(sourceUid.slice(0, separator))) return true;
+    const normalized = ecpUidForExportUid(sourceUid);
+    return normalized !== null && uids.has(normalized);
+  }
+  return { unknownUid, matches };
+}
+
 /**
  * The two mechanical translations from "what the parser produced" to "what the
  * repository reconciles against".

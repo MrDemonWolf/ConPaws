@@ -41,7 +41,6 @@ const EDGE_CACHE = "public, max-age=3600";
  * Read the catalog on each request. The Worker's incremental cache is the
  * read-only copy made at build time, so a prerendered sitemap or a cached
  * fetch would list the conventions of the last deploy until the next one.
- * `force-dynamic` alone does not override the `revalidate` on that fetch.
  */
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";

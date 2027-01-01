@@ -31,7 +31,10 @@ describe("published convention data", () => {
     );
     expect(calls[0]?.sql).toContain("r.index_json");
     expect(calls[0]?.sql).toContain(
-      "CASE WHEN r.index_json IS NULL THEN r.snapshot_json END",
+      "CASE WHEN json_valid(r.index_json) THEN NULL",
+    );
+    expect(calls[0]?.sql).toContain(
+      "WHEN json_valid(r.snapshot_json) THEN r.snapshot_json END AS snapshot_json",
     );
     expect(calls[0]?.sql).not.toContain("c.official_url");
   });
@@ -53,16 +56,18 @@ describe("published convention data", () => {
   });
 
   it("validates a full program without constructing a formatter per event", () => {
-    const sessions = Array.from({ length: 100 }, (_, index) => ({
+    const sessions = Array.from({ length: 600 }, (_, index) => ({
       ...snapshot.sessions[0],
       id: `event-${index}`,
+      description: "x".repeat(1000),
     }));
     const formatter = vi.spyOn(Intl, "DateTimeFormat");
     try {
       const result = parsePublicSnapshot(
         JSON.stringify({ ...snapshot, sessions }),
       );
-      expect(result.sessions).toHaveLength(100);
+      expect(result.sessions).toHaveLength(600);
+      expect(result.sessions[599]).not.toHaveProperty("privateStaffNote");
       expect(formatter.mock.calls.length).toBeLessThanOrEqual(2);
     } finally {
       formatter.mockRestore();
@@ -142,10 +147,11 @@ describe("published convention data", () => {
         ["demo-con", JSON.stringify(snapshot)],
         ["incomplete", "{"],
       ] as const) {
+        const id = slug === snapshot.slug ? snapshot.id : slug;
         catalog.exec(
           `INSERT INTO conventions (id, slug, name, city, country, starts_on, ends_on, timezone, official_url, status, published_slug, published_revision, created_by, updated_by, created_at, updated_at)
            VALUES (?, ?, 'Demo', 'Demo City', 'US', '2030-10-12', '2030-10-14', 'UTC', 'https://example.test', 'published', ?, 2, 'fixture', 'fixture', 0, 0)`,
-          slug,
+          id,
           slug,
           slug,
         );
@@ -153,7 +159,7 @@ describe("published convention data", () => {
           `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, index_json, summary, actor_email)
            VALUES (?, ?, 2, ?, ?, 'Fixture', 'fixture')`,
           slug,
-          slug,
+          id,
           snapshotJson,
           slug === "demo-con"
             ? JSON.stringify(
@@ -167,6 +173,12 @@ describe("published convention data", () => {
       }
       const result = await listPublishedSnapshots(catalog.database);
       expect(result.map((edition) => edition.slug)).toEqual(["demo-con"]);
+      catalog.exec(
+        "UPDATE conventions SET status = 'archived' WHERE id = 'demo-id'",
+      );
+      await expect(listPublishedSnapshots(catalog.database)).rejects.toThrow(
+        "unreadable",
+      );
     } finally {
       catalog.sqlite.close();
     }
@@ -238,21 +250,125 @@ describe("published convention data", () => {
     }
   });
 
-  it("falls back to a snapshot when the index row is NULL", async () => {
-    const catalog = createTestCatalog();
-    try {
-      catalog.exec(`INSERT INTO conventions (id, slug, name, city, country, starts_on, ends_on, timezone, official_url, status, published_slug, published_revision, created_by, updated_by, created_at, updated_at)
+  it.each([null, "{"])(
+    "falls back to a snapshot for index %j",
+    async (index) => {
+      const catalog = createTestCatalog();
+      try {
+        catalog.exec(`INSERT INTO conventions (id, slug, name, city, country, starts_on, ends_on, timezone, official_url, status, published_slug, published_revision, created_by, updated_by, created_at, updated_at)
         VALUES ('demo-id', 'demo-con', 'Demo', 'City', 'US', '2030-10-12', '2030-10-14', 'UTC', 'https://example.test', 'published', 'demo-con', 2, 'fixture', 'fixture', 0, 0)`);
-      catalog.exec(
-        `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, summary, actor_email) VALUES ('demo-id-2', 'demo-id', 2, ?, 'Fixture', 'fixture')`,
-        JSON.stringify(snapshot),
-      );
-      const result = await listPublishedSnapshots(catalog.database);
-      expect(result).toMatchObject([{ id: "demo-id", sessionCount: 1 }]);
+        catalog.exec(
+          `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, index_json, summary, actor_email) VALUES ('demo-id-2', 'demo-id', 2, ?, ?, 'Fixture', 'fixture')`,
+          JSON.stringify(snapshot),
+          index,
+        );
+        const result = await listPublishedSnapshots(catalog.database);
+        expect(result).toMatchObject([{ id: "demo-id", sessionCount: 1 }]);
+        expect(
+          await getPublishedSnapshot(catalog.database, "demo-con"),
+        ).toMatchObject({
+          id: "demo-id",
+          slug: "demo-con",
+          revision: 2,
+        });
+      } finally {
+        catalog.sqlite.close();
+      }
+    },
+  );
+
+  it.each([{ id: "other-id" }, { revision: 1 }, { slug: "previous-slug" }])(
+    "rejects a published row with mismatched identity %j on every read",
+    async (change) => {
+      const catalog = createTestCatalog();
+      try {
+        catalog.exec(`INSERT INTO conventions (id, slug, name, city, country, starts_on, ends_on, timezone, official_url, status, published_slug, published_revision, created_by, updated_by, created_at, updated_at)
+        VALUES ('demo-id', 'draft-slug', 'Demo', 'City', 'US', '2030-10-12', '2030-10-14', 'UTC', 'https://example.test', 'published', 'demo-con', 2, 'fixture', 'fixture', 0, 0)`);
+        const { sessions, ...metadata } = { ...snapshot, ...change };
+        catalog.exec(
+          `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, index_json, summary, actor_email) VALUES ('demo-id-2', 'demo-id', 2, ?, ?, 'Fixture', 'fixture')`,
+          JSON.stringify({ ...metadata, sessions }),
+          JSON.stringify({ ...metadata, sessionCount: sessions.length }),
+        );
+        await expect(listPublishedSnapshots(catalog.database)).rejects.toThrow(
+          "unreadable",
+        );
+        expect
+          .soft(await getPublishedSnapshot(catalog.database, "demo-con"))
+          .toBeNull();
+        expect
+          .soft(
+            await getPublishedRevisionSnapshot(catalog.database, "demo-id", 2),
+          )
+          .toBeNull();
+      } finally {
+        catalog.sqlite.close();
+      }
+    },
+  );
+
+  it.each([
+    { scheduleStatus: "not-released" },
+    { sessions: [] },
+    { sessions: [snapshot.sessions[0], snapshot.sessions[0]] },
+    { sessions: [{ ...snapshot.sessions[0], endsAt: "2030-10-12T09:00" }] },
+    { sessions: [{ ...snapshot.sessions[0], endsAt: "2030-10-15T00:00" }] },
+    { sessions: [{ ...snapshot.sessions[0], startsAt: "2030-10-11T23:00" }] },
+  ])("rejects inconsistent schedule data (case %#)", (change) => {
+    expect(() =>
+      parsePublicSnapshot(JSON.stringify({ ...snapshot, ...change })),
+    ).toThrow("public schema");
+  });
+
+  it("keeps a withdrawn schedule with no sessions and rejects contradictory index counts", async () => {
+    const withdrawn = {
+      ...snapshot,
+      scheduleStatus: "not-released",
+      sessions: [],
+    };
+    expect(parsePublicSnapshot(JSON.stringify(withdrawn)).sessions).toEqual([]);
+    const { database } = fakeD1([
+      { snapshot_json: JSON.stringify(withdrawn) },
+      {
+        snapshot_json: JSON.stringify(snapshot),
+        index_json: JSON.stringify({ ...snapshot, sessionCount: 0 }),
+      },
+    ]);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(await listPublishedSnapshots(database)).toMatchObject([
+        { scheduleStatus: "not-released", sessionCount: 0 },
+      ]);
     } finally {
-      catalog.sqlite.close();
+      errors.mockRestore();
     }
   });
+
+  it.each([
+    ["", "https://organizer.example", "https://organizer.example"],
+    [undefined, "file:///fixture", ""],
+    ["file:///fixture", "", ""],
+    ["https://fixture@organizer.example", "", ""],
+  ])(
+    "checks both stored organizer URLs (case %#)",
+    async (officialUrl, source_url, expected) => {
+      const row = {
+        snapshot_json: JSON.stringify({ ...snapshot, officialUrl }),
+        source_url,
+      };
+      const { database } = fakeD1([row], row);
+      const [listed] = await listPublishedSnapshots(database);
+      const detail = await getPublishedSnapshot(database, snapshot.slug);
+      const revision = await getPublishedRevisionSnapshot(
+        database,
+        snapshot.id,
+        snapshot.revision,
+      );
+      for (const entry of [listed, detail, revision]) {
+        expect(entry?.officialUrl).toBe(expected);
+      }
+    },
+  );
 
   it("treats a stored snapshot the app would reject as missing", async () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});

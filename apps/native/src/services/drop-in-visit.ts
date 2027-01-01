@@ -1,3 +1,4 @@
+import * as conventionsRepo from "@/db/repositories/conventions";
 import * as eventsRepo from "@/db/repositories/events";
 import type { ConventionEvent } from "@/db/schema";
 import { plannedEvent, validateDropInVisit } from "@/lib/drop-in-visit";
@@ -114,15 +115,17 @@ export function removeDropInVisit(
   });
 }
 
-async function restoreStoredReminder(eventId: string): Promise<void> {
+export async function restoreStoredReminder(eventId: string): Promise<void> {
   try {
     const stored = await eventsRepo.getById(eventId);
     if (!stored || stored.feedStatus !== null) return;
     const previous = plannedEvent(stored);
-    if (previous.reminderMinutes != null)
-      await scheduleEventReminder(previous, previous.reminderMinutes, {
-        requestPermission: false,
-      });
+    if (previous.reminderMinutes == null) return;
+    const convention = await conventionsRepo.getById(stored.conventionId);
+    if (!convention || convention.archivedAt) return;
+    await scheduleEventReminder(previous, previous.reminderMinutes, {
+      requestPermission: false,
+    });
   } catch {
     // The persisted intent is retried by startup reconciliation.
   }

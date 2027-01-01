@@ -29,7 +29,12 @@ export function readListmonkConfig(env: ListmonkEnv): ListmonkConfig | null {
   const listId = Number(env.LISTMONK_LIST_ID);
 
   if (!env.LISTMONK_BASE_URL || !apiUser || !apiToken) return null;
-  if (!Number.isSafeInteger(listId) || listId <= 0) return null;
+  if (
+    !Number.isSafeInteger(listId) ||
+    listId <= 0 ||
+    String(listId) !== env.LISTMONK_LIST_ID
+  )
+    return null;
 
   let url: URL;
   try {
@@ -70,13 +75,18 @@ export type ListmonkResult =
  */
 export const LIST_NOT_ATTACHED_MARKER = "was not attached";
 
-function headers(config: ListmonkConfig): HeadersInit {
+function requestOptions(config: ListmonkConfig): RequestInit {
   return {
-    // listmonk accepts BasicAuth or this token form; the token form keeps the
-    // credential out of a URL-encoded userinfo component.
-    authorization: `token ${config.apiUser}:${config.apiToken}`,
-    "content-type": "application/json",
-    accept: "application/json",
+    // Only the configured origin may receive credentials and signup data.
+    redirect: "manual",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    headers: {
+      // listmonk accepts BasicAuth or this token form; the token form keeps the
+      // credential out of a URL-encoded userinfo component.
+      authorization: `token ${config.apiUser}:${config.apiToken}`,
+      "content-type": "application/json",
+      accept: "application/json",
+    },
   };
 }
 
@@ -92,10 +102,7 @@ export async function fetchListSubscribers(
     url.searchParams.set("subscription_status", status);
     url.searchParams.set("page", String(page));
     url.searchParams.set("per_page", String(STATUS_PAGE_SIZE));
-    const response = await fetch(url, {
-      headers: headers(config),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    const response = await fetch(url, requestOptions(config));
     if (!response.ok)
       throw new Error(`listmonk status query failed: ${response.status}`);
     const body = (await response.json()) as {
@@ -138,7 +145,7 @@ export async function fetchConfirmedCount(
   try {
     const response = await fetch(
       `${config.baseUrl}/api/lists/${config.listId}`,
-      { headers: headers(config), signal: AbortSignal.timeout(TIMEOUT_MS) },
+      requestOptions(config),
     );
 
     if (!response.ok) return null;
@@ -181,8 +188,7 @@ export async function sendDoubleOptIn(
   try {
     response = await fetch(`${config.baseUrl}/api/subscribers`, {
       method: "POST",
-      headers: headers(config),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      ...requestOptions(config),
       body: JSON.stringify({
         email: contact.email,
         // Blank is fine: listmonk derives a display name from the address.

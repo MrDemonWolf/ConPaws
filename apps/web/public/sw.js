@@ -30,11 +30,11 @@ const ENABLED = true;
 /**
  * Bump on every meaningful change to this file.
  *
- * `activate` deletes every cache whose name is not exactly this, so a bump is
+ * `activate` deletes older site caches, so a bump is
  * also the way to discard a bad cache. The date is the change date, not the
  * deploy date — two changes in one day get a suffix.
  */
-const CACHE = "conpaws-v1-2026-08-29";
+const CACHE = "conpaws-v1-2026-12-31";
 
 /**
  * The bare minimum to render something useful with no network.
@@ -64,16 +64,17 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      await Promise.all(
+        (await caches.keys())
+          .filter(
+            (key) => key.startsWith("conpaws-") && (!ENABLED || key !== CACHE),
+          )
+          .map((key) => caches.delete(key)),
+      );
       if (!ENABLED) {
-        await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
         await self.registration.unregister();
         return;
       }
-      await Promise.all(
-        (await caches.keys())
-          .filter((key) => key.startsWith("conpaws-") && key !== CACHE)
-          .map((key) => caches.delete(key)),
-      );
       await self.clients.claim();
     })(),
   );
@@ -104,45 +105,49 @@ self.addEventListener("fetch", (event) => {
   // stale count on the badge is exactly the bug this site already had once.
   if (url.pathname.startsWith("/api/")) return;
 
-  if (isImmutable(url)) {
-    event.respondWith(
-      caches.match(request).then(
-        (hit) =>
-          hit ||
-          fetch(request).then((res) => {
-            if (res.ok) {
-              const copy = res.clone();
-              caches.open(CACHE).then((c) => c.put(request, copy));
-            }
-            return res;
-          }),
-      ),
-    );
-    return;
+  event.respondWith(serve(event, isImmutable(url)));
+});
+
+async function serve(event, immutable) {
+  const { request } = event;
+  const lookup = (key) =>
+    caches.match(key, { cacheName: CACHE }).catch(() => undefined);
+  if (immutable) {
+    const hit = await lookup(request);
+    if (hit) return hit;
   }
 
-  // Everything else — documents included — is network-first. The copy on this
-  // page changes often before launch, and a cache-first document would show
-  // yesterday's wording to anyone who had visited before.
-  event.respondWith(
-    fetch(request)
-      .then((res) => {
-        if (res.ok && res.type === "basic") {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(request, copy));
-        }
-        return res;
-      })
-      .catch(async () => {
-        const hit = await caches.match(request);
-        if (hit) return hit;
-        // A navigation we have never seen — fall back to the English landing
-        // page rather than the browser's offline error.
-        if (request.mode === "navigate") {
-          const shell = await caches.match("/");
-          if (shell) return shell;
-        }
-        return Response.error();
-      }),
-  );
-});
+  // Documents are network-first. Only a connection failure needs a fallback.
+  let response;
+  try {
+    response = await fetch(request);
+  } catch {
+    const hit = await lookup(request);
+    if (hit) return hit;
+    if (request.mode === "navigate") {
+      const shell = await lookup("/");
+      if (shell) return shell;
+    }
+    return Response.error();
+  }
+
+  // Keep writes alive after respondWith resolves. Cache failures must not
+  // turn a successful network request into an offline page.
+  if (response.status === 200 && response.type === "basic") {
+    const copy = response.clone();
+    event.waitUntil(
+      caches
+        .open(CACHE)
+        .then((cache) => cache.put(request, copy))
+        .catch(() => {}),
+    );
+  } else if (response.status === 404 || response.status === 410) {
+    event.waitUntil(
+      caches
+        .open(CACHE)
+        .then((cache) => cache.delete(request, { ignoreVary: true }))
+        .catch(() => {}),
+    );
+  }
+  return response;
+}

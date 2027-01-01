@@ -712,6 +712,15 @@ describe("con-scoped actions", () => {
     );
   });
 
+  it("propagates a database failure instead of reporting a duplicate slug", async () => {
+    as(OWNER);
+    catalog.exec(`CREATE TRIGGER fail_create BEFORE INSERT ON conventions
+      BEGIN SELECT RAISE(ABORT, 'write failed'); END`);
+    await expect(actions.createConvention(detailsForm("new"))).rejects.toThrow(
+      "write failed",
+    );
+  });
+
   it("lets org A staff edit, schedule, publish and restore org A's con", async () => {
     as(A_EDITOR);
     const run = conActions("con-a", "ev-a");
@@ -742,6 +751,77 @@ describe("con-scoped actions", () => {
       { action: "convention.published" },
       { action: "convention.restored" },
     ]);
+  });
+
+  it("leaves the winning schedule and audit intact on same-tick conflicts", async ({
+    onTestFinished,
+  }) => {
+    as(B_EDITOR);
+    const id = "con-b";
+    const run = conActions(id, "ev-b");
+    await expect(redirectOf(run.updateScheduleEvent)).resolves.toContain(
+      "?saved=session",
+    );
+    const updatedAt = String(con(id)?.updated_at);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Number(updatedAt) + 1);
+    onTestFinished(() => clock.mockRestore());
+    await expect(redirectOf(run.publishConvention)).resolves.toContain(
+      "?published=3",
+    );
+    const before = dump();
+    const stale = { id, updatedAt, publishedRevision: "2" };
+    await expect(
+      redirectOf(() =>
+        actions.restoreRevision(form({ ...stale, revision: "1" })),
+      ),
+    ).resolves.toContain("?error=restore-conflict");
+    expect(dump()).toEqual(before);
+    await expect(
+      redirectOf(() =>
+        actions.publishConvention(
+          form({ ...stale, summary: "Another publish" }),
+        ),
+      ),
+    ).resolves.toContain("?error=conflict");
+    expect(dump()).toEqual(before);
+  });
+
+  it("does not audit stale session edits that share the winning timestamp", async ({
+    onTestFinished,
+  }) => {
+    as(A_EDITOR);
+    const id = "con-a";
+    const updatedAt = String(con(id)?.updated_at);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Number(updatedAt) + 1);
+    onTestFinished(() => clock.mockRestore());
+    await expect(
+      redirectOf(conActions(id, "ev-a").updateConvention),
+    ).resolves.toContain("?saved=details");
+    const before = dump();
+    const fields = {
+      conventionId: id,
+      title: "Late edit",
+      startsAt: "2030-03-01T10:00",
+      endsAt: "2030-03-01T11:00",
+    };
+    await expect(
+      redirectOf(() =>
+        actions.createScheduleEvent(form({ ...fields, updatedAt })),
+      ),
+    ).resolves.toContain("?error=conflict");
+    await expect(
+      redirectOf(() =>
+        actions.updateScheduleEvent(
+          form({
+            ...fields,
+            conventionUpdatedAt: updatedAt,
+            eventId: "ev-a",
+            eventUpdatedAt: "1000",
+          }),
+        ),
+      ),
+    ).resolves.toContain("?error=conflict");
+    expect(dump()).toEqual(before);
   });
 
   it("matches event and revision ids to the gated con, so A's id cannot carry B's children", async () => {

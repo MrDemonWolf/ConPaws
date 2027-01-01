@@ -4,6 +4,15 @@ const documentPicker = vi.hoisted(() => ({
   getDocumentAsync: vi.fn(),
 }));
 const database = vi.hoisted(() => ({ transaction: vi.fn() }));
+const invalidateQueries = vi.hoisted(() => vi.fn());
+let finishImport: (outcome: ImportOutcome) => void;
+vi.mock("@tanstack/react-query", () => ({
+  useQueryClient: () => ({ invalidateQueries }),
+  useMutation: ({ onSuccess }: { onSuccess: typeof finishImport }) => {
+    finishImport = onSuccess;
+    return {};
+  },
+}));
 
 /** Stands in for the one `File(uri).text()` call `pickBackupFile` makes. */
 const readFileText = vi.hoisted(() => vi.fn(async (_uri: string) => ""));
@@ -39,11 +48,13 @@ import {
   type BackupEnvelope,
   chunkRows,
   type ExistingEventSchedule,
+  type ImportOutcome,
   importData,
   MAX_BACKUP_BYTES,
   MAX_BACKUP_ROWS,
   pickBackupFile,
   planDataImport,
+  useImportData,
   validateImportFile,
 } from "./data-import";
 
@@ -939,6 +950,28 @@ describe("insert batching", () => {
   );
 });
 
+it("refreshes open schedules and catalog downloads after a restore", () => {
+  useImportData({
+    confirm: async () => true,
+    onOutcome: vi.fn(),
+  });
+  const { result } = planDataImport(
+    envelope([conventionRow()], [eventRow()]),
+    new Set(),
+    new Set(),
+    NOW,
+  );
+  finishImport(result);
+  for (const key of [
+    "conventions",
+    "events",
+    "schedule",
+    "conventionByCatalogSlug",
+  ]) {
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: [key] });
+  }
+});
+
 describe("convention row validation", () => {
   function planOne(overrides: Record<string, unknown> | unknown) {
     const candidate =
@@ -1008,6 +1041,9 @@ describe("convention row validation", () => {
 
     for (const broken of [
       { startDate: "not a date" },
+      { startDate: "2026-08-21T00:00:00Z" },
+      { startDate: "2026-02-30" },
+      { endDate: "2026-08-20" },
       { endDate: "2026-13-45" },
       { startDate: "1400-01-01" },
       { endDate: "+275760-09-13T00:00:00Z" },
@@ -1150,6 +1186,18 @@ describe("picking a backup file", () => {
       code: "cancelled",
     });
     expect(readFileText).not.toHaveBeenCalled();
+  });
+
+  it("preserves the import result when the cached copy cannot be deleted", async () => {
+    picked("file:///backup.json", 1);
+    readFileText.mockResolvedValueOnce("{");
+    deleteCachedFile.mockImplementationOnce(() => {
+      throw new Error("cache unavailable");
+    });
+    await expect(pickBackupFile()).resolves.toEqual({
+      ok: false,
+      code: "invalid-json",
+    });
   });
 
   it("refuses an oversized file without reading it into memory", async () => {

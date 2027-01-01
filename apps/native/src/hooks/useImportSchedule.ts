@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as eventsRepo from "@/db/repositories/events";
 import { plannedEvent } from "@/lib/drop-in-visit";
 import { reportError } from "@/lib/error-reporting";
-import type { ParsedEvent } from "@/lib/ical-parser";
+import type { ParsedEvent, ParseResult } from "@/lib/ical-parser";
 import { toSourceEvents } from "@/lib/schedule-source";
 import {
   cancelEventReminder,
@@ -13,6 +13,7 @@ import {
 export interface ImportInput {
   parsedEvents: ParsedEvent[];
   conventionId: string;
+  skippedEvents?: ParseResult["skippedEvents"];
   sourceSnapshot: eventsRepo.SourceSnapshot;
 }
 
@@ -137,6 +138,7 @@ export async function runScheduleImport({
   parsedEvents,
   conventionId,
   sourceSnapshot,
+  skippedEvents,
 }: ImportInput): Promise<ImportResult> {
   const mapped = toSourceEvents(parsedEvents, conventionId);
 
@@ -148,6 +150,7 @@ export async function runScheduleImport({
       mapped,
       conventionId,
       sourceSnapshot,
+      skippedEvents,
     );
 
     let reminders: ReminderRearmResult = {

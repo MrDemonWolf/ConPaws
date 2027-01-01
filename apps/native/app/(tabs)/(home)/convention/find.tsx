@@ -13,7 +13,7 @@ import {
   Text,
 } from "@/components/ui";
 import { useContentWidth } from "@/hooks/useContentWidth";
-import { catalogEditionSummary } from "@/lib/catalog/adapter";
+import { catalogEditionSummary, catalogSections } from "@/lib/catalog/adapter";
 import { catalogListQueryOptions } from "@/lib/catalog/query-options";
 import { resolveCatalogSource } from "@/lib/catalog/source-preference";
 import type { CatalogEdition } from "@/lib/catalog/types";
@@ -65,24 +65,10 @@ export default function FindConventionScreen() {
       ),
     );
   }, [editions, locale, search]);
-  const grouped = useMemo(() => {
-    const upcoming: CatalogEdition[] = [];
-    const past: CatalogEdition[] = [];
-    for (const edition of filtered) {
-      (catalogEditionSummary(edition, now).isPast ? past : upcoming).push(
-        edition,
-      );
-    }
-    return { upcoming, past };
-  }, [filtered, now]);
-  const sections = [
-    { key: "upcoming", title: t("catalog.upcoming"), data: grouped.upcoming },
-    {
-      key: "past",
-      title: t("catalog.past"),
-      data: pastExpanded ? grouped.past : [],
-    },
-  ];
+  const sections = useMemo(
+    () => catalogSections(filtered, now, search, pastExpanded),
+    [filtered, now, search, pastExpanded],
+  );
 
   function openEdition(edition: CatalogEdition) {
     if (!tryAcquirePresentationLock(presentationLock)) return;
@@ -200,7 +186,7 @@ export default function FindConventionScreen() {
             );
           }}
           renderSectionHeader={({ section }) =>
-            section.key === "past" ? (
+            section.key === "past" && !search.trim() ? (
               <Row
                 className="mx-4 my-2 rounded-xl bg-card px-4"
                 onPress={() => setPastExpanded((value) => !value)}
@@ -212,8 +198,14 @@ export default function FindConventionScreen() {
                 </Text>
               </Row>
             ) : (
-              <Text variant="headline" className="px-4 pt-3 pb-2">
-                {t("catalog.upcoming")}
+              <Text
+                accessibilityRole="header"
+                variant="headline"
+                className="px-4 pt-3 pb-2"
+              >
+                {t(
+                  section.key === "past" ? "catalog.past" : "catalog.upcoming",
+                )}
               </Text>
             )
           }

@@ -167,6 +167,18 @@ describe("buildImportedConventionPatch", () => {
 });
 
 describe("commitScheduleImport", () => {
+  it("passes skipped URL events to the import without changing the snapshot", async () => {
+    const deps = commitDeps();
+    const skippedEvents = [{ uid: "saved" }];
+    await commitScheduleImport(input({ skippedEvents }), deps);
+    expect(deps.importEvents).toHaveBeenCalledWith(
+      expect.objectContaining({
+        skippedEvents,
+        sourceSnapshot: SOURCE_SNAPSHOT,
+      }),
+    );
+  });
+
   it("publishes the snapshot after the convention row is re-dated", async () => {
     const deps = commitDeps();
 

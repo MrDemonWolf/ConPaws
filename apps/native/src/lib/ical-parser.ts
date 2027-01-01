@@ -1,3 +1,4 @@
+import { isDateKey } from "./catalog/types";
 import {
   fromConventionTime,
   isValidTimeZone,
@@ -63,6 +64,8 @@ export interface ParseResult {
   requiresTimeZone: boolean;
   events: ParsedEvent[];
   cancelledEvents: CancelledEvent[];
+  /** One per unreadable VEVENT. Without a UID no omission is safe to apply. */
+  skippedEvents: { uid: string | null; previousUid?: string | null }[];
   cancelledSourceUids: string[];
   categories: CategoryMeta[];
 }
@@ -177,6 +180,8 @@ function parseDateTime(value: string, timeZone: string | null): Date | null {
   const utcMatch = val.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
   if (utcMatch) {
     const [, y, mo, d, h, mi, s] = utcMatch;
+    if (!isDateKey(`${y}-${mo}-${d}`) || +h > 23 || +mi > 59 || +s > 59)
+      return null;
     return new Date(Date.UTC(+y, +mo - 1, +d, +h, +mi, +s));
   }
 
@@ -202,6 +207,7 @@ function parseDateTime(value: string, timeZone: string | null): Date | null {
   if (dateMatch) {
     if (!timeZone) return null;
     const [, y, mo, d] = dateMatch;
+    if (!isDateKey(`${y}-${mo}-${d}`)) return null;
     return fromConventionTime({ year: +y, month: +mo, day: +d }, timeZone);
   }
 
@@ -347,6 +353,7 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
       requiresTimeZone: false,
       events: [],
       cancelledEvents: [],
+      skippedEvents: [],
       cancelledSourceUids: [],
       categories: [],
     };
@@ -378,6 +385,7 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
   // VALARM, whose UID, SUMMARY, DESCRIPTION and DURATION belong to the alarm,
   // not the event. Their lines are left out of the block, or the last one read
   // would replace the event's own value.
+  const skippedEvents: ParseResult["skippedEvents"] = [];
   const eventBlocks: string[][] = [];
   // Earlier builds did read those lines, so the last UID anywhere in the block
   // is the one they stored. Kept per block to recognise those rows.
@@ -387,11 +395,12 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
   let nestedDepth = 0;
 
   for (const line of lines) {
-    if (line === "BEGIN:VEVENT") {
+    if (/^BEGIN:VEVENT$/i.test(line)) {
+      if (currentBlock) skippedEvents.push({ uid: null });
       currentBlock = [];
       previousUid = null;
       nestedDepth = 0;
-    } else if (line === "END:VEVENT") {
+    } else if (/^END:VEVENT$/i.test(line)) {
       // Closes the event even when a sub-component was left unterminated.
       nestedDepth = 0;
       if (currentBlock) {
@@ -417,6 +426,8 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
       }
     }
   }
+
+  if (currentBlock) skippedEvents.push({ uid: null });
 
   for (const block of eventBlocks) {
     let categoryChars = 0;
@@ -456,6 +467,7 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
     }
 
     const uid = extractValue(uidLine);
+    if (!uid.trim()) continue;
     const recurrenceLine = block.find(
       (line) => extractPropName(line) === "RECURRENCE-ID",
     );
@@ -474,6 +486,23 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
       ? extractParameter(recurrenceLine, "TZID")
       : null;
 
+    const recurrenceTime = recurrenceLine
+      ? parseDateTime(
+          recurrenceId,
+          isValidTimeZone(recurrenceTimeZone) ? recurrenceTimeZone : timezone,
+        )
+      : null;
+    // A floating cancellation can still match its literal ID without a zone.
+    // Validate its date without assigning an instant to that occurrence.
+    if (
+      recurrenceLine &&
+      !recurrenceTime &&
+      (timezone ||
+        isValidTimeZone(recurrenceTimeZone) ||
+        !parseDateTime(recurrenceId, "UTC"))
+    )
+      continue;
+
     cancelledEvents.set(sourceUid, {
       sourceUid,
       legacySourceUid: recurrenceId ? uid : null,
@@ -483,12 +512,7 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
             isValidTimeZone(startTimeZone) ? startTimeZone : timezone,
           )
         : null,
-      recurrenceTime: recurrenceId
-        ? parseDateTime(
-            recurrenceId,
-            isValidTimeZone(recurrenceTimeZone) ? recurrenceTimeZone : timezone,
-          )
-        : null,
+      recurrenceTime,
       title: titleLine
         ? decodeHtmlEntities(unescapeText(extractValue(titleLine))).trim() ||
           null
@@ -549,7 +573,10 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
     }
 
     const uid = props.UID;
-    if (!uid) continue;
+    if (!uid?.trim()) {
+      skippedEvents.push({ uid: null });
+      continue;
+    }
     const recurrenceId = props["RECURRENCE-ID"] ?? "";
     const dedupeKey = recurrenceId ? `${uid}|${recurrenceId}` : uid;
     if (dedupeKey.length > MAX_FIELD_CHARS) {
@@ -569,7 +596,6 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
     }
 
     if (seenUids.has(dedupeKey)) continue;
-    seenUids.add(dedupeKey);
 
     const previousUid = previousUids[blockIndex] ?? uid;
     const previousKey = recurrenceId
@@ -583,7 +609,6 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
 
     const rawSummary = props.SUMMARY ?? "";
     const title = decodeHtmlEntities(unescapeText(rawSummary)).trim();
-    if (!title) continue;
 
     const rawDesc = props.DESCRIPTION ?? null;
     const description = rawDesc
@@ -599,7 +624,19 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
       ? parseDateTime(recurrenceId, timeZones["RECURRENCE-ID"] ?? startTimeZone)
       : null;
 
-    if (!startTime) continue;
+    if (
+      !title ||
+      !startTime ||
+      (props["RECURRENCE-ID"] !== undefined && !recurrenceTime) ||
+      props.STATUS?.trim().toUpperCase() === "CANCELLED"
+    ) {
+      skippedEvents.push({
+        uid,
+        previousUid: previousUid !== uid ? previousUid : null,
+      });
+      continue;
+    }
+    seenUids.add(dedupeKey);
 
     const allDayDate = ((props.DTSTART ?? "").split(":").pop() ?? "").match(
       /^(\d{4})(\d{2})(\d{2})$/,
@@ -717,6 +754,7 @@ export function parseIcs(raw: string, options: ParseOptions = {}): ParseResult {
     requiresTimeZone: timezone === null && hasActiveEventBlock,
     cancelledEvents: Array.from(cancelledEvents.values()),
     events: parsedEvents,
+    skippedEvents,
     cancelledSourceUids: Array.from(cancelledSourceUids),
     categories,
   };

@@ -63,6 +63,7 @@ export default async function SignInPage({
   const email = gate.status === "authorized" ? gate.session.email : "";
   const signedOut = params["signed-out"];
 
+  const fieldError = params.error === "email" ? error : undefined;
   return (
     <AuthScreen
       title={
@@ -80,7 +81,7 @@ export default async function SignInPage({
             : "Enter your email and we'll send you an 8-digit code. There's no password."
       }
     >
-      {error ? <Banner tone="error">{error}</Banner> : null}
+      {error && !fieldError ? <Banner tone="error">{error}</Banner> : null}
       {(signedOut === "1" || signedOut === "all") && !error ? (
         <Banner tone="success">
           {signedOut === "all"
@@ -93,6 +94,7 @@ export default async function SignInPage({
         <Field
           id="sign-in-email"
           name="email"
+          error={fieldError}
           label="Email address"
           type="email"
           autoComplete="email"

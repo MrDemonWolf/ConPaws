@@ -106,7 +106,7 @@ export default function ScheduleScreen() {
   // iOS applies a Dynamic Type change to a running app, but a VirtualizedList
   // keeps the heights it measured for cells it has already built; the font
   // scale is part of `extraData` so those cells are rebuilt.
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, height } = useWindowDimensions();
   const headerHeight = useHeaderHeight();
   const { listJump, listProps, jumpTo, highlightedKey } = useSectionListJump<
     ScheduleRow,
@@ -512,7 +512,11 @@ export default function ScheduleScreen() {
         }
         testID="schedule-timeline"
         alwaysBounceVertical={shouldBounceSchedule(sections, fontScale)}
-        scrollEnabled={canScrollSchedule(sections.length > 0, fontScale)}
+        scrollEnabled={canScrollSchedule(
+          sections.length > 0,
+          fontScale,
+          height,
+        )}
         sections={sections}
         keyExtractor={(row) => row.id}
         // Day headers and row times are formatted at render from values that

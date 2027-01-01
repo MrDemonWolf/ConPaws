@@ -51,6 +51,15 @@ describe("publishWidgetSnapshot", () => {
     );
   });
 
+  it("skips archived schedules before loading their events", async () => {
+    getAll.mockResolvedValueOnce([
+      { id: "archived", archivedAt: "2026-08-21T18:00:00Z" },
+    ]);
+    await publishWidgetSnapshot();
+    expect(getByConventionId).not.toHaveBeenCalledWith("archived");
+    expect(publishPhoneWidget.mock.calls[0]?.[0].conventions).toEqual([]);
+  });
+
   it("hands the phone widget only the strings it reads, not the whole Watch table", async () => {
     // Every iOS timeline entry carries this table, so the Watch's share of it
     // used up the entry budget and expired the widget early.

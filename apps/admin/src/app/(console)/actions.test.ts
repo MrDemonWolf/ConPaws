@@ -268,6 +268,19 @@ describe("team changes", () => {
     ).resolves.toBe("/team?error=invite-missing");
   });
 
+  it("rolls back invite renewal if its audit entry fails", async () => {
+    addInvite(catalog, "late@example.com", { role: "editor", expiresAt: 1 });
+    catalog.exec(`CREATE TRIGGER fail_renewal BEFORE INSERT ON audit_log
+      BEGIN SELECT RAISE(ABORT, 'audit failed'); END`);
+    await expect(
+      actions.resendAdminInvite(form({ email: "late@example.com" })),
+    ).rejects.toThrow("audit failed");
+    expect(catalog.rows("SELECT expires_at FROM admin_invites")).toEqual([
+      { expires_at: 1 },
+    ]);
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("will not resend an invite to someone who is already a member", async () => {
     // Left over from before they joined through an org invite.
     addMember(catalog, "joined@example.com", "member");

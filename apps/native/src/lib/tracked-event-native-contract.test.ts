@@ -54,6 +54,19 @@ function attributesShape(source: string) {
   };
 }
 
+it("releases tracked stop background time once on expiration or completion", () => {
+  const subscriber = readFileSync(
+    resolve(moduleRoot, "ios/ConPawsTrackedEventSubscriber.swift"),
+    "utf8",
+  );
+  expect(subscriber).toMatch(
+    /beginBackgroundTask\([^)]*\)\s*\{\s*releaseBackgroundTime\(\)\s*\}\s*await ConPawsTrackedEventStop.endRunningActivities\(\)\s*releaseBackgroundTime\(\)/,
+  );
+  expect(subscriber).toMatch(
+    /guard taskID != \.invalid else \{ return \}\s*application.endBackgroundTask\(taskID\)\s*taskID = \.invalid/,
+  );
+});
+
 describe("tracked-event native contract (Apple)", () => {
   it("matches the TS stop target and activity name", () => {
     expect(swiftConstant(stopSource, "stopTarget")).toBe(

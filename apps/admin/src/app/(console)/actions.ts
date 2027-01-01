@@ -216,8 +216,9 @@ export async function createConvention(formData: FormData) {
         summary: `Created ${values.name} as a draft`,
       }),
     ]);
-  } catch {
-    redirect("/conventions/new?error=slug");
+  } catch (error) {
+    if (isUniqueConstraintError(error)) redirect("/conventions/new?error=slug");
+    throw error;
   }
 
   revalidatePath("/overview");
@@ -377,22 +378,20 @@ export async function createScheduleEvent(formData: FormData) {
       .prepare(
         `UPDATE conventions SET updated_at = ?, updated_by = ?
          WHERE id = ? AND updated_at = ?
-           AND EXISTS (SELECT 1 FROM schedule_events WHERE id = ?)`,
+           AND changes() = 1`,
       )
-      .bind(now, actor.email, conventionId, expectedUpdatedAt, eventId),
+      .bind(now, actor.email, conventionId, expectedUpdatedAt),
     database
       .prepare(
         `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
          SELECT ?, ?, 'schedule_event.created', 'convention', ?, ?
-         WHERE EXISTS (SELECT 1 FROM conventions WHERE id = ? AND updated_at = ?)`,
+         WHERE changes() = 1`,
       )
       .bind(
         crypto.randomUUID(),
         actor.email,
         conventionId,
         `Added “${parsed.data.title}” to ${workspace.convention.name}`,
-        conventionId,
-        now,
       ),
   ]);
 
@@ -476,32 +475,20 @@ export async function updateScheduleEvent(formData: FormData) {
       .prepare(
         `UPDATE conventions SET updated_at = ?, updated_by = ?
          WHERE id = ? AND updated_at = ?
-           AND EXISTS (
-             SELECT 1 FROM schedule_events
-             WHERE id = ? AND updated_at = ?
-           )`,
+           AND changes() = 1`,
       )
-      .bind(
-        now,
-        actor.email,
-        conventionId,
-        expectedConventionUpdatedAt,
-        eventId,
-        now,
-      ),
+      .bind(now, actor.email, conventionId, expectedConventionUpdatedAt),
     database
       .prepare(
         `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
          SELECT ?, ?, 'schedule_event.updated', 'convention', ?, ?
-         WHERE EXISTS (SELECT 1 FROM conventions WHERE id = ? AND updated_at = ?)`,
+         WHERE changes() = 1`,
       )
       .bind(
         crypto.randomUUID(),
         actor.email,
         conventionId,
         `Updated “${parsed.data.title}” in ${workspace.convention.name}`,
-        conventionId,
-        now,
       ),
   ]);
 
@@ -709,19 +696,13 @@ export async function publishConvention(formData: FormData) {
         .prepare(
           `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
          SELECT ?, ?, 'convention.published', 'convention', ?, ?
-         WHERE EXISTS (
-           SELECT 1 FROM conventions
-           WHERE id = ? AND published_revision = ? AND updated_at = ?
-         )`,
+         WHERE changes() = 1`,
         )
         .bind(
           crypto.randomUUID(),
           actor.email,
           id,
           `Published ${workspace.convention.name} revision ${nextRevision}`,
-          id,
-          nextRevision,
-          now,
         ),
     ]);
   } catch (error) {
@@ -938,10 +919,9 @@ export async function restoreRevision(formData: FormData) {
     database
       .prepare(
         `DELETE FROM schedule_events WHERE convention_id = ?
-         AND EXISTS (SELECT 1 FROM conventions
-           WHERE id = ? AND published_revision = ? AND updated_at = ?)`,
+         AND changes() = 1`,
       )
-      .bind(id, id, nextRevision, now),
+      .bind(id),
     ...snapshot.sessions.map((session) =>
       database
         .prepare(
@@ -949,7 +929,7 @@ export async function restoreRevision(formData: FormData) {
              id, convention_id, title, description, room, starts_at, ends_at,
              status, updated_by, updated_at
            ) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-             FROM conventions WHERE id = ? AND published_revision = ? AND updated_at = ?`,
+             FROM convention_revisions WHERE id = ? AND convention_id = ?`,
         )
         .bind(
           session.id,
@@ -962,26 +942,22 @@ export async function restoreRevision(formData: FormData) {
           session.status,
           actor.email,
           now,
+          revisionId,
           id,
-          nextRevision,
-          now,
         ),
     ),
     database
       .prepare(
         `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
          SELECT ?, ?, 'convention.restored', 'convention', ?, ?
-          WHERE EXISTS (SELECT 1 FROM conventions
-             WHERE id = ? AND published_revision = ? AND updated_at = ?)`,
+          WHERE EXISTS (SELECT 1 FROM convention_revisions WHERE id = ?)`,
       )
       .bind(
         crypto.randomUUID(),
         actor.email,
         id,
         `Restored ${snapshot.name} from revision v${targetRevision} as v${nextRevision}`,
-        id,
-        nextRevision,
-        now,
+        revisionId,
       ),
   ];
   let results: Awaited<ReturnType<D1Database["batch"]>>;
@@ -1101,16 +1077,29 @@ export async function resendAdminInvite(formData: FormData) {
   const database = await getCatalogDatabase();
   const now = Date.now();
   const expiresAt = now + SIGN_IN_POLICY.inviteLifetimeMs;
-  const invite = await database
-    .prepare(
-      `UPDATE admin_invites
-       SET invited_by = ?2, created_at = ?3, expires_at = ?4
-       WHERE email = ?1
-         AND NOT EXISTS (SELECT 1 FROM admin_members WHERE email = ?1)
-       RETURNING role`,
-    )
-    .bind(email, actor.email, now, expiresAt)
-    .first<{ role: "owner" | "editor" }>();
+  const [renewed] = await database.batch<{ role: "owner" | "editor" }>([
+    database
+      .prepare(
+        `UPDATE admin_invites
+         SET invited_by = ?2, created_at = ?3, expires_at = ?4
+         WHERE email = ?1
+           AND NOT EXISTS (SELECT 1 FROM admin_members WHERE email = ?1)
+         RETURNING role`,
+      )
+      .bind(email, actor.email, now, expiresAt),
+    database
+      .prepare(
+        `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+         SELECT ?1, ?2, 'admin.invite-resent', 'admin_invite', ?3, ?4 WHERE changes() = 1`,
+      )
+      .bind(
+        crypto.randomUUID(),
+        actor.email,
+        email,
+        `Sent ${email} a new invite`,
+      ),
+  ]);
+  const invite = renewed?.results[0];
   if (!invite) {
     const member = await database
       .prepare("SELECT 1 AS member FROM admin_members WHERE email = ?1")
@@ -1118,14 +1107,6 @@ export async function resendAdminInvite(formData: FormData) {
       .first();
     redirect(member ? "/team?error=member" : "/team?error=invite-missing");
   }
-  await auditStatement(database, {
-    actor: actor.email,
-    action: "admin.invite-resent",
-    resourceType: "admin_invite",
-    resourceId: email,
-    summary: `Sent ${email} a new invite`,
-  }).run();
-
   const sent = await sendInvite({
     email,
     role: invite.role,

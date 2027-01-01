@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toSourceEvents } from "@/lib/schedule-source";
-import { editionToDraft, sessionsToImport } from "./adapter";
+import { catalogSections, editionToDraft, sessionsToImport } from "./adapter";
 import type { CatalogEdition } from "./types";
 
 const baseEdition: CatalogEdition & { sessions: never[] } = {
@@ -33,6 +33,25 @@ const session = {
 };
 
 describe("catalog schedule adapter", () => {
+  it("shows past search matches without an empty Upcoming heading or a tap", () => {
+    const now = new Date("2026-11-01T00:00:00Z");
+    const past = [{ key: "past", data: [baseEdition] }];
+    expect(catalogSections([baseEdition], now, "sample", false)).toEqual(past);
+    expect(catalogSections([baseEdition], now, "  ", false)).toEqual([
+      { key: "past", data: [] },
+    ]);
+    expect(catalogSections([baseEdition], now, "", true)).toEqual(past);
+    expect(catalogSections([], now, "sample", false)).toEqual([]);
+    expect(
+      catalogSections(
+        [baseEdition],
+        new Date("2026-10-01T00:00:00Z"),
+        "",
+        false,
+      ),
+    ).toEqual([{ key: "upcoming", data: [baseEdition] }]);
+  });
+
   it("converts local wall-clock times to instants and stable source identities", () => {
     const result = sessionsToImport(
       { ...baseEdition, sessions: [session] },

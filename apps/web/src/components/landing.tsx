@@ -14,6 +14,7 @@ import { LINEUP } from "@/content/landing";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
 import type { Messages } from "@/i18n";
 import type { Locale } from "@/i18n/config";
+import en from "@/i18n/messages/en.json";
 import { actionButton } from "@/lib/action-button";
 import {
   faqPageNode,
@@ -227,6 +228,11 @@ export function Landing({
               <Waitlist
                 messages={{
                   ...messages.waitlist,
+                  consentSummary:
+                    messages.waitlist.consentSummary ===
+                    en.waitlist.consentSummary
+                      ? ""
+                      : messages.waitlist.consentSummary,
                   title: action,
                   titleAccent: "",
                   body: messages.cta.body,

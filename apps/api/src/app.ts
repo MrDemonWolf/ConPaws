@@ -26,13 +26,14 @@ import {
 const CATALOG_CACHE =
   "public, max-age=0, s-maxage=30, stale-while-revalidate=120";
 const REVISION_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
+const MAX_TAG_LENGTH = 1024;
 function catalogTags(values: readonly (string | undefined)[]) {
   const tags: string[] = [];
   for (const value of values) {
     if (
       value === undefined ||
       value.length === 0 ||
-      value.length > 1024 ||
+      value.length > MAX_TAG_LENGTH ||
       value.includes(",") ||
       /[^\x21-\x7E]/.test(value) ||
       tags.includes(value)
@@ -174,7 +175,14 @@ export function createApp() {
     catalogRoute(async (c) => {
       const id = c.req.param("id");
       const revisionText = c.req.param("revision");
-      if (!id || !revisionText || !/^[1-9]\d*$/.test(revisionText))
+      // IDs must fit one cache tag and survive the client's encodeURIComponent unchanged.
+      if (
+        !id ||
+        id.length > MAX_TAG_LENGTH ||
+        encodeURIComponent(id) !== id ||
+        !revisionText ||
+        !/^[1-9]\d*$/.test(revisionText)
+      )
         return catalogError(404, undefined, [id]);
       const revision = Number(revisionText);
       if (!Number.isSafeInteger(revision))

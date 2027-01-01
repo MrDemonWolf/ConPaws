@@ -3,7 +3,7 @@ import { PublishedConvention } from "@/components/public-schedule";
 import { DEFAULT_LOCALE } from "@/i18n/config";
 import { catalogConventionMetadata } from "@/lib/catalog-metadata";
 
-export const revalidate = 30;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addInvite,
@@ -39,6 +40,8 @@ import {
   signOutEverywhere,
   verifySignInCode,
 } from "./actions";
+import SignInCodePage from "./code/page";
+import SignInPage from "./page";
 
 const SESSION = "__Host-conpaws_admin_session";
 const ATTEMPT = "__Host-conpaws_admin_sign_in";
@@ -83,6 +86,26 @@ async function askForCode(email: string, extra: Record<string, string> = {}) {
 
 describe("asking for a code", () => {
   beforeEach(() => setup());
+
+  it.each(["email", "code", "format", "rate"])(
+    "associates %s feedback with the right sign-in control",
+    async (error) => {
+      await askForCode("person@example.com");
+      const page = error === "email" ? SignInPage : SignInCodePage;
+      const html = renderToStaticMarkup(
+        await page({ searchParams: Promise.resolve({ error }) }),
+      );
+      expect(html.match(/role="alert"/g)).toHaveLength(1);
+      if (error === "rate") {
+        expect(html).not.toContain("aria-invalid");
+        return;
+      }
+      const field = html.match(/<input [^>]*name="(?:email|code)"[^>]*>/)?.[0];
+      expect(field).toContain('aria-invalid="true"');
+      const errorId = field?.match(/aria-describedby="([^"]+)"/)?.[1];
+      expect(html).toContain(`id="${errorId}" role="alert"`);
+    },
+  );
 
   it("looks exactly the same for a member and a stranger", async () => {
     addMember(catalog, "member@example.com");

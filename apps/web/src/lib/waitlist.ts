@@ -50,7 +50,7 @@ export const UNCONFIRMED_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
  * path stamps the attempt and then sends in `waitUntil`, without a second
  * claim. An hourly run that starts during that send would POST again.
  */
-export const RECONCILE_IN_FLIGHT_MS = 2 * 60 * 1000;
+export const RECONCILE_IN_FLIGHT_MS = RESEND_COOLDOWN_MS;
 
 /** Apply listmonk-owned state to local records; D1 remains the suppression log. */
 export async function syncSubscriptionStatuses(db: Db, config: ListmonkConfig) {
@@ -66,6 +66,7 @@ export async function syncSubscriptionStatuses(db: Db, config: ListmonkConfig) {
           ? {
               status,
               name: "",
+              syncError: null,
               confirmedAt: null,
               ip: null,
               ipBucket: null,
@@ -168,6 +169,17 @@ export function resendAllowed(
   return now - syncAttemptedAt.getTime() >= RESEND_COOLDOWN_MS;
 }
 
+// A queued row may have been suppressed or claimed again since the read.
+function pendingAttempt(row: Pick<WaitlistRow, "id" | "syncAttempts">) {
+  return and(
+    eq(waitlist.id, row.id),
+    eq(waitlist.status, "pending"),
+    isNull(waitlist.erasedAt),
+    isNull(waitlist.syncedAt),
+    eq(waitlist.syncAttempts, row.syncAttempts),
+  );
+}
+
 /**
  * Pushes one row to listmonk and records the outcome.
  *
@@ -192,41 +204,25 @@ export async function syncRow(
     name: row.name,
   });
 
-  if (result.ok) {
-    if (result.existing && row.syncError?.includes(LIST_NOT_ATTACHED_MARKER)) {
-      // The address exists, and the previous create did not put it on our
-      // list. Marking this synced would stop the retries without an opt-in.
-      await settle(
-        db
-          .update(waitlist)
-          .set({
-            syncError: `409: address exists but the configured list ${LIST_NOT_ATTACHED_MARKER}`,
-          })
-          .where(eq(waitlist.id, row.id)),
-      );
-      return false;
-    }
-    // A D1 failure here is the bad case: listmonk already has the subscriber,
-    // but the row keeps synced_at NULL, so a later pass sends a second
-    // confirmation.
-    // Nothing better is available from inside the Worker — what matters is that
-    // it does not take the rest of the batch down with it.
-    return await settle(
+  // An outage between a missing-list response and a 409 must not erase
+  // evidence that this address exists without a subscription.
+  const missingList = row.syncError?.includes(LIST_NOT_ATTACHED_MARKER);
+  if (result.ok && !(result.existing && missingList)) {
+    return settle(
       db
         .update(waitlist)
         .set({ syncedAt: new Date(), syncError: null })
-        .where(eq(waitlist.id, row.id)),
+        .where(pendingAttempt(row)),
     );
   }
 
-  // Never refund a claimed attempt. A finite attempt budget bounds retries.
+  const syncError = result.ok
+    ? `409: address exists but the configured list ${LIST_NOT_ATTACHED_MARKER}`
+    : missingList
+      ? `${result.status}: configured list ${LIST_NOT_ATTACHED_MARKER}`
+      : `${result.status}: ${result.detail}`;
   await settle(
-    db
-      .update(waitlist)
-      .set({
-        syncError: `${result.status}: ${result.detail}`,
-      })
-      .where(eq(waitlist.id, row.id)),
+    db.update(waitlist).set({ syncError }).where(pendingAttempt(row)),
   );
   return false;
 }
@@ -243,8 +239,8 @@ async function settle(work: Promise<unknown>): Promise<boolean> {
   try {
     await work;
     return true;
-  } catch (error) {
-    console.error("waitlist: D1 write failed", error);
+  } catch {
+    console.error("waitlist: D1 write failed");
     return false;
   }
 }
@@ -265,20 +261,14 @@ export async function claimRow(
     const claimed = await db
       .update(waitlist)
       .set({ syncAttempts: row.syncAttempts + 1, syncAttemptedAt: new Date() })
-      .where(
-        and(
-          eq(waitlist.id, row.id),
-          isNull(waitlist.syncedAt),
-          eq(waitlist.syncAttempts, row.syncAttempts),
-        ),
-      )
+      .where(pendingAttempt(row))
       .returning({ id: waitlist.id });
 
     return claimed.length > 0;
-  } catch (error) {
+  } catch {
     // A failed claim is indistinguishable from a lost claim as far as the
     // caller is concerned: do not send, leave the row for the next pass.
-    console.error("waitlist: claim failed", error);
+    console.error("waitlist: claim failed");
     return false;
   }
 }

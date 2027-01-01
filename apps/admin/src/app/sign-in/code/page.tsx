@@ -33,6 +33,8 @@ export default async function SignInCodePage({
   const error = messageForKey(errors, params.error);
   const resent = params.resent === "1";
 
+  const fieldError =
+    params.error === "code" || params.error === "format" ? error : undefined;
   return (
     <AuthScreen
       title="Check your email"
@@ -44,7 +46,7 @@ export default async function SignInCodePage({
         </>
       }
     >
-      {error ? <Banner tone="error">{error}</Banner> : null}
+      {error && !fieldError ? <Banner tone="error">{error}</Banner> : null}
       {resent && !error ? (
         <Banner tone="info">
           If this address can sign in, a new code is on its way. You can ask for
@@ -54,6 +56,7 @@ export default async function SignInCodePage({
       <form action={verifySignInCode} className="grid gap-4">
         <Field
           name="code"
+          error={fieldError}
           label="8-digit code"
           autoComplete="one-time-code"
           inputMode="numeric"

@@ -3,7 +3,7 @@ import { PublishedScheduleIndex } from "@/components/public-schedule";
 import { DEFAULT_LOCALE } from "@/i18n/config";
 import { catalogIndexMetadata } from "@/lib/catalog-metadata";
 
-export const revalidate = 30;
+export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
   return catalogIndexMetadata(DEFAULT_LOCALE);

@@ -121,7 +121,8 @@ export async function fetchScheduleIcs(
     // Sniff the body rather than trusting Content-Type: plenty of hosts serve
     // .ics as text/plain or application/octet-stream, and a site that answers
     // an unknown path with a 200 HTML page would otherwise import as garbage.
-    if (!looksLikeCalendar(body)) {
+    // URL imports treat omissions as removals. Never reconcile a cut-off feed.
+    if (!looksLikeCalendar(body) || !/\nEND:VCALENDAR\s*$/i.test(body)) {
       const contentType = response.headers.get("content-type") ?? "unknown";
       throw new InvalidResponseError(
         `That link did not return a calendar (content-type: ${contentType}).`,

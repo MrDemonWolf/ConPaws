@@ -5,7 +5,7 @@ import { isLocale } from "@/i18n/config";
 import { prefixedLocales } from "@/i18n/routing";
 import { catalogConventionMetadata } from "@/lib/catalog-metadata";
 
-export const revalidate = 30;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

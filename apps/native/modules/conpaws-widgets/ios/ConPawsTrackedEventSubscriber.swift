@@ -40,11 +40,17 @@ public final class ConPawsTrackedEventSubscriber: ExpoAppDelegateSubscriber {
   private static func endActivitiesWithBackgroundTime() async {
     guard #available(iOS 16.2, *) else { return }
     let application = UIApplication.shared
-    let taskID = application.beginBackgroundTask(withName: "ConPaws tracked event stop")
-    await ConPawsTrackedEventStop.endRunningActivities()
-    if taskID != .invalid {
+    var taskID = UIBackgroundTaskIdentifier.invalid
+    @MainActor func releaseBackgroundTime() {
+      guard taskID != .invalid else { return }
       application.endBackgroundTask(taskID)
+      taskID = .invalid
     }
+    taskID = application.beginBackgroundTask(withName: "ConPaws tracked event stop") {
+      releaseBackgroundTime()
+    }
+    await ConPawsTrackedEventStop.endRunningActivities()
+    releaseBackgroundTime()
   }
 }
 #endif

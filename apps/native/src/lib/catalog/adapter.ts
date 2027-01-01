@@ -118,3 +118,26 @@ export function catalogEditionSummary(
     sessionCount: edition.sessionCount,
   };
 }
+
+export function catalogSections(
+  editions: CatalogEdition[],
+  now: Date,
+  search: string,
+  pastExpanded: boolean,
+) {
+  const upcoming: CatalogEdition[] = [];
+  const past: CatalogEdition[] = [];
+  for (const edition of editions) {
+    (catalogEditionSummary(edition, now).isPast ? past : upcoming).push(
+      edition,
+    );
+  }
+  const sections: { key: "upcoming" | "past"; data: CatalogEdition[] }[] = [];
+  if (upcoming.length) sections.push({ key: "upcoming", data: upcoming });
+  if (past.length)
+    sections.push({
+      key: "past",
+      data: pastExpanded || search.trim() ? past : [],
+    });
+  return sections;
+}

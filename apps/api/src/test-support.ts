@@ -48,23 +48,34 @@ export function fakeD1(
         bind(...values: unknown[]) {
           call.values = values;
           return {
-            first: async () => first ?? null,
+            first: async () =>
+              first
+                ? {
+                    convention_id: snapshot.id,
+                    published_slug: snapshot.slug,
+                    revision: snapshot.revision,
+                    source_url: "",
+                    ...first,
+                  }
+                : null,
           };
         },
         all: async () => ({
-          results: rows.map((row) => ({
-            ...row,
-            index_json:
-              row.index_json ??
-              JSON.stringify(
-                (() => {
-                  const { sessions, ...metadata } = JSON.parse(
-                    row.snapshot_json,
-                  );
-                  return { ...metadata, sessionCount: sessions.length };
-                })(),
-              ),
-          })),
+          results: rows.map((row) => {
+            const { sessions, ...metadata } = JSON.parse(
+              row.index_json ?? row.snapshot_json,
+            );
+            return {
+              convention_id: metadata.id,
+              published_slug: metadata.slug,
+              revision: metadata.revision,
+              source_url: "",
+              ...row,
+              index_json:
+                row.index_json ??
+                JSON.stringify({ ...metadata, sessionCount: sessions.length }),
+            };
+          }),
         }),
       };
     },

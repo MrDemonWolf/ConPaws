@@ -53,6 +53,7 @@ export interface ScheduleImportCommitInput {
   /** Read only when `conventionId` is `"new"`; a null draft aborts the commit. */
   draft: ConventionDraft | null;
   parsedEvents: ParsedEvent[];
+  skippedEvents?: ImportInput["skippedEvents"];
   sourceSnapshot: SourceSnapshot;
   /** Applied to an existing convention once its events are in. */
   patch: ConventionPatch;
@@ -156,6 +157,7 @@ export async function commitScheduleImport(
     const result = await deps.importEvents({
       parsedEvents: input.parsedEvents,
       conventionId,
+      skippedEvents: input.skippedEvents,
       sourceSnapshot: input.sourceSnapshot,
     });
     // The events are in the convention now, so removing it would take them

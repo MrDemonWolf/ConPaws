@@ -126,6 +126,15 @@ describe("event plan changes shared by the star and the Watch", () => {
     expect(stopTrackingIfAffected).not.toHaveBeenCalled();
   });
 
+  it("keeps a panel saved when the OS could not cancel its reminder", async () => {
+    cancelEventReminder.mockResolvedValueOnce(false);
+    await expect(
+      removeEventFromPlan(event({ isInSchedule: true, reminderMinutes: 15 })),
+    ).rejects.toThrow("cancel-failed");
+    expect(update).not.toHaveBeenCalled();
+    expect(stopTrackingIfAffected).not.toHaveBeenCalled();
+  });
+
   it("cancels the reminder before clearing it with the star", async () => {
     await removeEventFromPlan(
       event({ isInSchedule: true, reminderMinutes: 15 }),

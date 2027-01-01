@@ -1,5 +1,9 @@
 import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
-import { adoptPreviousSourceUids } from "@/lib/schedule-source";
+import type { ParseResult } from "@/lib/ical-parser";
+import {
+  adoptPreviousSourceUids,
+  skippedEventProtection,
+} from "@/lib/schedule-source";
 import { db } from "../index";
 import {
   type ConventionEvent,
@@ -179,7 +183,9 @@ export function planSourceReconciliation(
   existing: ConventionEvent[],
   events: SourceEventInput[],
   snapshot: SourceSnapshot,
+  skippedEvents?: ParseResult["skippedEvents"],
 ): SourceReconciliationPlan {
+  const skipped = skippedEventProtection(skippedEvents);
   const selectedByUid = new Map<string, SourceEventInput>();
   for (const event of events) {
     if (event.sourceUid) selectedByUid.set(event.sourceUid, event);
@@ -295,6 +301,13 @@ export function planSourceReconciliation(
    * a convention ever published would be unreadable within a day.
    */
   function addRemoval(event: ConventionEvent, status: FeedStatus): void {
+    // An unreadable event could be any panel that looks missing, but not one
+    // the feed names as cancelled.
+    if (
+      (status === "removed" && skipped.unknownUid) ||
+      (event.sourceUid && skipped.matches(event.sourceUid))
+    )
+      return;
     if (event.isInSchedule) {
       tombstonesById.set(event.id, { existingId: event.id, status });
     } else {
@@ -502,6 +515,7 @@ export async function upsertBySourceUid(
   events: SourceEventInput[],
   conventionId: string,
   snapshot: SourceSnapshot,
+  skippedEvents?: ParseResult["skippedEvents"],
 ): Promise<UpsertResult> {
   return db.transaction((tx) => {
     const existing = tx
@@ -509,7 +523,12 @@ export async function upsertBySourceUid(
       .from(conventionEvents)
       .where(eq(conventionEvents.conventionId, conventionId))
       .all();
-    const plan = planSourceReconciliation(existing, events, snapshot);
+    const plan = planSourceReconciliation(
+      existing,
+      events,
+      snapshot,
+      skippedEvents,
+    );
     const now = new Date().toISOString();
     const existingById = new Map(existing.map((row) => [row.id, row]));
 

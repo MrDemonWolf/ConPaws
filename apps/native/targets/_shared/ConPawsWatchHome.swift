@@ -83,10 +83,12 @@ extension WatchRoute {
       case .event(let conventionID, let eventID):
         snapshot.event(id: eventID, in: conventionID) != nil
           || snapshot.withdrawnEvent(id: eventID, in: conventionID) != nil
+      // The phone's, as its screen is: a tapped reminder can open one while
+      // the Watch shows a downloaded convention.
       case .option(let conventionID, let eventID):
-        snapshot.event(id: eventID, in: conventionID) != nil
-          || snapshot.option(id: eventID, in: conventionID) != nil
-          || snapshot.withdrawnEvent(id: eventID, in: conventionID) != nil
+        synced.event(id: eventID, in: conventionID) != nil
+          || synced.option(id: eventID, in: conventionID) != nil
+          || synced.withdrawnEvent(id: eventID, in: conventionID) != nil
       }
     }
   }

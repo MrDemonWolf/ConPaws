@@ -36,32 +36,6 @@ function externalHttpUrl(value: string): string | null {
   }
 }
 
-function clock(locale: Locale, wall: string): string {
-  const hour = Number(wall.slice(11, 13));
-  const minute = Number(wall.slice(14, 16));
-  const day = wall.slice(0, 10);
-  const [year, month, date] = day.split("-").map(Number);
-  if (!year || !month || !date || Number.isNaN(hour) || Number.isNaN(minute)) {
-    return wall.slice(11, 16);
-  }
-  return new Intl.DateTimeFormat(locale, {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "UTC",
-  }).format(Date.UTC(year, month - 1, date, hour, minute));
-}
-
-function dayLabel(locale: Locale, day: string): string {
-  const [year, month, date] = day.split("-").map(Number);
-  if (!year || !month || !date) return day;
-  return new Intl.DateTimeFormat(locale, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(Date.UTC(year, month - 1, date));
-}
-
 /** The published list, or the unavailable state when the catalog cannot be read. */
 export async function PublishedScheduleIndex({ locale }: { locale: Locale }) {
   const result = await readPublishedConventions();
@@ -203,6 +177,19 @@ export function ScheduleDetail({
     convention.providedBy === "organizer"
       ? messages.catalog.providedOrganizer
       : messages.catalog.providedStaff;
+  // These are validated wall times. UTC preserves the convention's clock
+  // and calendar date independently of the Worker's time zone.
+  const clock = new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  });
+  const dayLabel = new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
   const days = new Map<string, PublicCatalogConvention["sessions"]>();
   for (const session of [...convention.sessions].sort((a, b) =>
     a.startsAt.localeCompare(b.startsAt),
@@ -250,7 +237,9 @@ export function ScheduleDetail({
         ) : (
           [...days.entries()].map(([day, sessions]) => (
             <section key={day} className="mt-10">
-              <h2 className="font-bold text-2xl">{dayLabel(locale, day)}</h2>
+              <h2 className="font-bold text-2xl">
+                {dayLabel.format(Date.parse(day))}
+              </h2>
               <ul className="mt-4 border-t border-border">
                 {sessions.map((session) => {
                   const details = [
@@ -265,7 +254,7 @@ export function ScheduleDetail({
                       className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-x-4 border-b border-border py-4"
                     >
                       <span className="font-tech text-sm font-semibold">
-                        {clock(locale, session.startsAt)}
+                        {clock.format(Date.parse(`${session.startsAt}:00Z`))}
                       </span>
                       <div className="min-w-0">
                         <h3 className="font-bold text-xl">{session.title}</h3>

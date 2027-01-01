@@ -23,6 +23,19 @@ const availability = z.enum([
 ]);
 const scheduleStatus = z.enum(["not-released", "partial", "complete"]);
 
+// Published rows also supply legacy organizer links outside the snapshot.
+function organizerUrl(value: string) {
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password
+      ? value.trim()
+      : "";
+  } catch {
+    return "";
+  }
+}
+
 function isRealDate(value: string) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return false;
@@ -55,8 +68,7 @@ export const publicConventionSlugSchema = z
   .max(96)
   .regex(PUBLIC_CATALOG_SLUG);
 
-/** Strict public shape. Unknown and private fields are stripped before responses. */
-export const publicConventionSchema = z
+const publicMetadataSchema = z
   .object({
     id: z.string().min(1),
     slug: publicConventionSlugSchema,
@@ -69,11 +81,25 @@ export const publicConventionSchema = z
     endsOn: isoDate,
     timezone: z.string().min(1),
     venue: z.string(),
-    officialUrl: z.string().url().optional().default(""),
+    officialUrl: z.string().transform(organizerUrl).default(""),
     providedBy: z.enum(["conpaws_staff", "organizer"]).default("conpaws_staff"),
     availability,
     scheduleStatus,
     revision: z.number().int().positive(),
+  })
+  .refine((value) => value.startsOn <= value.endsOn);
+
+const publicIndexSchema = publicMetadataSchema
+  .safeExtend({ sessionCount: z.number().int().nonnegative() })
+  .refine((value) => createCatalogClock(value.timezone) !== null)
+  .refine(
+    (value) =>
+      (value.scheduleStatus === "not-released") === (value.sessionCount === 0),
+  );
+
+/** Strict public shape. Unknown and private fields are stripped before responses. */
+export const publicConventionSchema = publicMetadataSchema
+  .safeExtend({
     sessions: z.array(
       z.object({
         id: z.string().min(1),
@@ -86,15 +112,27 @@ export const publicConventionSchema = z
       }),
     ),
   })
-  .refine((value) => value.startsOn <= value.endsOn)
   .refine((value) => {
+    if (
+      (value.scheduleStatus === "not-released") !==
+      (value.sessions.length === 0)
+    )
+      return false;
     const clock = createCatalogClock(value.timezone);
+    const ids = new Set<string>();
     return (
       clock !== null &&
-      value.sessions.every(
-        (session) =>
-          clock.hasMinute(session.startsAt) && clock.hasMinute(session.endsAt),
-      )
+      value.sessions.every(({ id, startsAt, endsAt }) => {
+        if (ids.has(id)) return false;
+        ids.add(id);
+        return (
+          startsAt < endsAt &&
+          startsAt.slice(0, 10) >= value.startsOn &&
+          endsAt.slice(0, 10) <= value.endsOn &&
+          clock.hasMinute(startsAt) &&
+          clock.hasMinute(endsAt)
+        );
+      })
     );
   });
 
@@ -106,7 +144,7 @@ export interface PublishedCatalogDatabase {
     bind(...values: (string | number)[]): {
       first<T>(): Promise<T | null>;
     };
-    all<T>(): Promise<{ results?: T[] }>;
+    all<T>(): Promise<{ results: T[] }>;
   };
 }
 
@@ -139,84 +177,102 @@ export function parsePublicSnapshot(json: string): PublicConvention {
   return parsed.data;
 }
 
-export type PublicConventionIndex = Omit<PublicConvention, "sessions"> & {
-  sessionCount: number;
-};
+export type PublicConventionIndex = z.infer<typeof publicIndexSchema>;
+
+interface Publication {
+  convention_id: string;
+  published_slug: string | null;
+  revision: number;
+  source_url: string;
+}
+
+function matchesPublication(
+  value: PublicConvention | PublicConventionIndex,
+  row: Publication,
+) {
+  return (
+    value.id === row.convention_id &&
+    value.slug === row.published_slug &&
+    value.revision === row.revision
+  );
+}
 
 export async function listPublishedSnapshots(
   database: PublishedCatalogDatabase,
 ) {
+  // Keep unreadable publications visible to the empty-catalog check without
+  // sending full schedules to the Worker when an index is available.
   const result = await database
     .prepare(
-      `SELECT r.index_json, r.source_url,
-            CASE WHEN r.index_json IS NULL THEN r.snapshot_json END AS snapshot_json
-       FROM convention_revisions r
-       JOIN conventions c ON c.id = r.convention_id AND c.published_revision = r.revision
-      WHERE c.status = 'published' AND c.published_slug IS NOT NULL
-        AND CASE WHEN r.index_json IS NOT NULL AND json_valid(r.index_json)
-                 THEN c.published_slug = json_extract(r.index_json, '$.slug')
-                 WHEN COALESCE(json_valid(r.index_json), 0) = 0 AND json_valid(r.snapshot_json)
-                 THEN c.published_slug = json_extract(r.snapshot_json, '$.slug')
-                 ELSE 0 END
-      ORDER BY json_extract(CASE WHEN json_valid(r.index_json) THEN r.index_json ELSE r.snapshot_json END, '$.startsOn'),
-               json_extract(CASE WHEN json_valid(r.index_json) THEN r.index_json ELSE r.snapshot_json END, '$.name')`,
+      `SELECT * FROM (
+         SELECT r.convention_id, c.published_slug, r.revision, r.source_url,
+                CASE WHEN json_valid(r.index_json) THEN
+                  CASE WHEN c.published_slug = json_extract(r.index_json, '$.slug')
+                       THEN r.index_json END
+                END AS index_json,
+                CASE WHEN json_valid(r.index_json) THEN NULL
+                     WHEN json_valid(r.snapshot_json) THEN r.snapshot_json END AS snapshot_json
+           FROM convention_revisions r
+           JOIN conventions c ON c.id = r.convention_id AND c.published_revision = r.revision
+          WHERE c.status = 'published' AND c.published_slug IS NOT NULL
+       )
+       ORDER BY json_extract(COALESCE(index_json, snapshot_json), '$.startsOn'),
+                json_extract(COALESCE(index_json, snapshot_json), '$.name')`,
     )
-    .all<{
-      index_json: string | null;
-      snapshot_json: string | null;
-      source_url: string;
-    }>();
-  const conventions: PublicConventionIndex[] = [];
-  for (const row of result.results ?? []) {
-    try {
-      if (row.index_json === null) {
-        const { sessions, ...metadata } = parsePublicSnapshot(
-          row.snapshot_json ?? "",
-        );
-        conventions.push({
-          ...metadata,
-          officialUrl: metadata.officialUrl || row.source_url || "",
-          sessionCount: sessions.length,
-        });
-        continue;
+    .all<
+      Publication & {
+        index_json: string | null;
+        snapshot_json: string | null;
       }
-      const value: unknown = JSON.parse(row.index_json);
-      if (typeof value !== "object" || value === null || Array.isArray(value))
-        throw new Error("Invalid public index");
-      const index = value as Record<string, unknown>;
-      const parsed = publicConventionSchema.safeParse({
-        ...index,
-        sessions: [],
-      });
-      if (
-        !parsed.success ||
-        !Number.isInteger(index.sessionCount) ||
-        (index.sessionCount as number) < 0
-      )
-        throw new Error("Invalid public index");
-      const { sessions: _sessions, ...metadata } = parsed.data;
-      conventions.push({
-        ...metadata,
-        officialUrl: metadata.officialUrl || row.source_url || "",
-        sessionCount: index.sessionCount as number,
-      });
-    } catch (error) {
-      console.error(
-        "catalog: skipped a published index",
-        error instanceof Error ? error.message : "invalid",
-      );
+    >();
+  const conventions: PublicConventionIndex[] = [];
+  for (const row of result.results) {
+    try {
+      let entry: PublicConventionIndex;
+      if (row.index_json === null) {
+        if (row.snapshot_json === null) continue;
+        const { sessions, ...metadata } = parsePublicSnapshot(
+          row.snapshot_json,
+        );
+        entry = { ...metadata, sessionCount: sessions.length };
+      } else {
+        entry = publicIndexSchema.parse(JSON.parse(row.index_json));
+      }
+      if (!matchesPublication(entry, row)) continue;
+      entry.officialUrl ||= organizerUrl(row.source_url);
+      conventions.push(entry);
+    } catch {
+      console.error("catalog: skipped a published index");
     }
   }
+  if (result.results.length && !conventions.length) {
+    throw new CatalogUnavailableError("Published catalog is unreadable.");
+  }
   return conventions;
+}
+
+type SnapshotRow = Publication & { snapshot_json: string };
+
+function currentSnapshot(row: SnapshotRow | null) {
+  if (!row) return null;
+  try {
+    const snapshot = parsePublicSnapshot(row.snapshot_json);
+    if (!matchesPublication(snapshot, row)) return null;
+    snapshot.officialUrl ||= organizerUrl(row.source_url);
+    return snapshot;
+  } catch {
+    console.error("catalog: skipped a published snapshot");
+    return null;
+  }
 }
 
 export async function getPublishedSnapshot(
   database: PublishedCatalogDatabase,
   slug: string,
 ) {
-  const result = await database
+  const row = await database
     .prepare(
-      `SELECT r.snapshot_json, r.source_url
+      `SELECT r.convention_id, c.published_slug, r.revision, r.snapshot_json, r.source_url
          FROM convention_revisions r
          JOIN conventions c
            ON c.id = r.convention_id
@@ -226,22 +282,8 @@ export async function getPublishedSnapshot(
         LIMIT 1`,
     )
     .bind(slug)
-    .first<{ snapshot_json: string; source_url: string }>();
-  if (!result) return null;
-  try {
-    const convention = parsePublicSnapshot(result.snapshot_json);
-    if (convention.slug !== slug) return null;
-    return {
-      ...convention,
-      officialUrl: convention.officialUrl || result.source_url || "",
-    };
-  } catch (error) {
-    console.error(
-      "catalog: skipped a published snapshot",
-      error instanceof Error ? error.message : "invalid",
-    );
-    return null;
-  }
+    .first<SnapshotRow>();
+  return currentSnapshot(row);
 }
 
 export async function getPublishedRevisionSnapshot(
@@ -251,25 +293,16 @@ export async function getPublishedRevisionSnapshot(
 ) {
   const row = await database
     .prepare(
-      `SELECT r.snapshot_json, r.source_url FROM convention_revisions r
-       JOIN conventions c ON c.id = r.convention_id
-      WHERE c.status = 'published' AND c.id = ? AND r.revision = ?
-        AND c.published_revision = r.revision LIMIT 1`,
+      `SELECT r.convention_id, c.published_slug, r.revision, r.snapshot_json, r.source_url
+         FROM convention_revisions r
+         JOIN conventions c ON c.id = r.convention_id
+        WHERE c.status = 'published' AND c.id = ? AND r.revision = ?
+          AND c.published_revision = r.revision AND c.published_slug IS NOT NULL
+        LIMIT 1`,
     )
     .bind(conventionId, revision)
-    .first<{ snapshot_json: string; source_url: string }>();
-  if (!row) return null;
-  try {
-    const snapshot = parsePublicSnapshot(row.snapshot_json);
-    return snapshot.id === conventionId && snapshot.revision === revision
-      ? {
-          ...snapshot,
-          officialUrl: snapshot.officialUrl || row.source_url || "",
-        }
-      : null;
-  } catch {
-    return null;
-  }
+    .first<SnapshotRow>();
+  return currentSnapshot(row);
 }
 
 export function getPublicPublishedRevisionSnapshot(

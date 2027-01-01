@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   conventionDayKey,
   conventionStatusForDay,
@@ -108,6 +108,28 @@ describe("convention time", () => {
     expect(
       conventionStatusForDay("2026-08-20", "2026-08-22", "2026-08-23"),
     ).toBe("ended");
+  });
+
+  it("parses each endpoint once across an unsorted schedule with nested panels", () => {
+    const events = Array.from({ length: 100 }, (_, index) => ({
+      id: String(index),
+      startTime: new Date(index * 60_000).toISOString(),
+      endTime: new Date((index + 1) * 60_000).toISOString(),
+    })).reverse();
+    events.push({
+      id: "long",
+      startTime: events[99].startTime,
+      endTime: events[1].endTime,
+    });
+    const parse = vi.spyOn(Date, "parse");
+    try {
+      const conflicts = overlappingEventIds(events);
+      expect(conflicts.size).toBe(100);
+      expect(conflicts.has("99")).toBe(false);
+      expect(parse.mock.calls.length).toBeLessThanOrEqual(events.length * 2);
+    } finally {
+      parse.mockRestore();
+    }
   });
 
   it("finds arbitrary overlaps without flagging back-to-back events", () => {

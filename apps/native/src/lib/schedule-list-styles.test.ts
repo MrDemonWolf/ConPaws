@@ -48,9 +48,10 @@ describe("scheduleContentStyle", () => {
 
 describe("shouldBounceSchedule", () => {
   it("keeps empty layouts still at normal text size and reachable at large text", () => {
-    expect(canScrollSchedule(false, 1)).toBe(false);
-    expect(canScrollSchedule(false, 2)).toBe(true);
-    expect(canScrollSchedule(true, 1)).toBe(true);
+    expect(canScrollSchedule(false, 1, 667)).toBe(false);
+    expect(canScrollSchedule(false, 2, 667)).toBe(true);
+    expect(canScrollSchedule(true, 1, 667)).toBe(true);
+    expect(canScrollSchedule(false, 1, 402)).toBe(true);
   });
 
   it("reserves the large title inset on empty schedules at accessibility sizes", () => {

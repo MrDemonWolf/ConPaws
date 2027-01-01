@@ -16,7 +16,7 @@ describe("verifyTurnstile", () => {
   });
 
   it("accepts a token Cloudflare reports as successful", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
       Response.json({
         success: true,
         hostname: "conpaws.com",
@@ -27,6 +27,7 @@ describe("verifyTurnstile", () => {
     await expect(
       verifyTurnstile("secret", "token", "203.0.113.7"),
     ).resolves.toBe(true);
+    expect(fetchSpy.mock.calls[0]?.[1]?.redirect).toBe("manual");
   });
 
   it("rejects a successful token for another hostname or action", async () => {

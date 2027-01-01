@@ -2,7 +2,7 @@ import * as eventsRepo from "@/db/repositories/events";
 import type { ConventionEvent } from "@/db/schema";
 import { hasVisit, plannedEvent } from "@/lib/drop-in-visit";
 import { reportError } from "@/lib/error-reporting";
-import { removeDropInVisit } from "./drop-in-visit";
+import { removeDropInVisit, restoreStoredReminder } from "./drop-in-visit";
 import {
   cancelEventReminder,
   scheduleEventReminder,
@@ -110,6 +110,22 @@ export async function saveEventToPlan(
   });
 }
 
+// Called under the reminder lock. Roll back only the requests we cancelled.
+async function cancelThenWrite<T>(ids: string[], write: () => Promise<T>) {
+  const cancelled = await Promise.all(ids.map((id) => cancelEventReminder(id)));
+  try {
+    if (cancelled.includes(false)) throw new Error("cancel-failed");
+    return await write();
+  } catch (error) {
+    await Promise.all(
+      ids
+        .filter((_, index) => cancelled[index])
+        .map((id) => restoreStoredReminder(id)),
+    );
+    throw error;
+  }
+}
+
 /**
  * Takes the event off the plan: a drop-in's visit goes with it, and so does
  * the reminder. Leaving one armed fires a "time to leave" notification for a
@@ -133,14 +149,15 @@ export async function removeEventFromPlan(
   } else {
     written = await withReminderLock(async () => {
       if (!(await rowStillAt(event.id, onlyIfUpdatedAt))) return null;
-      await cancelEventReminder(event.id);
-      return eventsRepo.update(
-        event.id,
-        {
-          isInSchedule: false,
-          reminderMinutes: null,
-        },
-        onlyIfUpdatedAt,
+      return cancelThenWrite([event.id], () =>
+        eventsRepo.update(
+          event.id,
+          {
+            isInSchedule: false,
+            reminderMinutes: null,
+          },
+          onlyIfUpdatedAt,
+        ),
       );
     });
   }
@@ -158,17 +175,17 @@ export async function replaceEventsInPlan(
   add: readonly Pick<ConventionEvent, "id">[],
   remove: readonly Pick<ConventionEvent, "id" | "reminderMinutes">[],
 ): Promise<void> {
-  await withReminderLock(async () => {
-    await Promise.all(
-      remove
-        .filter((event) => event.reminderMinutes !== null)
-        .map((event) => cancelEventReminder(event.id)),
-    );
-    await eventsRepo.setScheduleMembership([
-      ...add.map((event) => ({ id: event.id, isInSchedule: true })),
-      ...remove.map((event) => ({ id: event.id, isInSchedule: false })),
-    ]);
-  });
+  const ids = remove
+    .filter((event) => event.reminderMinutes !== null)
+    .map((event) => event.id);
+  await withReminderLock(() =>
+    cancelThenWrite(ids, () =>
+      eventsRepo.setScheduleMembership([
+        ...add.map((event) => ({ id: event.id, isInSchedule: true })),
+        ...remove.map((event) => ({ id: event.id, isInSchedule: false })),
+      ]),
+    ),
+  );
   await stopTrackingUnsaved(remove.map((event) => event.id));
 }
 

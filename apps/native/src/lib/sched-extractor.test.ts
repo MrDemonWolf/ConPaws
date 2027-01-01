@@ -91,6 +91,15 @@ describe("fetchScheduleIcs", () => {
     ).rejects.toBeInstanceOf(ScheduleTooLargeError);
   });
 
+  it("rejects a truncated feed before missing events can be removed", async () => {
+    const partial = CALENDAR.replace("END:VCALENDAR", "BEGIN:VEVENT");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respondWith(partial)));
+
+    await expect(
+      fetchScheduleIcs("https://example.com/all.ics"),
+    ).rejects.toBeInstanceOf(InvalidResponseError);
+  });
+
   it("still rejects a non-calendar body", async () => {
     vi.stubGlobal(
       "fetch",

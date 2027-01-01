@@ -20,12 +20,15 @@ const native = vi.hoisted(() => {
     /** While set, the OS's list of pending requests waits for it. */
     scheduledListGate: null as Promise<void> | null,
     archived: false,
+    failedCancel: "",
+    failWrite: false,
   };
 });
 
 vi.mock("expo-notifications", () => ({
   cancelScheduledNotificationAsync: async (identifier: string) => {
     await native.tick();
+    if (identifier === native.failedCancel) throw new Error("unavailable");
     native.pending.delete(identifier);
   },
   getAllScheduledNotificationsAsync: async () => {
@@ -75,6 +78,7 @@ vi.mock("@/db/repositories/events", () => ({
     native.row?.id === id ? { ...native.row } : undefined,
   getIdsByConventionId: async () => (native.row ? [native.row.id] : []),
   update: async (id: string, patch: Partial<ConventionEvent>) => {
+    if (native.failWrite) throw new Error("disk full");
     if (native.row?.id !== id) return null;
     native.row = { ...native.row, ...patch };
     return { updatedAt: native.row.updatedAt };
@@ -101,6 +105,7 @@ vi.mock("@/db/repositories/events", () => ({
   },
 }));
 vi.mock("@/db/repositories/conventions", () => ({
+  getById: async () => ({ archivedAt: native.archived ? "2026-08-01" : null }),
   getAll: async () =>
     native.archived
       ? [{ id: "convention-1", archivedAt: "2026-08-01T00:00:00.000Z" }]
@@ -171,6 +176,8 @@ beforeEach(() => {
   native.permissionRequests = 0;
   native.scheduledListGate = null;
   native.archived = false;
+  native.failedCancel = "";
+  native.failWrite = false;
 });
 
 describe.each([
@@ -181,6 +188,20 @@ describe.each([
     native.row = makeRow();
     // The reminder the user set on the phone before tapping Remove.
     native.pending.add("reminder-event-1");
+  });
+
+  it("restores the reminder if the schedule write fails", async () => {
+    native.failWrite = true;
+    await expect(removeEventFromPlan(makeRow())).rejects.toThrow("disk full");
+    expect(native.pending.has("reminder-event-1")).toBe(true);
+  });
+
+  it("never re-arms archived reminders on a failed write", async () => {
+    native.archived = true;
+    native.pending.clear();
+    native.failWrite = true;
+    await expect(removeEventFromPlan(makeRow())).rejects.toThrow("disk full");
+    expect(native.pending.size).toBe(0);
   });
 
   it("leaves no reminder armed when the reconcile started first", async () => {
@@ -329,6 +350,20 @@ async function raceWhileListing(change: () => Promise<unknown>): Promise<void> {
 }
 
 describe("a compare that drops a reminded panel", () => {
+  it("restores successful cancellations if another panel could not be cancelled", async () => {
+    native.row = savedRow();
+    native.pending.add("reminder-event-1");
+    native.failedCancel = "reminder-event-2";
+    await expect(
+      replaceEventsInPlan(
+        [],
+        [native.row, { id: "event-2", reminderMinutes: 5 }],
+      ),
+    ).rejects.toThrow("cancel-failed");
+    expect(native.row.isInSchedule).toBe(true);
+    expect(native.pending.has("reminder-event-1")).toBe(true);
+  });
+
   it("does not re-file the reminder when reconcile is already reading", async () => {
     await raceWhileListing(() =>
       replaceEventsInPlan([], [{ id: "event-1", reminderMinutes: 15 }]),
