@@ -138,6 +138,24 @@ describe("summarizeScheduleChanges", () => {
     });
   });
 
+  it("reports a cancellation but not a missing panel when an event was unreadable", () => {
+    const stored = [
+      ...feedOf(20),
+      occurrence({ sourceUid: "cancelled", isInSchedule: true }),
+      occurrence({ sourceUid: "missing", isInSchedule: true }),
+    ];
+    const outcome = summarizeScheduleChanges(
+      stored,
+      feedOf(20),
+      ["cancelled"],
+      [{ uid: null }],
+    );
+    expect(outcome).toMatchObject({
+      status: "changed",
+      summary: { gone: 1, savedGone: 1 },
+    });
+  });
+
   it("does not recount stored tombstones as gone and reports a reappearance as moved", () => {
     const gone = occurrence({ sourceUid: "gone", feedStatus: "removed" });
     const reappeared = occurrence({

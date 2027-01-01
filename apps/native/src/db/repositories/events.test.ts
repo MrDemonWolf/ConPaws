@@ -753,7 +753,7 @@ END:VCALENDAR`,
     ]);
   });
 
-  it("defers all withdrawals and cancellations when a skipped event has no UID", () => {
+  it("keeps missing panels but still applies a cancellation when a skipped event has no UID", () => {
     const parsed = parseIcs(`BEGIN:VCALENDAR
 BEGIN:VEVENT
 SUMMARY:Unknown
@@ -770,14 +770,16 @@ END:VEVENT
 END:VCALENDAR`);
     const plan = planSourceReconciliation(
       [
-        storedEvent({ sourceUid: "cancel" }),
+        storedEvent({ id: "cancelled", sourceUid: "cancel" }),
         storedEvent({ id: "other", sourceUid: "other", isInSchedule: false }),
       ],
       toSourceEvents(parsed.events, "convention-1"),
       toSourceSnapshot(parsed, true),
       parsed.skippedEvents,
     );
-    expect(plan.tombstones).toEqual([]);
+    expect(plan.tombstones).toEqual([
+      { existingId: "cancelled", status: "cancelled" },
+    ]);
     expect(plan.removals).toEqual([]);
     expect(plan.inserts).toHaveLength(1);
   });

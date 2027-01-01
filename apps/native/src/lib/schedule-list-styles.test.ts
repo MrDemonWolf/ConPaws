@@ -1,7 +1,6 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  canScrollSchedule,
   scheduleContentStyle,
   shouldBounceSchedule,
   showsScheduleHeader,
@@ -48,19 +47,12 @@ describe("scheduleContentStyle", () => {
 });
 
 describe("shouldBounceSchedule", () => {
-  it.each(["(home)/convention/[id].tsx", "schedule/index.tsx"])(
-    "allows overflow scrolling even at normal text size in %s",
-    (route) => {
-      const source = readFileSync(
-        resolve(__dirname, "../../app/(tabs)", route),
-        "utf8",
-      );
-      expect(source).toContain("alwaysBounceVertical={shouldBounceSchedule(");
-      expect(source).not.toContain("scrollEnabled=");
-      expect(shouldBounceSchedule([], 1)).toBe(false);
-      expect(shouldBounceSchedule([], 2)).toBe(true);
-    },
-  );
+  it("keeps empty layouts still at normal text size and reachable at large text", () => {
+    expect(canScrollSchedule(false, 1, 667)).toBe(false);
+    expect(canScrollSchedule(false, 2, 667)).toBe(true);
+    expect(canScrollSchedule(true, 1, 667)).toBe(true);
+    expect(canScrollSchedule(false, 1, 402)).toBe(true);
+  });
 
   it("reserves the large title inset on empty schedules at accessibility sizes", () => {
     // The empty state is a centred panel filling the viewport. Rubber-banding

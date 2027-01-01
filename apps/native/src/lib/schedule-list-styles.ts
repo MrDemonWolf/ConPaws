@@ -89,3 +89,16 @@ export function showsScheduleHeader(
     (view === "mine" && hasSavedEvents)
   );
 }
+
+/**
+ * Keep normal empty screens still while letting enlarged text, and the button
+ * in a short window (landscape, split screen), remain reachable. The smallest
+ * supported phone is 667 points tall in portrait.
+ */
+export function canScrollSchedule(
+  hasRows: boolean,
+  fontScale: number,
+  windowHeight: number,
+): boolean {
+  return hasRows || fontScale > 1 || windowHeight < 600;
+}

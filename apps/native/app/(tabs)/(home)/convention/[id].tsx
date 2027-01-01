@@ -122,6 +122,7 @@ import {
   isScheduleHintDismissed,
 } from "@/lib/schedule-hint-storage";
 import {
+  canScrollSchedule,
   scheduleContentStyle,
   shouldBounceSchedule,
   showsScheduleHeader,
@@ -194,7 +195,7 @@ export default function ConventionDetailScreen() {
   // A Dynamic Type change reaches a running app, but already-measured list
   // cells keep their old heights and clip the larger text. Part of
   // `extraData` below so the cells are rebuilt.
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, height } = useWindowDimensions();
   // On a wide window the list lays its rows into a readable column; zero on a
   // phone in portrait.
   const { listPadding } = useContentWidth();
@@ -1487,6 +1488,11 @@ export default function ConventionDetailScreen() {
           sections,
           fontScale,
           nowHeroOnly,
+        )}
+        scrollEnabled={canScrollSchedule(
+          showsHeader || process.env.EXPO_OS === "android",
+          fontScale,
+          height,
         )}
         sections={sections}
         keyExtractor={(row) => row.id}

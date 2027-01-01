@@ -301,8 +301,10 @@ export function planSourceReconciliation(
    * a convention ever published would be unreadable within a day.
    */
   function addRemoval(event: ConventionEvent, status: FeedStatus): void {
+    // An unreadable event could be any panel that looks missing, but not one
+    // the feed names as cancelled.
     if (
-      skipped.unknownUid ||
+      (status === "removed" && skipped.unknownUid) ||
       (event.sourceUid && skipped.matches(event.sourceUid))
     )
       return;

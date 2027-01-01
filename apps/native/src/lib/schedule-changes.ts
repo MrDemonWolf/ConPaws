@@ -171,8 +171,14 @@ export function summarizeScheduleChanges(
       continue;
     }
     const skippedUid = skipped.matches(event.sourceUid);
-    if (skippedUid || cancelledUids.has(event.sourceUid)) overlap++;
-    if (skippedUid || skipped.unknownUid || event.feedStatus != null) continue;
+    const cancelled = cancelledUids.has(event.sourceUid);
+    if (skippedUid || cancelled) overlap++;
+    if (
+      skippedUid ||
+      (skipped.unknownUid && !cancelled) ||
+      event.feedStatus != null
+    )
+      continue;
     gone++;
     if (event.isInSchedule) savedGone++;
   }
