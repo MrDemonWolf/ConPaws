@@ -122,7 +122,6 @@ import {
   isScheduleHintDismissed,
 } from "@/lib/schedule-hint-storage";
 import {
-  canScrollSchedule,
   scheduleContentStyle,
   shouldBounceSchedule,
   showsScheduleHeader,
@@ -1488,10 +1487,6 @@ export default function ConventionDetailScreen() {
           sections,
           fontScale,
           nowHeroOnly,
-        )}
-        scrollEnabled={canScrollSchedule(
-          showsHeader || process.env.EXPO_OS === "android",
-          fontScale,
         )}
         sections={sections}
         keyExtractor={(row) => row.id}

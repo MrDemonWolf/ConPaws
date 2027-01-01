@@ -61,6 +61,28 @@ beforeEach(() => {
   reportError.mockReset();
 });
 
+it.each([
+  ["archive", archiveConvention, archive],
+  ["deletion", removeConvention, remove],
+] as const)(
+  "retries failed reminder cancellation after %s commits once",
+  async (_name, action, commit) => {
+    cancelReminders.mockResolvedValueOnce(false);
+    await action("convention");
+    expect(cancelReminders).toHaveBeenCalledTimes(2);
+    expect(cancelReminders).toHaveBeenLastCalledWith(["event-1", "event-2"]);
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect(reportError).not.toHaveBeenCalled();
+  },
+);
+
+it("reports persistent cancellation failure without rejecting a committed archive", async () => {
+  cancelReminders.mockResolvedValue(false);
+  await expect(archiveConvention("convention")).resolves.toBeUndefined();
+  expect(cancelReminders).toHaveBeenCalledTimes(2);
+  expect(reportError).toHaveBeenCalledOnce();
+});
+
 it("re-arms the convention's saved reminders once it is unarchived", async () => {
   await unarchiveConvention("c1");
 

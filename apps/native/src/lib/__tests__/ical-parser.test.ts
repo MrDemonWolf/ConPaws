@@ -422,6 +422,23 @@ END:VCALENDAR`;
     },
   );
 
+  it("distinguishes a broken recurrence cancellation from a floating occurrence without a zone", () => {
+    const result = parseIcs(`BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:broken
+STATUS:CANCELLED
+RECURRENCE-ID:
+END:VEVENT
+BEGIN:VEVENT
+UID:valid
+STATUS:CANCELLED
+RECURRENCE-ID:20260612T160000
+END:VEVENT
+END:VCALENDAR`);
+    expect(result.cancelledSourceUids).toEqual(["valid|20260612T160000"]);
+    expect(result.skippedEvents.map(({ uid }) => uid)).toEqual(["broken"]);
+  });
+
   it("allows recurrence definitions on cancellation tombstones", () => {
     const ics = `BEGIN:VCALENDAR
 VERSION:2.0

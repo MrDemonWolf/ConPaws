@@ -339,6 +339,7 @@ export async function refreshConventionSchedule(
         previousSourceUid: event.previousSourceUid,
       })),
       parsed.cancelledSourceUids,
+      parsed.skippedEvents,
     );
 
     if (outcome.status === "untrusted") {
@@ -366,6 +367,7 @@ export async function refreshConventionSchedule(
       result = await runScheduleImport({
         parsedEvents: parsed.events,
         conventionId: convention.id,
+        skippedEvents: parsed.skippedEvents,
         sourceSnapshot: toSourceSnapshot(parsed, true),
       });
     } catch (error) {

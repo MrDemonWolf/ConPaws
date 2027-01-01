@@ -5,6 +5,7 @@ export interface ScheduleImportPolicyInput {
   sourceUrl: string | null;
   selectedEventCount: number;
   sourceEventCount: number;
+  skippedEventCount?: number;
   cancelledEventCount: number;
 }
 
@@ -27,10 +28,14 @@ export function canApplyScheduleImport({
   sourceUrl,
   selectedEventCount,
   sourceEventCount,
+  skippedEventCount = 0,
   cancelledEventCount,
 }: ScheduleImportPolicyInput): boolean {
   if (selectedEventCount > 0) return true;
 
+  // A URL with only unreadable panels is not an authoritative empty schedule.
+  if (sourceUrl !== null && sourceEventCount === 0 && skippedEventCount > 0)
+    return false;
   if (cancelledEventCount > 0) return !!conventionId && conventionId !== "new";
   return isEmptyScheduleUpdate(conventionId, sourceUrl, sourceEventCount);
 }

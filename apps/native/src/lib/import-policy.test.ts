@@ -43,6 +43,16 @@ describe("schedule import policy", () => {
     ).toBe(true);
   });
 
+  it("never offers to clear a schedule when every URL event failed to parse", () => {
+    expect(
+      canApplyScheduleImport({
+        ...emptyImport,
+        sourceUrl: "https://example.sched.com",
+        skippedEventCount: 1,
+      }),
+    ).toBe(false);
+  });
+
   it("rejects an empty feed for a new convention", () => {
     expect(
       canApplyScheduleImport({

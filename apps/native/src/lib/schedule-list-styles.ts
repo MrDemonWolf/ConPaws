@@ -89,11 +89,3 @@ export function showsScheduleHeader(
     (view === "mine" && hasSavedEvents)
   );
 }
-
-/** Keep normal empty screens still while letting enlarged text remain reachable. */
-export function canScrollSchedule(
-  hasRows: boolean,
-  fontScale: number,
-): boolean {
-  return hasRows || fontScale > 1;
-}

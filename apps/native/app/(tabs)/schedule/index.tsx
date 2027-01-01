@@ -57,7 +57,6 @@ import {
 } from "@/lib/reminder-notice";
 import { conflictingSavedIds } from "@/lib/schedule-browse";
 import {
-  canScrollSchedule,
   scheduleContentStyle,
   shouldBounceSchedule,
 } from "@/lib/schedule-list-styles";
@@ -512,7 +511,6 @@ export default function ScheduleScreen() {
         }
         testID="schedule-timeline"
         alwaysBounceVertical={shouldBounceSchedule(sections, fontScale)}
-        scrollEnabled={canScrollSchedule(sections.length > 0, fontScale)}
         sections={sections}
         keyExtractor={(row) => row.id}
         // Day headers and row times are formatted at render from values that

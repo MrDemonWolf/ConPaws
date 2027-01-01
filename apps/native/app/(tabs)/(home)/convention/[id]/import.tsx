@@ -316,6 +316,7 @@ export default function ImportScreen() {
         sourceUrl,
         selectedEventCount: result.events.length,
         sourceEventCount: result.events.length,
+        skippedEventCount: result.skippedEvents.length,
         cancelledEventCount: result.cancelledSourceUids.length,
       })
     ) {
@@ -548,6 +549,7 @@ export default function ImportScreen() {
         sourceUrl: preview.sourceUrl,
         selectedEventCount: eventsToImport.length,
         sourceEventCount: reparsed.events.length,
+        skippedEventCount: reparsed.skippedEvents.length,
         cancelledEventCount: reparsed.cancelledSourceUids.length,
       })
     ) {
@@ -600,6 +602,7 @@ export default function ImportScreen() {
         parsedEvents: eventsToImport,
         // The shared builder carries every identity an earlier build used
         // (legacy and alarm UIDs), so a re-import matches those rows.
+        skippedEvents: reparsed.skippedEvents,
         sourceSnapshot: toSourceSnapshot(reparsed, preview.sourceUrl !== null),
         patch: buildImportedConventionPatch({
           dates,

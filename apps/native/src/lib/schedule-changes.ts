@@ -12,7 +12,11 @@
  * hash changes on every fetch and would produce a notice that never clears.
  */
 
-import { adoptPreviousSourceUids } from "./schedule-source";
+import type { ParseResult } from "./ical-parser";
+import {
+  adoptPreviousSourceUids,
+  skippedEventProtection,
+} from "./schedule-source";
 
 /** The columns a change check reads, from either side of the comparison. */
 export interface ScheduleOccurrence {
@@ -113,6 +117,7 @@ export function summarizeScheduleChanges(
   stored: readonly ScheduleOccurrence[],
   feedActive: readonly ScheduleOccurrence[],
   feedCancelledUids: readonly string[],
+  skippedEvents?: ParseResult["skippedEvents"],
 ): ScheduleCheckOutcome {
   const sourced = stored.filter(
     (event): event is ScheduleOccurrence & { sourceUid: string } =>
@@ -134,6 +139,7 @@ export function summarizeScheduleChanges(
   for (const event of feedActive) {
     if (event.sourceUid !== null) activeByUid.set(event.sourceUid, event);
   }
+  const skipped = skippedEventProtection(skippedEvents);
   const cancelledUids = new Set(feedCancelledUids);
   const adoptedUids = adoptPreviousSourceUids(
     new Set(sourced.map((event) => event.sourceUid)),
@@ -164,8 +170,9 @@ export function summarizeScheduleChanges(
       }
       continue;
     }
-    if (cancelledUids.has(event.sourceUid)) overlap++;
-    if (event.feedStatus != null) continue;
+    const skippedUid = skipped.matches(event.sourceUid);
+    if (skippedUid || cancelledUids.has(event.sourceUid)) overlap++;
+    if (skippedUid || skipped.unknownUid || event.feedStatus != null) continue;
     gone++;
     if (event.isInSchedule) savedGone++;
   }

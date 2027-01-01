@@ -105,6 +105,17 @@ describe("catalog screens", () => {
     expect(screen).not.toMatch(/queryKey:\s*\["catalog"/);
   });
 
+  it("marks static Find section headings as headers and keeps the toggle out of search", () => {
+    const find = readFileSync(
+      path.resolve(__dirname, "../../../app/(tabs)/(home)/convention/find.tsx"),
+      "utf8",
+    );
+    expect(find).toMatch(
+      /renderSectionHeader=[\s\S]*?<Text[^>]*accessibilityRole="header"[^>]*>[\s\S]*?catalog.upcoming/,
+    );
+    expect(find).toContain('section.key === "past" && !search.trim()');
+  });
+
   // SectionList counts a section's header and footer as rows, so it never
   // shows ListEmptyComponent while it has sections, even empty ones.
   it("gives Find no sections when nothing matches, so its message shows", () => {

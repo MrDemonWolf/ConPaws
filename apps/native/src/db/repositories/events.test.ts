@@ -676,6 +676,112 @@ describe("source snapshot reconciliation", () => {
     });
   });
 
+  it("keeps skipped panels on URL re-import while applying real changes and removals", () => {
+    const parsed = parseIcs(
+      `BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:no-title
+DTSTART:20260612T160000Z
+END:VEVENT
+BEGIN:VEVENT
+UID:no-start
+SUMMARY:Panel
+END:VEVENT
+BEGIN:VEVENT
+UID:invalid
+SUMMARY:Panel
+DTSTART:20260230T160000Z
+END:VEVENT
+BEGIN:VEVENT
+UID:gap
+SUMMARY:Panel
+DTSTART;TZID=America/Chicago:20260308T023000
+END:VEVENT
+BEGIN:VEVENT
+UID:series
+SUMMARY:Panel
+DTSTART:20260612T160000Z
+RECURRENCE-ID:invalid
+END:VEVENT
+BEGIN:VEVENT
+UID:moved
+SUMMARY:Moved
+DTSTART:20260612T180000Z
+END:VEVENT
+BEGIN:VEVENT
+UID:new
+SUMMARY:New
+DTSTART:20260612T190000Z
+END:VEVENT
+END:VCALENDAR`,
+      { timeZone: "America/Chicago" },
+    );
+    const existing = [
+      "no-title",
+      "no-start",
+      "invalid",
+      "gap",
+      "series|20260612T160000Z",
+      "moved",
+      "withdrawn",
+      "deleted",
+    ].map((id) =>
+      storedEvent({
+        id,
+        sourceUid: id,
+        isInSchedule: id !== "deleted" && id !== "gap",
+      }),
+    );
+    const plan = planSourceReconciliation(
+      existing,
+      toSourceEvents(parsed.events, "convention-1"),
+      toSourceSnapshot(parsed, true),
+      parsed.skippedEvents,
+    );
+    expect(plan.tombstones).toEqual([
+      { existingId: "withdrawn", status: "removed" },
+    ]);
+    expect(plan.removals.map((row) => row.id)).toEqual(["deleted"]);
+    expect(plan.updates.map((row) => row.existingId)).toEqual(["moved"]);
+    expect(plan.inserts.map((row) => row.sourceUid)).toEqual(["new"]);
+    expect(parsed.skippedEvents.map((event) => event.uid)).toEqual([
+      "no-title",
+      "no-start",
+      "invalid",
+      "gap",
+      "series",
+    ]);
+  });
+
+  it("defers all withdrawals and cancellations when a skipped event has no UID", () => {
+    const parsed = parseIcs(`BEGIN:VCALENDAR
+BEGIN:VEVENT
+SUMMARY:Unknown
+END:VEVENT
+BEGIN:VEVENT
+UID:cancel
+STATUS:CANCELLED
+END:VEVENT
+BEGIN:VEVENT
+UID:new
+SUMMARY:New
+DTSTART:20260612T190000Z
+END:VEVENT
+END:VCALENDAR`);
+    const plan = planSourceReconciliation(
+      [
+        storedEvent({ sourceUid: "cancel" }),
+        storedEvent({ id: "other", sourceUid: "other", isInSchedule: false }),
+      ],
+      toSourceEvents(parsed.events, "convention-1"),
+      toSourceSnapshot(parsed, true),
+      parsed.skippedEvents,
+    );
+    expect(plan.tombstones).toEqual([]);
+    expect(plan.removals).toEqual([]);
+    expect(plan.inserts).toHaveLength(1);
+  });
+
   it("re-files a saved row an earlier build stored under an alarm's UID", () => {
     const parsed = parseIcs(APPLE_ALARM_ICS, { timeZone: "UTC" });
 
@@ -1102,6 +1208,20 @@ describe("upsertBySourceUid transaction", () => {
 
     expect(recorder.inserts).toHaveLength(1);
     expect(Object.keys(recorder.inserts[0])).not.toContain("previousSourceUid");
+  });
+
+  it("leaves a skipped panel and its reminder untouched in the import transaction", async () => {
+    const recorder = recordingTx([storedEvent({ sourceUid: "saved" })]);
+    mockDb.transaction.mockImplementation((body: (tx: unknown) => unknown) =>
+      body(recorder.tx),
+    );
+    const result = await upsertBySourceUid([], "convention-1", snapshot(), [
+      { uid: "saved" },
+    ]);
+    expect(result.tombstonedEventIds).toEqual([]);
+    expect(result.removedEventIds).toEqual([]);
+    expect(recorder.updates).toHaveLength(0);
+    expect(recorder.deletes()).toBe(0);
   });
 
   it("deletes exactly the rows the plan removed", async () => {

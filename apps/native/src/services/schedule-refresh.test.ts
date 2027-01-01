@@ -864,6 +864,42 @@ describe("refreshConventionSchedule outcomes", () => {
     expect(runScheduleImport).not.toHaveBeenCalled();
   });
 
+  it.each(["skipped", null])(
+    "applies moves and additions without counting a skipped UID (%s) as gone",
+    async (uid) => {
+      getByConventionId.mockResolvedValue([
+        storedRow(),
+        storedRow({ id: "saved", sourceUid: "skipped" }),
+      ]);
+      const skippedEvents = [{ uid }];
+      const panel = parsedFeed().events[0];
+      parseIcs.mockReturnValue(
+        parsedFeed({
+          skippedEvents,
+          events: [
+            { ...panel, startTime: new Date("2026-09-03T22:00:00Z") },
+            { ...panel, sourceUid: "added" },
+          ],
+        }),
+      );
+      const result = await refreshConventionSchedule(convention(), deps, {
+        now: NOW,
+      });
+      expect(result).toMatchObject({
+        status: "applied",
+        summary: { moved: 1, gone: 0, savedGone: 0 },
+      });
+      expect(runScheduleImport).toHaveBeenCalledWith(
+        expect.objectContaining({
+          skippedEvents,
+          parsedEvents: expect.arrayContaining([
+            expect.objectContaining({ sourceUid: "added" }),
+          ]),
+        }),
+      );
+    },
+  );
+
   it("applies a moved panel and refreshes what reads it", async () => {
     parseIcs.mockReturnValue(
       parsedFeed({

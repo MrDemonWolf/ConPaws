@@ -8,6 +8,17 @@ import {
   withReminderLock,
 } from "./notifications";
 
+// Already under the reminder lock. A full reconcile would wait on this same lock.
+async function cancelAfterCommit(eventIds: string[]): Promise<void> {
+  if (await cancelConventionReminders(eventIds)) return;
+  if (!(await cancelConventionReminders(eventIds))) {
+    reportError(
+      new Error("Convention reminder cancellation failed after retry"),
+      { scope: "reminders.cancelConvention" },
+    );
+  }
+}
+
 /**
  * Archives the convention and cancels its OS reminders in one locked step.
  *
@@ -19,7 +30,7 @@ export async function archiveConvention(id: string): Promise<void> {
   await withReminderLock(async () => {
     const eventIds = await eventsRepo.getIdsByConventionId(id);
     await conventionsRepo.archive(id);
-    await cancelConventionReminders(eventIds);
+    await cancelAfterCommit(eventIds);
   });
 }
 
@@ -32,7 +43,7 @@ export async function removeConvention(id: string): Promise<void> {
   await withReminderLock(async () => {
     const eventIds = await eventsRepo.getIdsByConventionId(id);
     await conventionsRepo.remove(id);
-    await cancelConventionReminders(eventIds);
+    await cancelAfterCommit(eventIds);
   });
 }
 

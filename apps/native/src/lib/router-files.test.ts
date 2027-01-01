@@ -79,6 +79,7 @@ describe("Expo Router convention routes", () => {
       "utf8",
     );
 
+    expect(importSource).toContain("skippedEvents: reparsed.skippedEvents");
     expect(importSource).toMatch(
       /sourceSnapshot: toSourceSnapshot\(reparsed, preview\.sourceUrl !== null\)/,
     );
