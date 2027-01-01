@@ -35,6 +35,9 @@ for (const path of [
   "/support",
   "/confirmed",
   "/brand",
+  // Rendered per request, and a 200 even when the catalog API is down.
+  "/c",
+  "/de/c",
   "/robots.txt",
 ]) {
   await get(path);
